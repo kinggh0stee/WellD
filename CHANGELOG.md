@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-01 — antenna and sourcing decisions, design change #23)
+- **On-module antenna:** U6 is now the **ESP32-C6-MINI-1-H4** (PCB antenna, LCSC C6553337) on KiCad's `RF_Module:ESP32-C6-MINI-1` footprint, whose courtyard carries Espressif's 15 mm antenna keep-out. The **J3 SMA edge connector is removed** — the drawn pigtail would have occupied the only port the antenna could use. The MINI-1U has identical pads, so a board for a site that needs more range is built with the MINI-1U-H4 plus a U.FL → SMA bulkhead pigtail through the hole planned in the case. The vendored MINI-1U footprint is gone from `WellD.pretty`.
+- **Q6: HXY 8205A** (C5148694, in stock) replaces the Fortune FS8205A, which LCSC no longer stocks. Same TSSOP-8 pinout (checked against the HXY datasheet), same footprint and symbol.
+- BT1 stays the Keystone 1042 and J4–J7 the Phoenix 1844223, both through PCBWay global sourcing; L_SOLAR is back in stock at LCSC. GDT1/GDT2 stay as DNF footprints.
+- Checks: 445 pins / 81 nets / 0 mismatches; 162 symbols match their footprints.
+
 ### Hardware (2026-11-28 pre-layout pass — no net or value change)
 - **U6 now uses Espressif's official ESP32-C6-MINI-1/U symbol** (copied into `welld.kicad_sym`; footprint vendored as `WellD:ESP32-C6-MINI-1U`, CC-BY-SA 4.0 with the KiCad design exception). The custom symbol's pin numbers did not match the module's pads — importing it would have put 3V3 on a GND pad. The mcu sheet wiring was regenerated; every net keeps its GPIO.
 - **USB-C B-row pads wired** (B6/B7 data, A9/B4/B9 VBUS, A12/B1/B12 GND, shell): only the A row was connected, so USB console/flashing would have worked with the plug one way round only.

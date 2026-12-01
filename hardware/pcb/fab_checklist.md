@@ -1,25 +1,25 @@
 # Path to fabrication — ordered checklist
 
-Updated 2026-11-28. The schematic is complete and machine-checked (`netlist_check.py`: 447 pins / 81 nets / 0 mismatches; `footprint_check.py`: 163 symbols, every pin has its pad). Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
+Updated 2026-12-01. The schematic is complete and machine-checked (`netlist_check.py`: 445 pins / 81 nets / 0 mismatches; `footprint_check.py`: 162 symbols, every pin has its pad), and the pre-layout decisions are settled. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
 
-## 0. Decisions before layout
+## 0. Decisions before layout — settled 2026-12-01
 
-- [ ] RF path: bulkhead pigtail and no J3 on the board (recommended), U.FL + 50 Ω trace to J3, or the PCB-antenna MINI-1 (README decision 1)
-- [ ] BT1 holder: Keystone 1042 as drawn (off-LCSC), or draw a footprint for an LCSC holder (README decision 2)
-- [ ] Sourcing for Q6 FS8205A, J4–J7 Phoenix headers and L_SOLAR (README decision 3) — substitute now if a substitute changes the land
-- [ ] Keep or delete the DNF GDT1/GDT2 footprints (README decision 4)
+- [x] Antenna: ESP32-C6-MINI-1-H4 with its on-module antenna; J3 removed. External-antenna build = MINI-1U-H4 on the same pads + bulkhead pigtail through the case hole
+- [x] BT1: Keystone 1042 on KiCad's land, PCBWay global sourcing
+- [x] Sourcing: Q6 → HXY 8205A (in stock, same pinout); L_SOLAR back in stock; J4–J7 via PCBWay global sourcing
+- [x] GDT1/GDT2 kept as DNF footprints
 
 ## 1. First KiCad 10 session
 
 - [ ] Open `welld.kicad_pro`, let KiCad re-save the sheets, run ERC; only the waivable categories listed in the README should remain
 - [ ] Re-run `netlist_check.py` and `footprint_check.py` after the re-save — both must still pass
-- [ ] Apply the RF decision in the schematic (delete J3, or add the U.FL receptacle and trace net) and re-run both checks
 
-Done in the 2026-11-28 pass (no action needed): official Espressif symbol and footprint for U6; USB-C B-row pins wired; AO3400A pin numbers; U1 SOT-89; footprints that did not exist in KiCad 10 replaced; SJ2–SJ5 bridged variants; LCSC fields corrected; DNF flags on C4, C6, C_BST, R22, GDT1, GDT2, J8, J9; test pads and solder jumpers out of the BOM.
+Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif symbol for U6 on KiCad's MINI-1 footprint (antenna keep-out in its courtyard); J3 removed; USB-C B-row pins wired; AO3400A pin numbers; U1 SOT-89; footprints that did not exist in KiCad 10 replaced; SJ2–SJ5 bridged variants; LCSC fields corrected; DNF flags on C4, C6, C_BST, R22, GDT1, GDT2, J8, J9; test pads and solder jumpers out of the BOM.
 
 ## 2. Layout
 
 - [ ] Follow the procedure in `README.md` and the rules in `placement_constraints.md`
+- [ ] U6 antenna end at a board edge; copper keep-out rule area over the antenna region; BT1, the boost and the solar buck ≥ 15 mm from the antenna
 - [ ] Mounting holes agreed with the enclosure design; TP13 (factory reset) reachable with the lid off
 - [ ] Q8/Q10 collector tabs on ≥ 1 cm² of copper; TP4056 EP pour with ≥ 6 thermal vias; no pour under L1 or L_SOLAR
 - [ ] DRC clean
@@ -29,7 +29,7 @@ Done in the 2026-11-28 pass (no action needed): official Espressif symbol and fo
 - [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, C_BST, R22, GDT1, GDT2, J8, J9** are absent and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
-- [ ] Off-board items: STF field plugs, the 18650 cell, the antenna and the RF pigtail (BOM → *Not on the board*)
+- [ ] Off-board items: STF field plugs and the 18650 cell; for an external-antenna build also the bulkhead pigtail and antenna, with U6 ordered as the MINI-1U-H4 (BOM → *Not on the board*)
 
 ## 4. First-article bench checks (before sealing the enclosure)
 
@@ -48,6 +48,7 @@ Done in the 2026-11-28 pass (no action needed): official Espressif symbol and fo
 | 11 | ADS1115 AIN2 reads correctly up to a 4.2 V cell (÷2 divider, ±4.096 V range) | clipping at full charge was a past failure |
 | 12 | Protection trip and recovery: cell isolated below ≈2.4 V and recovers on a charger; over-current trip; a reversed cell is blocked by D5 | DW01A/FS8205A path |
 | 13 | USB console and flashing work with the USB-C plug in **both** orientations | B-row data pins wired 2026-11-28 |
+| 14 | Zigbee link quality (EP6 `device_lqi`) at the intended install distance, enclosure **closed** and in place | the on-module antenna sits inside the case — decides whether a site needs the external-antenna build |
 
 **Loop current limiters + 16 V loop (design change #21):**
 
@@ -60,4 +61,4 @@ Done in the 2026-11-28 pass (no action needed): official Espressif symbol and fo
 
 ## 5. Enclosure (after layout freezes the outline)
 
-`hardware/case/` does not exist yet. The case consumes the final outline, connector and mounting-hole positions, the RF decision (bulkhead pigtail position), TP13 access, and ≈19–21 mm of clearance over the top-side 18650 carrier.
+`hardware/case/` does not exist yet. The case consumes the final outline, connector and mounting-hole positions, TP13 access and ≈19–21 mm of clearance over the top-side 18650 carrier. Around the antenna it must be plastic, with no metal parts, screws or labels with foil within ≈15 mm. It also gets the planned hole for an external antenna: an SMA bulkhead position reachable by a U.FL pigtail from the module, plugged when the standard build uses the on-module antenna.

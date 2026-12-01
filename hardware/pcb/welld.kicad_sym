@@ -1276,7 +1276,7 @@
 			)
 		)
 	)
-	(symbol "ESP32-C6-MINI-1U"
+	(symbol "ESP32-C6-MINI-1"
 	(exclude_from_sim no)
 	(in_bom yes)
 	(on_board yes)
@@ -1293,7 +1293,7 @@
 			(justify left)
 		)
 	)
-	(property "Value" "ESP32-C6-MINI-1U"
+	(property "Value" "ESP32-C6-MINI-1"
 		(at 25.4 32.004 0)
 		(show_name no)
 		(do_not_autoplace no)
@@ -1304,7 +1304,7 @@
 			(justify right)
 		)
 	)
-	(property "Footprint" "WellD:ESP32-C6-MINI-1U"
+	(property "Footprint" "RF_Module:ESP32-C6-MINI-1"
 		(at 0 -45.085 0)
 		(show_name no)
 		(do_not_autoplace no)
@@ -1326,7 +1326,7 @@
 			)
 		)
 	)
-	(property "Description" "ESP32-C6-MINI-1U module (U.FL antenna connector). Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
+	(property "Description" "ESP32-C6-MINI-1 (on-module PCB antenna) / -1U (U.FL port): same pads. Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
 		(at 0 0 0)
 		(show_name no)
 		(do_not_autoplace no)
@@ -1348,7 +1348,7 @@
 			)
 		)
 	)
-	(symbol "ESP32-C6-MINI-1U_0_0"
+	(symbol "ESP32-C6-MINI-1_0_0"
 		(text "ESP32-C6-MINI-1"
 			(at 0 -24.13 0)
 			(effects
@@ -1358,7 +1358,7 @@
 			)
 		)
 	)
-	(symbol "ESP32-C6-MINI-1U_0_1"
+	(symbol "ESP32-C6-MINI-1_0_1"
 		(rectangle
 			(start -25.4 30.48)
 			(end 25.4 -30.48)
@@ -1371,7 +1371,7 @@
 			)
 		)
 	)
-	(symbol "ESP32-C6-MINI-1U_1_1"
+	(symbol "ESP32-C6-MINI-1_1_1"
 		(pin power_in line
 			(at 0 -33.02 90)
 			(length 2.54)
@@ -2376,7 +2376,7 @@
 				)
 			)
 		)
-		(property "Value" "FS8205A"
+		(property "Value" "8205A"
 			(at 0 -7.619999999999999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4603,121 +4603,6 @@
 					)
 				)
 				(number "B5"
-					(effects
-						(font
-							(size 0.8 0.8)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "U_FL_Antenna"
-		(pin_names
-			(offset 1.016)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "J"
-			(at 0 3.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.8 0.8)
-				)
-			)
-		)
-		(property "Value" "132289"
-			(at 0 -3.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.8 0.8)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Coaxial:SMA_Amphenol_132289_EdgeMount"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 0.8 0.8)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 0.8 0.8)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 0.8 0.8)
-				)
-			)
-		)
-		(symbol "U_FL_Antenna_0_1"
-			(rectangle
-				(start -2.54 -2.54)
-				(end 2.54 2.54)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
-		(symbol "U_FL_Antenna_1_1"
-			(pin passive line
-				(at -5.08 1.27 0)
-				(length 2.54)
-				(name "RF"
-					(effects
-						(font
-							(size 0.8 0.8)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 0.8 0.8)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 5.08 -1.27 180)
-				(length 2.54)
-				(name "GND"
-					(effects
-						(font
-							(size 0.8 0.8)
-						)
-					)
-				)
-				(number "2"
 					(effects
 						(font
 							(size 0.8 0.8)

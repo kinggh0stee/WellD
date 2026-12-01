@@ -20,7 +20,7 @@ The current design is a purpose-built custom PCB (outline set at layout — work
 
 | IC | Role |
 |----|------|
-| ESP32-C6-MINI-1U-H4 | MCU + Zigbee radio (module with a U.FL antenna port) |
+| ESP32-C6-MINI-1-H4 | MCU + Zigbee radio (module with its own PCB antenna) |
 | ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2) |
 | HT7333-A | 3.3 V LDO in SOT-89 (≈4 µA Iq, 250 mA, ~90 mV dropout). Replaced the AP63203WU buck in the 2026-07-19 1S conversion — the buck's 3.8 V minimum input fails at 1S empty (3.0 V). Below ≈3.4 V the output follows the battery minus dropout; the ESP32-C6 runs down to 3.0 V |
 | MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈27–35 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
@@ -75,7 +75,7 @@ The board layout has not started; these are the thermal rules it must follow (fu
 
 ### RF / antenna
 
-The ESP32-C6-MINI-1U-H4 module has a U.FL RF port and no on-board antenna; an external 2.4 GHz antenna (e.g. Taoglas FXP73, 2 dBi) mounts on the enclosure. **How the antenna connects is an open decision before layout:** the schematic still shows a U.FL → SMA-plug pigtail running to J3, an edge-launch SMA whose RF pin is unconnected — the pigtail's plug would occupy J3 and leave no port for the antenna. The recommended fix is a U.FL → SMA-jack bulkhead pigtail through the enclosure wall, with J3 removed from the board (options in `hardware/pcb/README.md`).
+The board uses the **ESP32-C6-MINI-1-H4** module's own PCB antenna: no RF trace or connector on the board. The layout puts the module's antenna end at a board edge with Espressif's 15 mm copper keep-out around it, and the enclosure is plastic over that corner. For sites that need more range, the case gets a hole for an external antenna: build that board with the **ESP32-C6-MINI-1U-H4** (same pads, U.FL port instead of the PCB antenna) and run a U.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna through the hole. Firmware is identical for both modules.
 
 ### Assembly notes (PCBWay)
 
@@ -83,12 +83,12 @@ Planned connector placement (the layout has not started):
 
 - **Bottom edge (left to right):** J12 (solar, 2-pos), J4 (loop ch1, 3-pos), J5 (loop ch2, 3-pos), J6 (DS18B20, 3-pos), J7 (spare sensor, 3-pos), J10 (programming header, 6-pin 1.27 mm pitch)
 - **Left edge:** J13 (USB-C — charging **and** console/programming, SMD; D± wired to the ESP32 native USB pins). The BT1 18650 carrier occupies its own top-side band along one long edge (board size is unconstrained, so the outline grows to fit)
-- **Top edge:** J3 (Amphenol 132289 SMA edge-launch) — only if the RF decision keeps it on the board
+- **Antenna:** U6's antenna end at a free board edge, away from the battery carrier and USB-C
 
 - **J4, J5, J6, J7, J12** — Phoenix Contact MC 1,5/x-G-3,5 THT pluggable headers, wave-soldered; the spring-cage MC 1,5/x-STF-3,5 field plugs ship with the device.
 - **J10** — 1.27 mm pitch THT vertical programming header (6-pin), wave-soldered.
 - **J8, J9** (expansion headers) — **DNF** (do not populate) on all production boards. Footprints are present on the PCB for future use; no components are installed.
-- **RF pigtail** — fitted by hand after assembly; which pigtail depends on the RF decision above.
+- **External-antenna build only:** the U.FL → SMA bulkhead pigtail is plugged into the MINI-1U by hand after assembly.
 
 ### 4–20 mA loop
 

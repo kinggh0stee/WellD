@@ -11,12 +11,12 @@ These components must land on a specific board edge:
 | Component | Edge | Why |
 |-----------|------|-----|
 | J13 (USB-C) | Any short edge | Connector body extends off-board; case cutout is on this wall |
-| J3 (SMA edge-mount) — *if kept* | Any short or long edge | Only if the RF decision keeps an SMA on the board (README decision 1); its port protrudes ~3 mm past Edge.Cuts |
+| U6 (ESP32-C6-MINI-1) — antenna end | Any edge | On-module PCB antenna: the antenna end sits flush with (ideally overhangs) Edge.Cuts. KiCad's footprint courtyard already includes the 15 mm keep-out around the antenna |
 | J4, J5, J6, J7, J12 (Phoenix MC 1,5 pluggable headers) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
 | BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`Battery:BatteryHolder_Keystone_1042_1x18650`, pads 79.4 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
 | J10 (programming header) | Any edge or interior — but keep accessible | Pogo-pin fixture needs vertical clearance; keep clear of large caps |
 
-> **J3 (if kept) and J13 must be on different edges** — they cannot share the same short edge (connector bodies will clash).
+> **Keep the antenna edge away from J13** (the USB-C shell) and from the BT1 cell — metal next to the antenna detunes it.
 
 ---
 
@@ -75,7 +75,7 @@ These components must land on a specific board edge:
 - All five 100nF caps (C13, C30–C33) within **2mm** of the module VCC3V3 pads
 - C15 (10µF bulk) within **5mm** of module
 - R15/C36 (EN reset RC) within **5mm** of the module EN pad, C36 ground via short
-- The **-1U has no on-board antenna** (U.FL port instead), so no antenna keep-out is needed; keep the U.FL end of the module clear enough to plug the pigtail in by hand
+- Antenna rules are in *RF Layout Rules* below — the module sits at a board edge
 
 ### Group G — TP4056 USB linear-charger cluster (rewritten 2026-07-19 for the 1S conversion — no switching loop anymore)
 `J13, U11, F2, U12, C27, C28, C29, R_PROG, R_NTC, R38, R50, R51, RT1`
@@ -149,17 +149,19 @@ These components must land on a specific board edge:
 | U8 (MT3608B) and U9 (ADS1115) | 20mm | 1.2MHz switching noise corrupts ADC readings |
 | U8 (MT3608B) and U7 (CN3791) | 8mm | Thermal — both dissipate power simultaneously |
 | L1/L_SOLAR (inductors) and U9 (ADS1115) | 15mm | Inductor EMI fields |
-| J3 (SMA, if kept) and U6 (module) | — | Route the W1 pigtail away from other signals |
+| U6 antenna and the BT1 cell, the U8/L1 boost, M_SOLAR/L_SOLAR | 15mm | Metal and switching nodes detune / desense the on-module antenna |
 
 ---
 
-## RF Layout Rules (U6, W1, J3)
+## RF Layout Rules (U6)
 
-The module is the **-1U** (U.FL port, no on-board antenna), so the board carries no RF trace. How the antenna reaches the enclosure wall is an **open decision** (README decision 1): the drawn pigtail (U.FL → SMA plug) cannot also leave J3 free for the antenna. Whichever option is chosen:
+U6 is the **ESP32-C6-MINI-1** with its PCB antenna on the module (decision 2026-12-01). The board carries no RF trace or connector.
 
-- leave hand access to the module's U.FL port;
-- if an SMA stays on the board (J3), put it on an edge and route the coax away from the boost (U8/L1) and the solar buck (M_SOLAR/L_SOLAR);
-- keep high-current traces (VLOOP, VBAT) away from the U.FL area.
+- Put the module at a board edge with the antenna end facing out — flush with Edge.Cuts or overhanging it (Espressif's preferred placement).
+- KiCad's `RF_Module:ESP32-C6-MINI-1` courtyard marks the 15 mm keep-out around the antenna; keep every other part out of it, and add a **rule area (no tracks, vias or pours, all layers)** over the antenna and that region — copper anywhere under or beside the antenna detunes it.
+- Solid GND under the module body (not under the antenna), stitched with vias around the module's GND pads.
+- The enclosure must be RF-transparent (plastic) over the antenna; keep the 18650 cell, the boost and the solar buck ≥ 15 mm away.
+- **External-antenna build** (for sites that need more range): fit the ESP32-C6-MINI-1U-H4 on the same pads instead, plus a U.FL → SMA-jack bulkhead pigtail through the hole planned in the case. Leave hand access to the module's top surface so the U.FL plug can be fitted. The keep-out stays empty in that build.
 
 ---
 

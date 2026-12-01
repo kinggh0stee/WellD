@@ -130,7 +130,7 @@ place("D6",   12,  28, 0)       # Schottky backfeed block
 place("D8",   16,  28, 0)       # Second TVS at CN3791 VIN
 
 # ── Group F — ESP32-C6 module (centre) ───────────────────────────────────
-place("U6",   50,  28, 0)       # ESP32-C6-MINI-1U (U.FL port, no on-board antenna)
+place("U6",   50,  28, 0)       # ESP32-C6-MINI-1 — antenna end must reach a board edge (keep-out courtyard)
 place("C13",  44,  28, 0)       # 100nF decoupling × 5 (around VCC pads)
 place("C30",  44,  32, 0)
 place("C31",  44,  36, 0)
@@ -188,7 +188,6 @@ place("R32",  12,  49, 0)       # 33Ω series (POPULATE — not DNF)
 place("J7",    3,  33, 0)       # Spare terminal
 place("J8",   72,  44, 0)       # I²C debug header
 place("J10",  72,  50, 0)       # Programming header (keep accessible)
-place("J3",    3,  12, 90)      # SMA edge-mount antenna (short left edge)
 
 # Buttons and LED
 place("SW1",  66,  10, 0)       # RESET button (EN to GND)
@@ -240,7 +239,7 @@ place("SJ3",  78,   6, 0)       # status-LED disconnect (bridged)
 place("SJ4",  68,  52, 0)       # UART_TX to J10 (bridged)
 place("SJ5",  70,  52, 0)       # UART_RX to J10 (bridged)
 
-# J3 (SMA) must sit on a board edge — see the open RF decision in README.md
+# U6: move it so the antenna end sits at a board edge, clear of BT1 and the boost
 
 print("\n=== Placement complete ===")
 print("Next steps:")

@@ -232,7 +232,7 @@ NETS = {
     },
     # =====================================================================
     "interfaces": {
-        "GND": ["J10.3", "J8.2", "J9.2", "J3.2", "SJ3.2", "TP4.1"],
+        "GND": ["J10.3", "J8.2", "J9.2", "SJ3.2", "TP4.1"],
         "+3V3": ["J10.4", "J8.1", "J9.1", "R9.1", "R10.1", "TP3.1"],
         "VBAT": ["TP1.1", "SJ1.2"],
         "VLOOP": ["TP2.1", "SJ2.1"],
@@ -280,7 +280,6 @@ NC_PINS = {
         "D12.3",   # PRTR5V0U2X IO2 unused on 1-Wire clamp
     ],
     "interfaces": [
-        "J3.1",    # SMA RF pin — no PCB trace (W1 pigtail carries RF)
     ],
 }
 

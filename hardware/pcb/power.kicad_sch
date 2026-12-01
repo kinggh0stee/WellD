@@ -2921,7 +2921,7 @@
 					)
 				)
 			)
-			(property "Value" "FS8205A"
+			(property "Value" "8205A"
 				(at 0 -7.619999999999999 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -9460,7 +9460,7 @@
 				)
 			)
 		)
-		(property "Value" "FS8205A"
+		(property "Value" "8205A"
 			(at 256.54 68.96000000000001 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9503,7 +9503,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14212"
+		(property "LCSC" "C5148694"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
