@@ -55,7 +55,8 @@ NETS = {
     # =====================================================================
     "power": {
         "GND": [
-            "U1.1", "U7.2", "U8.2", "U12.3", "U12.9",
+            "U1.2",                # RT9080 GND (TSOT-23-5: 1=VIN 2=GND 3=EN 4=NC 5=VOUT)
+            "U7.2", "U8.2", "U12.3", "U12.9",
             "RT1.2", "R_PROG.2", "R_COM.2", "RT_SOLAR.2", "R_NT3.2", "U14.4", "U14.5", "C_NTC.2", "Q7.2",
             "D_SOLAR.2",           # catch Schottky anode
             "R24.2", "R21.2", "R27.2", "R31.2",
@@ -66,14 +67,17 @@ NETS = {
             "D11.2", "D13.2", "D14.2", "D8.2",
             "Q4.2", "Q6.6", "Q6.7", "R_CS_DW.2", "J12.2", "J13.A1", "U11.2",
             "J13.A12", "J13.B1", "J13.B12", "J13.SH",   # USB-C GND + shell (stacked hidden pins)
+            "Q13.2", "R56.2",      # charger interlock (design change #24)
         ],
         "+3V3": [
-            "U1.3",                # HT7333-A VOUT (SOT-89: 1=GND 2=VIN 3=VOUT)
+            "U1.5",                # RT9080-33GJ5 VOUT
             "C_BUCK.1", "C11.1", "C12.1",
             "R25.1", "R38.1", "R22.1",
+            "Q12.2",               # interlock P-FET source: no +3V3 (flat cell) = no inhibit
         ],
         "VBAT": [
-            "U1.2", "C9.1", "C10.1", "C16.1",
+            "U1.1", "U1.3",        # RT9080 VIN + EN (always enabled)
+            "C9.1", "C10.1", "C16.1",
             "U7.7", "R19.2", "C18.1",
             "U8.5", "C19.1",
             "Q3.2", "Q5.2", "R29.1", "R16.1",
@@ -116,7 +120,7 @@ NETS = {
         "CN_CS": ["L_SOLAR.2", "R19.1", "U7.8"],
         "CN_COM": ["U7.5", "C_COM.1"],
         "COM_RC": ["C_COM.2", "R_COM.1"],
-        "/CHRG_SOLAR": ["U7.3", "R25.2", "D7.1"],
+        "/CHRG_SOLAR": ["U7.3", "R25.2", "D7.1", "Q12.1"],
         "D7_A": ["D7.2", "R22.2"],
         # --- USB input + TP4056 linear charger ---
         "VUSB_IN": ["J13.A4", "J13.A9", "J13.B4", "J13.B9", "U11.5", "F2.1"],
@@ -124,9 +128,14 @@ NETS = {
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
         "CC2": ["J13.B5", "R51.1"],
-        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4",
-                 "U12.8",           # CE strapped high = charge whenever VBUS
-                 "R_NTC.1"],
+        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4", "R_NTC.1",
+                 "R57.1"],          # TP4056 CE pull-up
+        # --- charger interlock (design change #24): solar charging disables the
+        # TP4056. /CHRG_SOLAR low -> Q12 (P-FET from +3V3) on -> CHG_INH high ->
+        # Q13 on -> CE low -> TP4056 shut down. With the cell flat (+3V3 absent)
+        # Q12 cannot turn on, so USB charging always works.
+        "CHG_INH": ["Q12.3", "Q13.1", "R56.1"],
+        "USB_CE": ["U12.8", "Q13.3", "R57.2"],
         "USB_NTC": ["U12.1", "RT1.1", "R_NTC.2"],
         "USB_PROG": ["U12.2", "R_PROG.1"],
         "/CHRG_USB": ["U12.7", "R38.2"],
@@ -185,6 +194,7 @@ NETS = {
             "Q2.2", "J4.3", "J5.3", "J6.3", "J7.3",
             "GDT1.2", "GDT2.2",   # GDT coarse surge stage returns (DNF)
             "R53.2", "R55.2", "D18.2", "D20.2",   # loop limiters (design change #21)
+            "U10.1", "U10.4", "U10.6", "U10.9", "C37.2",   # MAX17048 CTG, GND, QSTRT, EP
         ],
         "+3V3": [
             "FB1.1", "R_DRDY.1", "R6.1", "R28.1",
@@ -192,8 +202,12 @@ NETS = {
             "J7.1",
         ],
         "+3V3_ADS": ["FB1.2", "U9.8", "C23.1", "C24.1"],
-        "I2C_SDA": ["U9.9"],
-        "I2C_SCL": ["U9.10"],
+        "I2C_SDA": ["U9.9", "U10.8"],
+        "I2C_SCL": ["U9.10", "U10.7"],
+        # MAX17048 fuel gauge (design change #24): VDD powers it and senses the
+        # cell; CELL is not internally connected on the MAX17048 (tied to VBAT
+        # as in the datasheet application), C37 = the 0.1 uF VDD bypass.
+        "VBAT": ["U10.3", "U10.2", "C37.1"],
         "ADS_DRDY": ["U9.2", "R_DRDY.2"],
         # Loop current limiters (design change #21): per channel a PNP pass
         # transistor (BCP53-16, SOT-223 1=B 2=C 3=E 4=C tab — Nexperia and
@@ -273,11 +287,12 @@ NC_PINS = {
         "U14.7",   # LM393 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
     ],
     "mcu": [
-        "U6.9",    # GPIO4 — spare (TP4056 CE strapped high in hardware, no charger GPIO)
+        "U6.9",    # GPIO4 — spare (the charger interlock is in hardware: Q12/Q13 on the power sheet)
     ],
     "sensors": [
         "U9.7",    # ADS1115 AIN3 unused
         "D12.3",   # PRTR5V0U2X IO2 unused on 1-Wire clamp
+        "U10.5",   # MAX17048 ALRT unused (firmware polls SOC/VCELL each wake)
     ],
     "interfaces": [
     ],

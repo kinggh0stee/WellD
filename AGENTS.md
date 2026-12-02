@@ -35,6 +35,7 @@ cd zigbee2mqtt && npm test
 ## Architecture Constraints (Load-Bearing)
 
 - **Sensor reads must precede `zigbee_send()`** — the ADC is sensitive to 802.15.4 RF interference.
+- **Battery source:** the MAX17048 fuel gauge (I²C 0x36, optional — probed at init, read-only) when `welld_gauge_reading_valid()` accepts its VCELL/SOC; otherwise the ADS1115 AIN2 divider, with the state of charge reported as unknown (−1). Voltage → EP2, state of charge → EP8 (sent just before EP2; the converter lets a valid EP8 own `battery`).
 - **GPIO5 (VLOOP) HIGH for `CONFIG_WELLD_VLOOP_SETTLE_MS` (default/minimum 10 ms) before a 4–20 mA read, LOW immediately after.** (16 V rail settles through the Q3 load-disconnect P-FET into C20/C22; raise it for slow-starting transducers.)
 - **Power-control outputs (GPIO5 VLOOP, GPIO15 BATT_DIV_EN) are driven LOW before `esp_sleep_config_gpio_isolate()`**; in deep sleep the pads float and the R27/R26 pull-downs hold the switches off. Every exit path goes through `enter_deep_sleep()`.
 - **Minimum delays/timeouts must be tick-rate independent** — `CONFIG_FREERTOS_HZ=100`, so `pdMS_TO_TICKS(1) == 0`. Use `esp_rom_delay_us()` or `ticks_at_least_ms()` (sensor.c).
@@ -66,9 +67,9 @@ cd zigbee2mqtt && npm test
 | Directory | Ownership |
 |-----------|-----------|
 | `main/` | Wake orchestration, NVS fail counter, RTC history |
-| `components/sensor/` | ADS1115, DS18B20, battery divider, GPIO power control |
+| `components/sensor/` | ADS1115, MAX17048 fuel gauge, DS18B20, battery divider, GPIO power control |
 | `components/zigbee/` | esp-zigbee-lib wrapper, OTA client, BDB task |
-| `components/welld_core/` | Pure helpers: rate-of-change, adaptive sleep, failure backoff, battery-reading classification, ZCL encoding, OTA file parser |
+| `components/welld_core/` | Pure helpers: rate-of-change, adaptive sleep, failure backoff, battery-reading classification (incl. fuel-gauge validity), ZCL encoding, OTA file parser |
 | `zigbee2mqtt/` | External converter (`welld.js`) and its Node tests |
 | `test/host/` | Host CMake test runner (Unity v2.6.0) |
 | `test/sensor/`, `test/welld_core/` | Standalone ESP-IDF test apps for on-device hardware |

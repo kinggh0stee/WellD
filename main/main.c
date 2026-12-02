@@ -509,7 +509,7 @@ void app_main(void)
     rtc_log_print();
 #endif
 
-    /* Initialise the I²C bus (ADS1115 only) and power-control GPIOs.
+    /* Initialise the I²C bus (ADS1115 + optional MAX17048) and power-control GPIOs.
      * Must be called before any sensor_read_level() or sensor_read_battery_v(). */
     int64_t t0 = esp_timer_get_time();
     if (sensor_i2c_init() != ESP_OK) {
@@ -553,16 +553,32 @@ void app_main(void)
      * path writes the ROM code to NVS) reads — a wakeup that won't report must
      * not burn loop power or touch NVS below the flash-safe voltage. */
     t0 = esp_timer_get_time();
-    float battery_v = sensor_read_battery_v();
+    /* Battery source: the MAX17048 fuel gauge when it has a valid reading
+     * (cell voltage ±7.5 mV plus a model-based state of charge for EP8),
+     * otherwise the gated divider on ADS1115 AIN2 — no gauge fitted, a
+     * gauge within ~1 s of its power-on (VCELL still 0), a failed read, or
+     * an implausible value. */
+    float gauge_v     = -1.0f;
+    float battery_soc = -1.0f;
+    float battery_v;
+    if (sensor_read_gauge(&gauge_v, &battery_soc) &&
+        welld_gauge_reading_valid(gauge_v, battery_soc, CONFIG_WELLD_BATT_EMPTY_MV,
+                                  CONFIG_WELLD_BATT_FULL_MV)) {
+        battery_v = gauge_v;
+    } else {
+        battery_soc = -1.0f;
+        battery_v   = sensor_read_battery_v();
+    }
     welld_batt_state_t batt_state = welld_battery_state(battery_v, CONFIG_WELLD_BATT_EMPTY_MV,
                                                         CONFIG_WELLD_BATT_FULL_MV);
     if (batt_state == WELLD_BATT_INVALID) {
-        /* No usable battery reading: the read failed, or the value is one a
-         * running device cannot have (below ~2 V: no divider fitted, Q5/R7
-         * open, AIN2 floating; far above full charge: R8 open). Don't let it
-         * trip the low-battery guard on every wakeup — but the guard is now
-         * blind, so say so: an RTC event locally, and EP2 reports -1, which
-         * the converter publishes as battery_voltage/battery = null. */
+        /* No usable battery reading from either source: the divider read
+         * failed, or its value is one a running device cannot have (below
+         * ~2 V: no divider fitted, Q5/R7 open, AIN2 floating; far above full
+         * charge: R8 open). Don't let it trip the low-battery guard on every
+         * wakeup — but the guard is now blind, so say so: an RTC event
+         * locally, and EP2 reports -1, which the converter publishes as
+         * battery_voltage/battery = null. */
         if (battery_v < 0.0f) {
             ESP_LOGW(TAG, "battery read failed (ADS1115 AIN2) — reporting it as unknown");
         } else {
@@ -573,9 +589,9 @@ void app_main(void)
         battery_v = -1.0f;
     }
 
-    /* Flash programming requires VCC >= 2.7 V. A Zigbee TX burst (~80–130 mA
-     * through the HT7333 in dropout) on a nearly-dead cell can dip below
-     * that, corrupting NVS. If the battery is at
+    /* Flash programming requires VCC >= 2.7 V. A Zigbee TX burst (up to
+     * ~300 mA through the RT9080 in dropout) on a nearly-dead cell can dip
+     * below that, corrupting NVS. If the battery is at
      * or below the empty threshold, skip the remaining sensor reads, the send,
      * and all NVS writes, and sleep as long as possible to conserve the
      * remaining charge. */
@@ -637,9 +653,9 @@ void app_main(void)
      * send instead (store-and-forward and the failure backoff still apply). */
     t0 = esp_timer_get_time();
     bool sent = zb_storage_ok &&
-                zigbee_send(level_m, battery_v, temperature_c, rate_cm_per_hour, fail_count,
-                            solar_charging, s_store.count, s_store.level_m, s_store.battery_v,
-                            s_store.temp_c);
+                zigbee_send(level_m, battery_v, battery_soc, temperature_c, rate_cm_per_hour,
+                            fail_count, solar_charging, s_store.count, s_store.level_m,
+                            s_store.battery_v, s_store.temp_c);
     s_profile.t_zigbee = esp_timer_get_time() - t0;
     if (zb_storage_ok && zigbee_ota_aborted()) {
         rtc_log_event(RTC_EVT_OTA_ABORT);

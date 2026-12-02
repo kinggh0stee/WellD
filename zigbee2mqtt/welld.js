@@ -2,6 +2,11 @@ const fz = require('zigbee-herdsman-converters/converters/fromZigbee');
 const {numeric, binary, access: ea} = require('zigbee-herdsman-converters/lib/exposes');
 const {convertAnalogInput} = require('./lib/welld_convert');
 
+/* When each device last reported a valid fuel-gauge state of charge (EP8):
+   lets the EP2 report that follows publish the voltage without overwriting
+   the gauge's `battery` percentage. In memory only — see welld_convert.js. */
+const socSeen = new Map();
+
 const definition = {
     zigbeeModel: ['WellD-v1'],
     model: 'WellD-v1',
@@ -12,7 +17,13 @@ const definition = {
             cluster: 'genAnalogInput',
             type: ['attributeReport', 'readResponse'],
             convert: (model, msg, publish, options, meta) =>
-                convertAnalogInput({...msg, options}),
+                convertAnalogInput({
+                    ...msg,
+                    options,
+                    socSeen,
+                    deviceKey: msg.device && msg.device.ieeeAddr,
+                    now: Date.now(),
+                }),
         },
         fz.temperature,
     ],
@@ -24,10 +35,10 @@ const definition = {
             .withDescription('Water level in metres'),
         numeric('battery_voltage', ea.STATE)
             .withUnit('V')
-            .withDescription('Battery voltage'),
+            .withDescription('Battery voltage: the MAX17048 fuel gauge\'s cell voltage when it has a valid reading, otherwise the board\'s battery divider'),
         numeric('battery', ea.STATE)
             .withUnit('%')
-            .withDescription('Battery level (requires battery_full_mv / battery_empty_mv options for accurate readings)'),
+            .withDescription('Battery level: the MAX17048 fuel gauge\'s state of charge (firmware >= 1.3.0 on a board with the gauge); otherwise derived linearly from battery_voltage between the battery_full_mv and battery_empty_mv options'),
         numeric('temperature', ea.STATE)
             .withUnit('°C')
             .withDescription('Water temperature'),
@@ -46,10 +57,10 @@ const definition = {
     options: [
         numeric('battery_full_mv', ea.SET)
             .withValueMin(2500).withValueMax(4500)
-            .withDescription('Voltage (mV) at 100 % battery. Default 4200 (18650 Li-ion full charge).'),
+            .withDescription('Voltage (mV) at 100 % battery for the voltage-derived percentage (used when the device reports no fuel-gauge state of charge). Default 4200 (18650 Li-ion full charge).'),
         numeric('battery_empty_mv', ea.SET)
             .withValueMin(2500).withValueMax(4500)
-            .withDescription('Voltage (mV) at 0 % battery. Default 3200 — the firmware stops reporting at/below this (CONFIG_WELLD_BATT_EMPTY_MV) to keep the 3.3 V rail in spec.'),
+            .withDescription('Voltage (mV) at 0 % battery for the voltage-derived percentage (used when the device reports no fuel-gauge state of charge). Default 3200 — the firmware stops reporting at/below this (CONFIG_WELLD_BATT_EMPTY_MV) to keep the 3.3 V rail in spec.'),
     ],
 };
 

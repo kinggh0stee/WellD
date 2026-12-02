@@ -9,7 +9,7 @@ menu "WellD Sensor"
             0.40 V, 20 mA gives 2.00 V at ADS1115 AIN0 (read on the ±4.096 V
             range). Upper bound 130 Ω keeps 21 mA — the short-circuit
             threshold — at 2.73 V, inside the ADS1115 input range even when
-            the 3.3 V rail sags to ~2.9 V in HT7333 dropout near battery-empty
+            the 3.3 V rail sags to ~2.9 V in LDO dropout near battery-empty
             (analog inputs cannot be measured above VDD).
 
     config WELLD_SENSOR_MAX_DEPTH_CM
@@ -32,14 +32,16 @@ menu "WellD Sensor"
             runtime.
 
     config WELLD_BATT_REPORT_ENABLED
-        bool "Report battery voltage over Zigbee (EP2)"
+        bool "Report the battery over Zigbee (EP2 voltage, EP8 state of charge)"
         default y
         help
-            Registers Zigbee endpoint 2 (Analog Input, battery volts) and
-            reports the battery voltage to the coordinator on every wakeup.
-            The battery is always measured internally via the ADS1115 AIN2
-            gated resistor divider for the low-battery guard, regardless of
-            this option — disabling it only removes the Zigbee endpoint.
+            Registers Zigbee endpoints 2 (Analog Input, battery volts) and 8
+            (Analog Input, fuel-gauge state of charge in %) and reports both
+            to the coordinator on every wakeup. The battery is always measured
+            internally for the low-battery guard regardless of this option —
+            from the MAX17048 fuel gauge when it has a valid reading, else
+            from the ADS1115 AIN2 gated resistor divider. Disabling it only
+            removes the two Zigbee endpoints.
 
     config WELLD_BATT_DIVIDER_RATIO
         int "Battery divider ratio * 100 (e.g. 200 = 2:1 divider)"
@@ -50,8 +52,9 @@ menu "WellD Sensor"
             VBAT range 3.0–4.2 V. Reported voltage = ADC voltage * ratio / 100.
             The AIN2 read uses the ADS1115 ±4.096 V PGA, so the 2.1 V divider
             maximum at full charge fits with margin (±2.048 V would clip).
-            Used for the ADS1115 AIN2 battery divider read (the only battery
-            measurement path on this hardware).
+            Used for the ADS1115 AIN2 battery divider read — the fallback
+            when the MAX17048 fuel gauge has no valid reading, and the only
+            path on a board without the gauge.
 
     config WELLD_BATT_FULL_MV
         int "Battery full voltage (mV)"
@@ -59,9 +62,12 @@ menu "WellD Sensor"
         range 3000 12000
         help
             Voltage read at 100 % state of charge. 4200 = 1S 18650 (4.2 V).
-            Used by the Z2M converter to compute the battery percentage.
-            (The low-battery send/NVS-skip guard uses WELLD_BATT_EMPTY_MV,
-            not this option.)
+            Sets the upper plausibility bound of a battery reading (above
+            125 % of it a reading is rejected as a measurement fault). The
+            Z2M converter's battery_full_mv option mirrors it for the
+            voltage-derived percentage used when no fuel-gauge state of
+            charge is available. (The low-battery send/NVS-skip guard uses
+            WELLD_BATT_EMPTY_MV, not this option.)
 
     config WELLD_BATT_EMPTY_MV
         int "Battery empty voltage (mV)"
@@ -71,12 +77,14 @@ menu "WellD Sensor"
             Voltage read at 0 % state of charge. When the battery (resting,
             read before the radio) is at or below this threshold the device
             skips the Zigbee send and all NVS writes and sleeps for the
-            maximum interval to conserve charge.
-            3200 keeps the ESP32-C6 in spec: below ~3.4 V the HT7333-A LDO is
-            in dropout, so the 3.3 V rail is VBAT minus ~60-100 mV of dropout
-            and the cell/protection-FET sag under the 802.15.4 TX burst. At a
-            3.0 V resting cell that rail is ~2.9 V — under the C6's 3.0 V
-            minimum. The cost is the last ~5 % of an 18650's capacity.
+            maximum interval to conserve charge. The reading is the fuel
+            gauge's cell voltage when it has a valid one, else the divider's.
+            3200 keeps the ESP32-C6 near spec: during the 802.15.4 TX burst
+            (up to ~300 mA) the RT9080 LDO is in dropout below a ~3.5 V cell,
+            so the 3.3 V rail is VBAT minus its ~0.16 V (typ) drop and the
+            cell/protection-FET sag — about 3.0 V at a 3.2 V resting cell,
+            and under the C6's 3.0 V minimum at 3.0 V. The cost is the last
+            ~5 % of an 18650's capacity.
 
     config WELLD_DS18B20_GPIO
         int "GPIO number for DS18B20 data line"
@@ -91,17 +99,18 @@ menu "WellD Sensor"
             out-of-range reading that is silently discarded every wakeup.
 
     config WELLD_I2C_SDA_GPIO
-        int "I2C SDA GPIO (ADS1115)"
+        int "I2C SDA GPIO (ADS1115 + MAX17048)"
         range 0 23
         default 18
         help
-            GPIO number for the I2C SDA line. Used by ADS1115 (16-bit ADC,
-            0x48). GPIO18 on the WellD PCB: GPIO10/11 are NOT bonded out on the
-            ESP32-C6-MINI-1 module, so I2C moved to GPIO18/19 (2026-07-21).
-            MAX17048 removed in an earlier hardware redesign.
+            GPIO number for the I2C SDA line, shared by the ADS1115 (16-bit
+            ADC, 0x48) and the MAX17048 fuel gauge (0x36, optional — probed at
+            each wakeup). GPIO18 on the WellD PCB: GPIO10/11 are NOT bonded
+            out on the ESP32-C6-MINI-1 module, so I2C moved to GPIO18/19
+            (2026-07-21).
 
     config WELLD_I2C_SCL_GPIO
-        int "I2C SCL GPIO (ADS1115)"
+        int "I2C SCL GPIO (ADS1115 + MAX17048)"
         range 0 23
         default 19
         help

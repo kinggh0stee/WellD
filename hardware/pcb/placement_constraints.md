@@ -34,12 +34,13 @@ These components must land on a specific board edge:
 - Keep the SW→L1→VOUT hot trace under **10mm**, min **0.5mm wide**
 - Surround this island with a GND via-stitch perimeter
 
-### Group B — HT7333-A LDO (SOT-89-3)
+### Group B — RT9080 LDO (TSOT-23-5, design change #24)
 `U1, C9/C10/C16 (VIN), C_BUCK/C11/C12 (VOUT)`
-- Pinout **GND=1, VIN=2 (= the tab), VOUT=3** — the tab sits on VBAT copper, which also spreads its (small) heat
+- Pinout **VIN=1, GND=2, EN=3, NC=4, VOUT=5** — EN (3) ties to VIN (1) right at the part; NC (4) stays unconnected
 - C9/C10/C16 on the VIN side, within **2mm** (C16 = 10µF bulk)
-- C_BUCK (10µF 0805) + C11/C12 on VOUT (3), within **3mm** — LDO stability wants the output cap close
-- No switching node, no inductor, no pour restrictions — this group is now trivially quiet; placement is only about lead length
+- C_BUCK (10µF 0805) + C11/C12 on VOUT (5), within **3mm** — LDO stability wants the output cap close
+- Up to ≈305 mA flows during 802.15.4 TX: VBAT → U1 → U6 3V3 traces ≥ 0.5 mm (Power class) and short, so the rail's dropout margin at a low cell is not spent in copper. A small copper spread on the GND pin is enough (≈0.3 W for milliseconds; TSOT-23-5 θJA ≈230 °C/W)
+- No switching node, no inductor, no pour restrictions — placement is only about lead length
 
 ### Group C — ADS1115 analog island
 `U9, FB1, C23, C24, R9, R10, R_DRDY`
@@ -81,7 +82,7 @@ These components must land on a specific board edge:
 `J13, U11, F2, U12, C27, C28, C29, R_PROG, R_NTC, R38, R50, R51, RT1`
 
 **No hot loop** — the TP4056 is linear. The dominant constraint is **thermal**, not di/dt:
-- **EPAD thermal**: solder the exposed pad (land 2.41 × 3.3 mm) to a GND pour; **10×10mm solid GND copper on F.Cu** around U12, ≥6 thermal vias (0.3 mm drill in or right beside the EP) through to a matching B.Cu pour — **1 A charge from 5 V dissipates ≈1.3 W at mid-charge** (worse than the old boost's ~1 W; the TP4056 thermally regulates at ≈120 °C die, so an undersized pour silently slows charging rather than failing)
+- **EPAD thermal**: solder the exposed pad (land 2.41 × 3.3 mm) to a GND pour; **10×10mm solid GND copper on F.Cu** around U12, ≥6 thermal vias (0.3 mm drill in or right beside the EP) through to a matching B.Cu pour — **580 mA charge from 5 V dissipates ≈0.8 W at mid-charge** (R_PROG 2 kΩ since design change #24; the TP4056 thermally regulates at ≈120 °C die, so an undersized pour silently slows charging rather than failing)
 - U12 must be **≥10mm from U6** (ESP32) and away from RT1's pack-coupling path — a hot charger next to the pack NTC would false-trip the charge-temperature window
 - C28 (10µF) within **2mm** of U12 VCC (4); C27 (4.7µF) just behind it on VUSB
 - C29 (10µF) within **3mm** of BAT (5) — output (VBAT) side
@@ -98,7 +99,7 @@ These components must land on a specific board edge:
 - M_SOLAR, D16, D_SOLAR within **5mm** of each other; SOLAR_SW / SOLAR_FW copper small
 - D_SOLAR anode ground and C17 ground tied at one point into the pour (loop closure)
 - L_SOLAR after the FW node; no pour under it
-- **Kelvin current sense:** R19 (R_CS 0.1Ω 1206) in the L_SOLAR→VBAT path; route **CSP (8) and BAT (7) as a paired sense track directly to the two R19 pads** — no shared copper with the power path, ≥0.2mm gap from the switching nodes
+- **Kelvin current sense:** R19 (R_CS 0.24 Ω 1206 — 500 mA charge) in the L_SOLAR→VBAT path; route **CSP (8) and BAT (7) as a paired sense track directly to the two R19 pads** — no shared copper with the power path, ≥0.2mm gap from the switching nodes
 - C_VG (100nF) within **2mm** of VG (1), returned to **VCC** (✅ datasheet-verified)
 - Gate drive DRV (10) → M_SOLAR gate: short, ≤10mm; R_DRV (300k) gate–source at the FET
 - C_COM (220nF) + R_COM (120Ω) within **5mm** of COM (5), ground end to quiet analog ground
@@ -120,6 +121,18 @@ These components must land on a specific board edge:
 - D13 (SMAJ5.0A) within **5mm** of BT1 cell+ tab
 - D5 and R31 between D13 and VBAT rail — R31 within **2mm** of D5 gate
 - RT1 (USB-path TEMP window) and RT_SOLAR (solar-path LM393 cutoff) both thermally coupled to the carrier/cell body
+
+### Group K2 — MAX17048 fuel gauge (design change #24)
+`U10, C37`
+- The gauge measures VCELL between its **VDD and GND pins**, so load current must not flow in that path: route VDD (with CELL) as its own trace from the VBAT node at D5's source, and GND straight to the cell-side ground at the protection cluster — not through the boost or LDO return copper. A few mV of IR drop is a few tenths of a percent of SOC
+- C37 (100 nF) within **1mm** of VDD (3) / GND (4)
+- EP (pad 9) to GND with 1–2 vias; CTG (1) and QSTRT (6) to GND at the pins
+- SDA/SCL tee off the I²C bus (R9/R10 pull-ups already on it); keep U10 away from L1 and L_SOLAR like the ADS1115
+- Away from heat sources (U12, M_SOLAR): the gauge's model assumes it sits near cell temperature
+
+### Group K3 — Charger interlock (design change #24)
+`Q12, Q13, R56, R57`
+- Near U12: Q13 drain and R57 on the CE (8) trace; Q12 gate on the /CHRG_SOLAR trace (any point — it is a slow logic level). Nothing critical: no switching, microamp currents
 
 ### Group K — Battery divider (gated)
 `Q5, R16, Q2, R26, R7, R8, C8`
@@ -171,7 +184,7 @@ U6 is the **ESP32-C6-MINI-1** with its PCB antenna on the module (decision 2026-
 |-----------|-----------|-------|---------------|
 | M_SOLAR / D16 / D_SOLAR (solar buck) | copper spread at each part | F.Cu, GND/net pours as routing allows | the CN3791 controller itself needs no special pour |
 | Q8, Q10 BCP53 (loop limiters, #21 — ≈0.55 W only during a dead short while VLOOP is on, 10–15 ms per wakeup by default) | ≥ 1 cm² on the collector tab (LOOP_PWR_CH1/2 net) | F.Cu (B.Cu mirror optional) | 2–4 vias if mirrored |
-| U12 TP4056 | 10×10mm | F.Cu + B.Cu, GND net (EPAD soldered) | ≥6 vias, 0.3 mm drill in/around the EP (≈1.3W at 1A linear charge — thermal regulation folds back if undersized) |
+| U12 TP4056 | 10×10mm | F.Cu + B.Cu, GND net (EPAD soldered) | ≥6 vias, 0.3 mm drill in/around the EP (≈0.8 W at the 580 mA linear charge — thermal regulation folds back if undersized) |
 
 ---
 

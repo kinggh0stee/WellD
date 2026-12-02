@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-02 — original-plan restoration, design change #24)
+A recheck of every part against the first design brief found five of its choices dropped along the way. All five are back:
+- **Charger interlock — solar has priority.** While the CN3791 is charging (/CHRG_SOLAR low), Q12 (AO3407A, source on +3V3) drives the new CHG_INH net high and Q13 (AO3400A) pulls the TP4056's CE low (new USB_CE net; R56 100 k and R57 10 k set the defaults), so the two chargers never add up on the cell. It is done in hardware rather than from GPIO4 as first planned: the firmware sleeps more than 99 % of the time, and with a flat cell the interlock is unpowered, so USB charging always works. GPIO4 stays spare.
+- **USB charge current ≈580 mA**: R_PROG 1.2 kΩ → 2 kΩ (TP4056 REV 2.4 table). The TP4056 now dissipates ≈0.8 W at mid-charge instead of ≈1.3 W.
+- **Solar charge current 500 mA**: R19 0.1 Ω → 0.24 Ω (I_CH = 120 mV / R_CS; RALEC RTT06R240FTP, C104937).
+- **3.3 V LDO: RT9080-33GJ5** (TSOT-23-5, 2 µA Iq, 600 mA, C841192) replaces the HT7333-A. The brief asked for an ultra-low-Iq LDO (TPS7A0533, 200 mA), but the module draws up to ≈305 mA during 802.15.4 TX at full power — beyond both the TPS7A0533 and the HT7333-A (250 mA). EN is tied to VIN.
+- **MAX17048 fuel gauge** (U10, TDFN-8 2×2, C2682616) on the shared I²C bus at 0x36, VDD/CELL on VBAT with C37 100 nF, CTG/QSTRT/EP to GND, ALRT unused. Sleep budget ≈27–32 µA (RT9080 −2 µA, gauge hibernate +4 µA).
+- Checks: 467 pins / 83 nets / 8 no-connect markers / 0 mismatches; 168 symbols match their footprints. BOM, placement rules (RT9080 group, gauge Kelvin routing, interlock group), fab checklist (bench checks for the interlock, the gauge and the TX-burst dropout) and the hardware README updated; `schematic_connections.md` also corrects the CN3791 BAT pin in the VBAT table (pin 7, not 10).
+
+### Added (firmware 1.3.0)
+- **MAX17048 fuel-gauge support.** `sensor_i2c_init()` probes 0x36 quietly and keeps the device only when its VERSION register identifies a MAX17048; the gauge is read-only and runs on its power-on defaults. Its cell voltage is now the primary battery reading (low-battery guard and EP2); the AIN2 divider is the fallback when there is no gauge, the gauge has not converted yet (≈1 s after a cell is inserted), a read fails, or the reading is implausible (`welld_gauge_reading_valid()`).
+- **EP8 — battery state of charge** (Analog Input, %, under the same `CONFIG_WELLD_BATT_REPORT_ENABLED` gate as EP2), sent immediately before EP2; −1 = unknown. Not part of the store-and-forward backlog.
+- Z2M converter: EP8 → `battery` (rounded, clamped 0–100). For ~30 s after a valid EP8 the following EP2 report publishes `battery_voltage` only, so `battery` changes once per wakeup instead of flipping between the gauge's figure and the voltage-derived one; with no fresh state of charge (EP8 = −1, older firmware) EP2's voltage-derived `battery` stands as before.
+- Self-test reports `[MAX17048] PASS/FAIL/ABSENT`; host tests for the gauge register conversions, `welld_gauge_reading_valid()` and `welld_zb_soc_present_value()`; converter tests for EP8 and the arbitration.
+
+### Changed (firmware 1.3.0)
+- `zigbee_send()` takes the state of charge as a new argument after the battery voltage.
+- Kconfig help: `CONFIG_WELLD_BATT_REPORT_ENABLED` covers EP2 and EP8; `CONFIG_WELLD_BATT_EMPTY_MV` explains the 3.2 V margin for the RT9080; the I²C GPIO prompts name both devices.
+- **Upgrading to 1.3.0:** update the external converter together with the firmware. If `battery` keeps showing the voltage-derived percentage on a board with the gauge after the OTA, re-interview the device so Zigbee2MQTT learns endpoint 8.
+
 ### Hardware (2026-12-01 — antenna and sourcing decisions, design change #23)
 - **On-module antenna:** U6 is now the **ESP32-C6-MINI-1-H4** (PCB antenna, LCSC C6553337) on KiCad's `RF_Module:ESP32-C6-MINI-1` footprint, whose courtyard carries Espressif's 15 mm antenna keep-out. The **J3 SMA edge connector is removed** — the drawn pigtail would have occupied the only port the antenna could use. The MINI-1U has identical pads, so a board for a site that needs more range is built with the MINI-1U-H4 plus a U.FL → SMA bulkhead pigtail through the hole planned in the case. The vendored MINI-1U footprint is gone from `WellD.pretty`.
 - **Q6: HXY 8205A** (C5148694, in stock) replaces the Fortune FS8205A, which LCSC no longer stocks. Same TSSOP-8 pinout (checked against the HXY datasheet), same footprint and symbol.

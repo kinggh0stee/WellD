@@ -41,6 +41,7 @@ static int s_offset_cm = INT32_MIN;
 /* I²C bus and device handles — initialised by sensor_i2c_init(). */
 static i2c_master_bus_handle_t  s_i2c_bus = NULL;
 static i2c_master_dev_handle_t  s_ads_dev = NULL;
+static i2c_master_dev_handle_t  s_gauge_dev = NULL;   /* MAX17048; NULL = absent */
 
 /* Binary semaphore released by the ADS1115 DRDY falling-edge ISR.
  * Created in ads1115_drdy_init(); NULL means DRDY GPIO is not configured. */
@@ -205,8 +206,74 @@ static void i2c_bus_recover(void)
     }
 }
 
-/* Initialise the shared I2C bus and register ADS1115 (0x48) only.
- * ADS1115 is the only I2C device.
+/* MAX17048 fuel gauge (U10). Registers are 16-bit, MSB first. */
+#define MAX17048_ADDR          0x36
+#define MAX17048_REG_VCELL     0x02
+#define MAX17048_REG_SOC       0x04
+#define MAX17048_REG_VERSION   0x08
+
+static esp_err_t max17048_read_reg(uint8_t reg, uint16_t *out)
+{
+    uint8_t buf[2];
+    esp_err_t ret = i2c_master_transmit_receive(s_gauge_dev, &reg, 1, buf, 2, 50);
+    if (ret == ESP_OK) {
+        *out = (uint16_t)(((uint16_t)buf[0] << 8) | buf[1]);
+    }
+    return ret;
+}
+
+/* Probe for the optional fuel gauge. Absent is a supported build (a dev
+ * board, or U10 not fitted): the probe is a bare address ACK check, so it
+ * stays quiet, and the battery then comes from the AIN2 divider. The device
+ * is kept only when its VERSION register identifies a MAX17048. The gauge
+ * is only ever read — it runs on its power-on defaults (ModelGauge with the
+ * built-in Li-ion model, automatic hibernate). */
+static void max17048_init(void)
+{
+    if (i2c_master_probe(s_i2c_bus, MAX17048_ADDR, 50) != ESP_OK) {
+        ESP_LOGI(TAG, "no MAX17048 fuel gauge — battery from the AIN2 divider");
+        return;
+    }
+    i2c_device_config_t cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address  = MAX17048_ADDR,
+        .scl_speed_hz    = 400000,
+    };
+    if (i2c_master_bus_add_device(s_i2c_bus, &cfg, &s_gauge_dev) != ESP_OK) {
+        s_gauge_dev = NULL;
+        ESP_LOGW(TAG, "MAX17048 add failed — battery from the AIN2 divider");
+        return;
+    }
+    uint16_t version = 0;
+    if (max17048_read_reg(MAX17048_REG_VERSION, &version) != ESP_OK ||
+        !sensor_gauge_version_ok(version)) {
+        ESP_LOGW(TAG, "device at 0x36 is not a MAX17048 (VERSION 0x%04x) — ignoring it",
+                 (unsigned)version);
+        i2c_master_bus_rm_device(s_gauge_dev);
+        s_gauge_dev = NULL;
+    }
+}
+
+bool sensor_read_gauge(float *vcell_v, float *soc_pct)
+{
+    *vcell_v = -1.0f;
+    *soc_pct = -1.0f;
+    if (!s_gauge_dev) return false;
+    uint16_t vcell_raw = 0;
+    uint16_t soc_raw   = 0;
+    if (max17048_read_reg(MAX17048_REG_VCELL, &vcell_raw) != ESP_OK ||
+        max17048_read_reg(MAX17048_REG_SOC, &soc_raw) != ESP_OK) {
+        ESP_LOGW(TAG, "MAX17048 read failed");
+        return false;
+    }
+    *vcell_v = sensor_gauge_vcell_v(vcell_raw);
+    *soc_pct = sensor_gauge_soc_pct(soc_raw);
+    ESP_LOGI(TAG, "battery=%.3f V, %.1f %% (MAX17048)", *vcell_v, *soc_pct);
+    return true;
+}
+
+/* Initialise the shared I2C bus: the ADS1115 (0x48) and, when fitted, the
+ * MAX17048 fuel gauge (0x36).
  * Also configures VLOOP and BATT_DIV_EN GPIO outputs and drives them LOW.
  * Must be called before any sensor_read_level() or sensor_read_battery_v(). */
 esp_err_t sensor_i2c_init(void) {
@@ -244,6 +311,7 @@ esp_err_t sensor_i2c_init(void) {
         s_ads_drdy_sem = NULL;   /* ensure polling path is taken */
     }
 
+    max17048_init();
     return ESP_OK;
 }
 
@@ -687,8 +755,8 @@ float sensor_read_temperature(void)
     return temp;
 }
 
-/* Read battery voltage via the gated resistor divider on ADS1115 AIN2.
- * Divider is the only voltage measurement path.
+/* Read battery voltage via the gated resistor divider on ADS1115 AIN2 —
+ * the fallback path when the MAX17048 has no valid reading.
  * R7/R8 = 100 kΩ / 100 kΩ (ratio 2.0 on the 1S board; Kconfig-set). Gate
  * BATT_DIV_EN (GPIO15) for
  * 1 ms before reading, then drive LOW to prevent quiescent divider drain.
@@ -734,7 +802,11 @@ void sensor_pre_sleep_cleanup(void)
         s_ads_drdy_sem = NULL;
     }
 
-    /* Delete device handle before deleting the bus. */
+    /* Delete device handles before deleting the bus. */
+    if (s_gauge_dev) {
+        i2c_master_bus_rm_device(s_gauge_dev);
+        s_gauge_dev = NULL;
+    }
     if (s_ads_dev) {
         i2c_master_bus_rm_device(s_ads_dev);
         s_ads_dev = NULL;
@@ -766,6 +838,17 @@ void sensor_selftest(void)
         ads_ok = (i2c_master_transmit_receive(s_ads_dev, &reg, 1, cfg, 2, 50) == ESP_OK);
     }
     ESP_LOGI(TAG, "[ADS1115] %s", ads_ok ? "PASS" : "FAIL");
+
+    /* MAX17048 fuel gauge (optional: ABSENT on boards without U10) */
+    if (s_gauge_dev) {
+        uint16_t version = 0;
+        bool gauge_ok = (max17048_read_reg(MAX17048_REG_VERSION, &version) == ESP_OK &&
+                         sensor_gauge_version_ok(version));
+        ESP_LOGI(TAG, "[MAX17048] %s (VERSION 0x%04x)", gauge_ok ? "PASS" : "FAIL",
+                 (unsigned)version);
+    } else {
+        ESP_LOGI(TAG, "[MAX17048] ABSENT");
+    }
 
     /* VLOOP GPIO toggle. The pin is normally configured GPIO_MODE_OUTPUT,
      * whose input buffer is disabled — gpio_get_level() would always read 0

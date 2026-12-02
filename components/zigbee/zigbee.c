@@ -35,6 +35,7 @@ static const char *TAG = "zigbee";
 #define EP_FAILS         5
 #define EP_LQI           6
 #define EP_SOLAR         7
+#define EP_BATTERY_SOC   8
 #define SEND_DELAY_MS    CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS
 #define TOTAL_TIMEOUT_MS 25000  /* max time to find coordinator before giving up */
 
@@ -77,6 +78,7 @@ static char s_sw_build_id[18]; /* 1-byte length prefix + up to 16 chars */
 static EventGroupHandle_t s_events;
 static float s_level_m;
 static float s_battery_v;
+static float s_battery_soc_pct;   /* fuel-gauge state of charge; -1 = unknown */
 static float s_temperature_c;
 static float s_rate_cm_per_hour;  /* NaN = "no history yet", do not report */
 static bool  s_solar_charging;
@@ -429,6 +431,20 @@ static void send_reports(void)
     ezb_zcl_report_attr_cmd_req(&report);
 
 #if CONFIG_WELLD_BATT_REPORT_ENABLED
+    /* Battery state of charge — Analog Input cluster, endpoint 8, from the
+       MAX17048 fuel gauge. Always reported, and sent BEFORE the EP2 voltage:
+       the converter publishes a valid value as `battery` and then keeps the
+       EP2 report that follows from overwriting it with its voltage-derived
+       percentage; -1 (no gauge, or no valid gauge reading this wakeup) lets
+       EP2's voltage-derived percentage stand. */
+    float soc_pv = welld_zb_soc_present_value(s_battery_soc_pct);
+    ezb_zcl_set_attr_value(EP_BATTERY_SOC,
+        EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
+        EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
+        EZB_ZCL_STD_MANUF_CODE, &soc_pv, false);
+    report.cmd_ctrl.src_ep = EP_BATTERY_SOC;
+    ezb_zcl_report_attr_cmd_req(&report);
+
     /* Battery voltage — Analog Input cluster, endpoint 2. Always reported:
        an unknown battery (read failed or implausible) goes out as -1, which
        the converter publishes as null, so the last good voltage does not
@@ -534,11 +550,12 @@ static void send_reports(void)
 static void log_and_send_reports(const char *how)
 {
     if (isnan(s_rate_cm_per_hour)) {
-        ESP_LOGI(TAG, "%s; reporting level=%.3f m temp=%.1f C batt=%.2f V rate=n/a",
-                 how, s_level_m, s_temperature_c, s_battery_v);
+        ESP_LOGI(TAG, "%s; reporting level=%.3f m temp=%.1f C batt=%.2f V soc=%.1f %% rate=n/a",
+                 how, s_level_m, s_temperature_c, s_battery_v, s_battery_soc_pct);
     } else {
-        ESP_LOGI(TAG, "%s; reporting level=%.3f m temp=%.1f C batt=%.2f V rate=%.1f cm/h",
-                 how, s_level_m, s_temperature_c, s_battery_v, s_rate_cm_per_hour);
+        ESP_LOGI(TAG, "%s; reporting level=%.3f m temp=%.1f C batt=%.2f V soc=%.1f %% rate=%.1f cm/h",
+                 how, s_level_m, s_temperature_c, s_battery_v, s_battery_soc_pct,
+                 s_rate_cm_per_hour);
     }
     send_reports();
 }
@@ -781,6 +798,16 @@ static void zb_task(void *pvParameters)
     ezb_af_endpoint_add_cluster_desc(solar_ep, make_ai_cluster(initial_solar));
     ezb_af_device_add_endpoint_desc(dev_desc, solar_ep);
 
+#if CONFIG_WELLD_BATT_REPORT_ENABLED
+    /* Endpoint 8 — battery state of charge from the MAX17048 fuel gauge
+     * (Analog Input, %; -1 = unknown). Same compile-time gate as EP2. */
+    ep_cfg.ep_id = EP_BATTERY_SOC;
+    ezb_af_ep_desc_t soc_ep = ezb_af_create_endpoint_desc(&ep_cfg);
+    ezb_af_endpoint_add_cluster_desc(soc_ep,
+        make_ai_cluster(welld_zb_soc_present_value(s_battery_soc_pct)));
+    ezb_af_device_add_endpoint_desc(dev_desc, soc_ep);
+#endif
+
     ESP_ERROR_CHECK(ezb_af_device_desc_register(dev_desc));
 
     ezb_bdb_set_primary_channel_set(CONFIG_WELLD_ZIGBEE_CHANNEL_MASK);
@@ -818,6 +845,7 @@ static void zb_task(void *pvParameters)
  * failure after that point does not fail the send (welld_send_result). */
 bool zigbee_send(float level_m,
                  float battery_v,
+                 float battery_soc_pct,
                  float temperature_c,
                  float rate_cm_per_hour,
                  uint32_t zb_fails,
@@ -832,6 +860,7 @@ bool zigbee_send(float level_m,
     s_ota_aborted       = false;
     s_level_m           = level_m;
     s_battery_v         = battery_v;
+    s_battery_soc_pct   = battery_soc_pct;
     s_temperature_c     = temperature_c;
     s_rate_cm_per_hour  = rate_cm_per_hour;
     s_zb_fails          = zb_fails;
@@ -845,8 +874,8 @@ bool zigbee_send(float level_m,
 
     /* Scale the finish (ACK) window with the store-and-forward backlog: each
        backlog entry adds up to 3 extra report frames (level, battery,
-       temperature) on top of the ~7 current-reading frames, so a full
-       8-entry burst is ~31 frames and a single SEND_DELAY_MS window sized
+       temperature) on top of the ~8 current-reading frames, so a full
+       8-entry burst is ~32 frames and a single SEND_DELAY_MS window sized
        for one reading can elapse before the tail of the burst has gone out.
        Clamped to a hardcoded 4× the configured value (deliberately not a
        Kconfig tunable) so a corrupted store count can never keep the radio

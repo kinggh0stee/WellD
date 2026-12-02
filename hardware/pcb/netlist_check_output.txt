@@ -1,7 +1,7 @@
-pins checked      : 445
-intended nets     : 81
-extracted nets ok : 81
-no-connect pins   : 7
-NC-type pins      : 9 (no marker needed)
+pins checked      : 467
+intended nets     : 83
+extracted nets ok : 83
+no-connect pins   : 8
+NC-type pins      : 10 (no marker needed)
 
 RESULT: zero mismatches — schematic connectivity matches schematic_connections.md table.

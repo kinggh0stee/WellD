@@ -48,6 +48,8 @@ More than 21 mA through the shunt: the transducer is in a fault/alarm state or L
 
 The device read a battery voltage no running device can have — under 2.0 V, or above 125 % of `CONFIG_WELLD_BATT_FULL_MV` (≈5.25 V for 1S) — or could not read AIN2 at all, so it treats this as a measurement fault. The low-battery guard is skipped so reports keep flowing, `BATT_INVALID` goes into the RTC event log, and the battery is reported as unknown: Zigbee2MQTT publishes `battery_voltage` and `battery` as `null` (Home Assistant shows them unavailable). While this lasts the device is **not** protected against running its cell flat — fix the cause.
 
+The divider is only read when the MAX17048 fuel gauge has no valid reading, so on the WellD PCB this message also means the gauge failed: look earlier in the boot log for `MAX17048 read failed`, `no MAX17048 fuel gauge` or `device at 0x36 is not a MAX17048` (U10 not answering — check its solder joints and the SDA/SCL lines). Within ≈1 s of inserting a cell the gauge has not converted yet; that first wakeup uses the divider by design.
+
 - **Dev board without a divider:** expected, provided AIN2 is tied to GND — set `CONFIG_WELLD_BATT_REPORT_ENABLED=n` to drop the EP2 endpoint entirely. Never leave AIN2 floating: a floating input can read like a flat cell and trip the low-battery guard instead.
 - **WellD PCB, reading ≈0 V:** check R7, the Q5 high-side P-FET and its Q2 driver on GPIO15, and the AIN2 trace (with Q5 off or R7 open, R8 pulls AIN2 to 0 V).
 - **WellD PCB, reading ≈7 V:** R8 is open — AIN2 is pulled up to the ADS1115 input clamp through R7.
@@ -101,12 +103,12 @@ Use this to verify sensor readings, Zigbee join behavior, and OTA query/response
 
 ## Power Measurements
 
-Target deep-sleep current: **< 50 µA**. The PCB's budget is ≈25–30 µA at 4.2 V — ESP32-C6 ≈7 µA, HT7333 ≈4 µA, CN3791 ≈9 µA, DW01A ≈3 µA plus small leakages (fab blocker 10e in [`hardware/pcb/schematic_connections.md`](hardware/pcb/schematic_connections.md)); flag anything above ≈35 µA.
+Target deep-sleep current: **< 50 µA**. The PCB's budget is ≈27–32 µA at 4.2 V — ESP32-C6 ≈7 µA, RT9080 LDO ≈2 µA, MAX17048 fuel gauge ≈4 µA (hibernate), CN3791 ≈9 µA, DW01A ≈3 µA plus small leakages (bench check 5 in [`hardware/pcb/fab_checklist.md`](hardware/pcb/fab_checklist.md)); flag anything above ≈37 µA.
 
 If your measurement is higher:
 
 1. **Loop or divider switch left on:** VLOOP (GPIO5) and BATT_DIV_EN (GPIO15) must be LOW in sleep — `enter_deep_sleep()` drives them LOW before isolating the pads, and the R27/R26 pull-downs hold the switches off. Measure TP2 (VLOOP): it should be 0 V while the device sleeps.
-2. **I²C or ALERT held low:** the pull-ups on SDA/SCL (GPIO18/19) and ALERT/RDY (GPIO22) only draw current while something holds a line LOW. If one measures LOW during sleep, a stuck device is holding it — power-cycle and check for a solder bridge.
+2. **I²C or ALERT held low:** the pull-ups on SDA/SCL (GPIO18/19) and ALERT/RDY (GPIO22) only draw current while something holds a line LOW (the MAX17048's own 0.2 µA bus pull-downs are negligible). If one measures LOW during sleep, a stuck device is holding it — power-cycle and check for a solder bridge. A bus held low for more than 2.5 s also puts the fuel gauge into shutdown, so its next reading starts over.
 3. **ADS1115 power-down:** it powers down after each single-shot conversion (≈0.5 µA typical); a higher figure points at a damaged part or a leaking input-protection diode.
 
 ## Quick Checks Checklist

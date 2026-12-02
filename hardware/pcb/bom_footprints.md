@@ -2,7 +2,7 @@
 
 **Board:** 2-layer, 1.6 mm FR-4, 1 oz copper; outline set at layout (working target ≈100 × 60 mm, driven by the top-side 18650 carrier).
 **Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1, J4–J7) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
-**Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (162 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); "generic" means any LCSC part of that value, tolerance and size.
+**Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (168 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
 
 **Fit legend:** **DNF** = footprint placed, part not fitted (schematic DNP flag). *Footprint only* = bare pads with no part (test points, solder jumpers) — excluded from the BOM and placement files.
 
@@ -12,7 +12,7 @@
 |------|-----|------|-------|
 | Field plugs, 3-pos | 4 | Phoenix MC 1,5/3-STF-3,5 (1827755), spring-cage | Mate with the J4–J7 MC 1,5 G headers; ship with the device |
 | Field plug, 2-pos | 1 | Phoenix MC 1,5/2-STF-3,5 (1827742), spring-cage | Mates with J12 |
-| 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Worst-case co-charge ≈2.2 A (TP4056 1 A + CN3791 1.2 A) ≈ 0.65C — use a high-rate cell, or R_PROG = 2.4 kΩ |
+| 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
 | External-antenna build only | 1 + 1 | U.FL → SMA-jack bulkhead pigtail (≈100 mm) + 2.4 GHz SMA antenna | With U6 = ESP32-C6-MINI-1U-H4 instead of the MINI-1; the bulkhead goes through the hole planned in the case. The standard build uses the module's own antenna and needs neither |
 
 ## Project library parts (`WellD.pretty`, `welld.kicad_sym`)
@@ -21,7 +21,7 @@
 |------|--------|
 | `welld:ESP32-C6-MINI-1` symbol | Copied from Espressif's kicad-libraries (`ESP32-C6-MINI-1/U`, CC-BY-SA 4.0 with the KiCad design exception); footprint is KiCad's own `RF_Module:ESP32-C6-MINI-1` |
 | `WellD:GDT_Littelfuse_GTCS23` | Drawn 2026-11-28 from the Littelfuse GTCS23 datasheet land pattern (pads 2.0 × 3.0 mm, 2.0 mm gap) |
-| Other `welld:` symbols (charger, regulator, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
+| Other `welld:` symbols (chargers, regulator, fuel gauge, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
 
 Every other footprint is from the KiCad 10 standard library; `footprint_check.py` confirms each exists and matches its symbol's pins.
 
@@ -45,17 +45,26 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 |-----|-------|-----------|-----|------|-------|
 | J13 | USB-C | `Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12` | TYPE-C-31-M-12 (HRO) | C165948 | USB-C (power + native-USB console). Both pad rows wired (D± on A6/B6, A7/B7) so either plug orientation works |
 | U11 | USBLC6-2SC6 | `Package_TO_SOT_SMD:SOT-23-6` | USBLC6-2SC6 (ST) | C7519 | VBUS + D± ESD clamp (flow-through: 1/6 and 3/4 are the same line) |
-| F2 | PTC 2.5A hold | `Fuse:Fuse_1812_4532Metric` | MF-MSMF250/16X-2 (Bourns) | C210838 | 2.5 A hold / 5 A trip, 16 V; derates to ≈1.75–2 A hold at 60 °C — fine for the 1 A linear charge |
+| F2 | PTC 2.5A hold | `Fuse:Fuse_1812_4532Metric` | MF-MSMF250/16X-2 (Bourns) | C210838 | 2.5 A hold / 5 A trip, 16 V; derates to ≈1.75–2 A hold at 60 °C — ample for the 0.58 A linear charge |
 | C27 | 4.7uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VUSB input filter after F2 |
-| U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | 1 A linear charger. EPAD to a GND pour with thermal vias (≈1.3 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm) |
+| U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | ≈580 mA linear charger. EPAD to a GND pour with thermal vias (≈0.8 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm). CE is driven by the solar-priority interlock (Q12/Q13) |
 | C28 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 VCC bypass |
 | C29 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 BAT bypass |
-| R_PROG | 1k2 | `Resistor_SMD:R_0402_1005Metric` | — | generic | I_CH = 1200 V / R_PROG = 1 A (0.9 A on datasheet rev 2.3); 2.4 kΩ → 0.5 A if the enclosure runs hot |
+| R_PROG | 2k | `Resistor_SMD:R_0402_1005Metric` | — | generic | 2 kΩ → ≈580 mA (TP4056 REV 2.4 table) — the original brief's USB charge current (design change #24; was 1.2 kΩ ≈ 0.9–1 A) |
 | R_NTC | 5k6 | `Resistor_SMD:R_0402_1005Metric` | — | generic | TEMP divider top; with RT1 → charge window +8…+44 °C (computed) |
 | RT1 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell — USB-path charge-temperature cutoff |
 | R38 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_USB pull-up (to TP15 only) |
 | R50 | 5k1 | `Resistor_SMD:R_0402_1005Metric` | — | generic | CC1 sink 5.1 kΩ |
 | R51 | 5k1 | `Resistor_SMD:R_0402_1005Metric` | — | generic | CC2 sink 5.1 kΩ |
+
+## Charger interlock — solar disables USB charging (design change #24)
+
+| Ref | Value | Footprint | MPN | LCSC | Notes |
+|-----|-------|-----------|-----|------|-------|
+| Q12 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Interlock P-FET: on while the CN3791 charges (/CHRG_SOLAR low) → CHG_INH = +3V3. Source on +3V3, so a flat cell (no rail) never blocks USB charging |
+| Q13 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Interlock N-FET: pulls TP4056 CE low — USB charger off while solar charges |
+| R56 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | CHG_INH pull-down (Q13 off by default) |
+| R57 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | TP4056 CE pull-up to VUSB (USB charging enabled by default) |
 
 ## Solar charging (CN3791)
 
@@ -72,15 +81,15 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R_DRV | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | M_SOLAR gate–source pull-off |
 | D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after M_SOLAR — blocks night back-feed |
 | D_SOLAR | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
-| L_SOLAR | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈1.24 A); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
-| R19 | 0R1 | `Resistor_SMD:R_1206_3216Metric` | — | generic | R_CS: I_CH = 120 mV / 0.1 Ω = 1.2 A (≈0.14 W) |
+| L_SOLAR | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈0.55 A at the 500 mA charge); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
+| R19 | 0R24 | `Resistor_SMD:R_1206_3216Metric` | RTT06R240FTP (RALEC) | C104937 | R_CS: I_CH = 120 mV / 0.24 Ω = 500 mA (≈0.06 W) — the original brief's solar charge current (design change #24; was 0.1 Ω = 1.2 A). 1 %, 200 ppm/°C |
 | C18 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | CN3791 BAT filter |
 | R20 | 316k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider top → V_MP = 1.205 × (1 + 316/100) ≈ 5.0 V — recompute for the actual panel |
 | R21 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider bottom |
 | C_VG | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | VG → VCC (not GND) |
 | C_COM | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R_COM) |
 | R_COM | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
-| R25 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_SOLAR pull-up (GPIO6) |
+| R25 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_SOLAR pull-up (GPIO6 and the interlock gate Q12) |
 | D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR) |
 | R22 | 1k DNF **DNF** | `Resistor_SMD:R_0402_1005Metric` | — | generic | D7 series resistor — DNF by default (fit for bench debug) |
 
@@ -98,11 +107,11 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C_NTC | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
 | Q7 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Clamps the CN3791 MPPT pin when cold |
 
-## 3.3 V LDO (HT7333-A)
+## 3.3 V LDO (RT9080)
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| U1 | HT7333-A | `Package_TO_SOT_SMD:SOT-89-3` | HT7333-A (Holtek) | C21583 | 3.3 V LDO, 250 mA, ≈4 µA Iq. **SOT-89-3: GND=1, VIN=2 (tab), VOUT=3** — Wi-Fi must stay disabled (250 mA ceiling) |
+| U1 | RT9080-33GJ5 | `Package_TO_SOT_SMD:TSOT-23-5` | RT9080-33GJ5 (Richtek) | C841192 | 3.3 V LDO, 600 mA, 2 µA Iq (4 µA max), ≈0.5 Ω in dropout. **TSOT-23-5: VIN=1, GND=2, EN=3 (tied to VIN), NC=4, VOUT=5**. Sized for the module's ≈305 mA full-power 802.15.4 TX peak (design change #24; replaced the 250 mA HT7333-A) |
 | C9 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U1 VIN bypass |
 | C10 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U1 VIN |
 | C16 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U1 VIN bulk |
@@ -170,7 +179,14 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | D18 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | CH1 LOOP+ terminal clamp (cathode LOOP+) |
 | D20 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | CH2 LOOP+ terminal clamp |
 
-## Battery divider
+## Fuel gauge (MAX17048, design change #24)
+
+| Ref | Value | Footprint | MPN | LCSC | Notes |
+|-----|-------|-----------|-----|------|-------|
+| U10 | MAX17048G+T10 | `Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm` | MAX17048G+T10 (Analog Devices) | C2682616 | ModelGauge fuel gauge, I²C 0x36: cell voltage (±7.5 mV) + state of charge (EP8), no sense resistor; ≈4 µA in hibernate. VDD/GND routed straight to the cell side of VBAT. ALRT unused (NC) |
+| C37 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U10 VDD bypass (0.1 µF per datasheet), at the pin |
+
+## Battery divider (fallback battery measurement)
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
@@ -190,7 +206,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | FB1 | 600R@100MHz | `Inductor_SMD:L_0603_1608Metric` | BLM18KG601SN1D (Murata) | C85833 | Ferrite in the +3V3 feed to U9 VDD (0603) |
 | C23 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD bypass (U9 side of FB1) |
 | C24 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD |
-| R9 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SDA pull-up (GPIO18) |
+| R9 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SDA pull-up (GPIO18; ADS1115 + MAX17048) |
 | R10 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SCL pull-up (GPIO19) |
 | R_DRDY | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
 

@@ -1,6 +1,6 @@
 # Path to fabrication — ordered checklist
 
-Updated 2026-12-01. The schematic is complete and machine-checked (`netlist_check.py`: 445 pins / 81 nets / 0 mismatches; `footprint_check.py`: 162 symbols, every pin has its pad), and the pre-layout decisions are settled. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
+Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_check.py`: 467 pins / 83 nets / 0 mismatches; `footprint_check.py`: 168 symbols, every pin has its pad), and the pre-layout decisions are settled. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
 
 ## 0. Decisions before layout — settled 2026-12-01
 
@@ -8,6 +8,7 @@ Updated 2026-12-01. The schematic is complete and machine-checked (`netlist_chec
 - [x] BT1: Keystone 1042 on KiCad's land, PCBWay global sourcing
 - [x] Sourcing: Q6 → HXY 8205A (in stock, same pinout); L_SOLAR back in stock; J4–J7 via PCBWay global sourcing
 - [x] GDT1/GDT2 kept as DNF footprints
+- [x] Original plan restored (design change #24, 2026-12-02): solar-priority charger interlock (Q12/Q13), USB charge ≈580 mA (R_PROG 2 kΩ), solar charge 500 mA (R19 0.24 Ω), RT9080-33GJ5 LDO (2 µA Iq, 600 mA), MAX17048 fuel gauge (U10)
 
 ## 1. First KiCad 10 session
 
@@ -36,19 +37,20 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 | # | Check | Why |
 |---|-------|-----|
 | 1 | MT3608B pin continuity (SW ↔ L1 node, IN ↔ VBAT) before first power-on | pinout from the datasheet; never checked on a board |
-| 2 | +3V3 regulates; worst-case rail current < 250 mA during 802.15.4 TX + sensor reads | U1 is a 250 mA LDO |
-| 3 | With a 3.2 V cell (bench supply on the BT1 pads): +3V3 ≥ 3.0 V during TX, VLOOP ≥ 15.1 V with a 20 mA load, no brownout reset | confirms the margin of `CONFIG_WELLD_BATT_EMPTY_MV` = 3200 |
-| 4 | TP4056 charges at ≈1 A without thermal fold-back inside the enclosure (or accept it / R_PROG = 2.4 kΩ) | ≈1.3 W linear dissipation at mid-charge; the pour size is an estimate |
-| 5 | Sleep current ≈ 25–30 µA at 4.2 V: ESP32-C6 deep sleep ≈7 µA + HT7333 ≈4 µA + CN3791 BAT/CSP ≈9 µA + DW01A ≈3 µA + TP4056 BAT leak < 2 µA + ADS1115/DS18B20 ≈1.5 µA + FS8205A/TVS leakage. Flag anything above ≈35 µA | battery budget |
-| 6 | CN3791 and TP4056 CV agree (both 4.2 V) under co-charge | no oscillation or one charger hogging at the overlap |
+| 2 | +3V3 regulates; scope the rail current during 802.15.4 TX + sensor reads (≈300 mA peak expected at full TX power) | U1 (RT9080) is rated 600 mA; the peak sets the dropout in #3 |
+| 3 | With a 3.2 V cell (bench supply on the BT1 pads): +3V3 ≥ 3.0 V during a full-power TX burst, VLOOP ≥ 15.1 V with a 20 mA load, no brownout reset. If +3V3 dips below 3.0 V, raise `CONFIG_WELLD_BATT_EMPTY_MV` (e.g. 3300) or lower the 802.15.4 TX power | RT9080 dropout ≈0.16 V typ at 305 mA plus cell/FET sag — confirms the margin of `CONFIG_WELLD_BATT_EMPTY_MV` = 3200 |
+| 4 | TP4056 charges at ≈580 mA (R_PROG 2 kΩ) without thermal fold-back inside the enclosure | ≈0.8 W linear dissipation at mid-charge; the pour size is an estimate |
+| 5 | Sleep current ≈ 27–32 µA at 4.2 V: ESP32-C6 deep sleep ≈7 µA + RT9080 ≈2 µA + MAX17048 hibernate ≈4 µA + CN3791 BAT/CSP ≈9 µA + DW01A ≈3 µA + TP4056 BAT leak < 2 µA + ADS1115/DS18B20 ≈1.5 µA + FS8205A/TVS leakage. Flag anything above ≈37 µA | battery budget |
+| 6 | Charger interlock: with USB plugged in and the panel charging (TP14 low), the TP4056 is off (TP15 high, no USB charge current); cover the panel → USB charging resumes. With the cell below the DW01A cut-off (+3V3 absent), USB charging starts even with the panel connected | design change #24: solar priority, and a flat cell can never lock out USB |
 | 7 | NTC cut-offs: TP4056 stops outside RT1's computed +8…+44 °C window; the LM393 cutoff clamps solar charging below ≈+2 °C (release ≈+4 °C) with zero charge current while clamped | outdoor Li-ion; thresholds are computed |
 | 8 | MT3608B EN-low shutdown < 1 µA; VLOOP 15.1–16.7 V (15.88 V nominal) from VBAT 3.2–4.2 V | sleep budget; boost ratio up to ≈5× at a low cell |
-| 9 | CN3791 charge current ≈1.2 A at R19 = 0.1 Ω; L_SOLAR stays out of saturation | sense formula and Isat margin from the datasheet |
+| 9 | CN3791 charge current ≈500 mA at R19 = 0.24 Ω; L_SOLAR stays out of saturation | sense formula and Isat margin from the datasheet |
 | 10 | Loop reading vs a calibrator (4 / 12 / 20 mA) within the shunt's 0.1 %; SMAJ5.0A leakage invisible on the shunt | D9/D10 choice |
 | 11 | ADS1115 AIN2 reads correctly up to a 4.2 V cell (÷2 divider, ±4.096 V range) | clipping at full charge was a past failure |
 | 12 | Protection trip and recovery: cell isolated below ≈2.4 V and recovers on a charger; over-current trip; a reversed cell is blocked by D5 | DW01A/FS8205A path |
 | 13 | USB console and flashing work with the USB-C plug in **both** orientations | B-row data pins wired 2026-11-28 |
 | 14 | Zigbee link quality (EP6 `device_lqi`) at the intended install distance, enclosure **closed** and in place | the on-module antenna sits inside the case — decides whether a site needs the external-antenna build |
+| 15 | MAX17048 answers at 0x36 (boot log `battery=… V, … % (MAX17048)`); its VCELL within ±20 mV of a DMM across the cell; SOC plausible after an hour at rest. Lift U10's SDA (or test a board without U10): the log falls back to `battery=… V (divider)` and Z2M's `battery` to the voltage-derived % | fuel gauge (design change #24) and its fallback path |
 
 **Loop current limiters + 16 V loop (design change #21):**
 

@@ -62,7 +62,7 @@ place("U12",  70,  20, 0)       # TP4056 1S linear charger (EPAD thermal pour)
 place("C27",  64,  18, 0)       # VUSB filter
 place("C28",  74,  26, 0)       # U12 VCC bypass 10µF
 place("C29",  66,  26, 0)       # U12 BAT bypass 10µF
-place("R_PROG", 76, 18, 0)      # PROG resistor 1.2k → 1A
+place("R_PROG", 76, 18, 0)      # PROG resistor 2k → ≈580 mA (design change #24)
 place("R_NTC", 76, 14, 0)       # TEMP divider top (VUSB→TEMP)
 place("RT1",  72,  14, 0)       # TEMP NTC (thermally couple to pack)
 place("R38",  74,  30, 0)       # /CHRG pull-up
@@ -76,7 +76,7 @@ place("C18",  46,  22, 0)       # BAT bypass
 place("C21",  34,  18, 0)       # second VIN filter
 place("D_SOLAR", 42, 12, 0)     # SS34 catch diode (GND→SW)
 place("L_SOLAR", 46, 12, 0)     # 47µH buck inductor (SW→CN_CS); no pour under
-place("R19",  32,  14, 0)       # R_CS 0.1Ω CSP–BAT sense (1.2A)
+place("R19",  32,  14, 0)       # R_CS 0.24Ω CSP–BAT sense (500 mA, design change #24)
 place("C_VG", 44, 16, 0)        # VG↔VCC bypass 100nF
 place("M_SOLAR", 36, 14, 0)     # SI2319CDS buck P-FET (restored — CN3791 is a controller)
 place("D16", 38, 16, 0)         # SS34 series diode (night back-feed block)
@@ -114,8 +114,8 @@ place("C19",  26,  22, 0)       # VIN bypass
 place("R23",  24,  16, 0)       # VLOOP FB divider 1.91M
 place("R24",  24,  18, 0)       # VLOOP FB divider 100k
 
-# ── Group B — HT7333-A 3.3V LDO (top-left, 1S 2026-07-19) ────────────────
-place("U1",   12,  10, 0)       # HT7333-A SOT-23 LDO (VBAT→+3V3)
+# ── Group B — RT9080 3.3V LDO (top-left; design change #24) ─────────────
+place("U1",   12,  10, 0)       # RT9080-33GJ5 TSOT-23-5 LDO (VBAT→+3V3, 600 mA)
 place("C16",  10,  18, 0)      # 10µF VIN bulk
 place("C_BUCK", 28, 10, 0)     # 10µF primary output cap
 place("C9",   10,  14, 0)       # VIN decoupling
@@ -238,6 +238,16 @@ place("SJ2",  12,  13, 0)       # VLOOP -> VLOOP_CH2 (bridged) — next to D19/D
 place("SJ3",  78,   6, 0)       # status-LED disconnect (bridged)
 place("SJ4",  68,  52, 0)       # UART_TX to J10 (bridged)
 place("SJ5",  70,  52, 0)       # UART_RX to J10 (bridged)
+
+# ── Parts added by design change #24 (2026-12-02) ───────────────────────
+# Charger interlock next to the TP4056 CE pin; fuel gauge near the cell side
+# of VBAT with its own VDD/GND sense traces (placement_constraints.md, K2/K3)
+place("Q12",  64,  22, 0)       # AO3407A interlock P-FET (gate on /CHRG_SOLAR)
+place("Q13",  66,  22, 0)       # AO3400A — pulls TP4056 CE low while solar charges
+place("R56",  64,  24, 0)       # CHG_INH pull-down 100k
+place("R57",  66,  24, 0)       # TP4056 CE pull-up 10k to VUSB
+place("U10",  52,  50, 0)       # MAX17048 fuel gauge (I2C 0x36)
+place("C37",  54,  50, 0)       # U10 VDD bypass 100nF
 
 # U6: move it so the antenna end sits at a board edge, clear of BT1 and the boost
 

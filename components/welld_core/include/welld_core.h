@@ -46,9 +46,10 @@ uint32_t welld_fail_backoff_sleep_sec(uint32_t consecutive_fails,
 bool welld_send_result(bool sent_bit, bool fail_bit, bool sent_before_ota);
 
 /* A battery reading below this cannot come from a running device: the DW01A
- * isolates the cell at 2.4 V and the HT7333-fed rail browns the ESP32-C6 out
+ * isolates the cell at 2.4 V and the LDO-fed rail browns the ESP32-C6 out
  * well above that. Anything lower means the measurement path failed (divider
- * not fitted on a dev board, Q5/R7 open, AIN2 floating near 0 V). */
+ * not fitted on a dev board, Q5/R7 open, AIN2 floating near 0 V; a fuel
+ * gauge that has not converted yet reads 0 V). */
 #define WELLD_BATT_PLAUSIBLE_MIN_MV 2000U
 
 /* ...nor can one above this percentage of the full-charge voltage: with R8
@@ -71,6 +72,14 @@ typedef enum {
 welld_batt_state_t welld_battery_state(float battery_v, uint32_t empty_mv,
                                        uint32_t full_mv);
 
+/* True when a MAX17048 fuel-gauge reading can stand in for the battery
+ * divider: welld_battery_state() accepts the cell voltage as plausible (not
+ * WELLD_BATT_INVALID) and the state of charge lies within 0–100 %. A gauge
+ * that has not finished its first conversion after power-on reads 0 V and
+ * fails here, as does a failed read (-1 in both). */
+bool welld_gauge_reading_valid(float vcell_v, float soc_pct, uint32_t empty_mv,
+                               uint32_t full_mv);
+
 /* Encode a temperature in °C as ZCL Temperature Measurement value (int16,
  * units of 0.01 °C). Returns 0x8000 — the ZCL "invalid" sentinel — when the
  * input is the sensor's -127 not-found marker. */
@@ -82,6 +91,12 @@ int16_t welld_zb_encode_temp(float temp_c);
  * converter can publish battery_voltage / battery as null instead of leaving
  * the last good value on show while the low-battery guard is blind. */
 float welld_zb_battery_present_value(float battery_v);
+
+/* EP8 present value for the fuel-gauge state of charge: the value itself
+ * when it is within 0–100 %, otherwise -1.0 — "unknown" (no gauge, or no
+ * valid gauge reading this wakeup), on which the Z2M converter derives the
+ * battery percentage from the EP2 voltage instead. */
+float welld_zb_soc_present_value(float soc_pct);
 
 /* Pack a C string into a ZCL character string (1-byte length prefix, no
  * null terminator) into out[0..out_size-1]. Truncates src to fit out_size-1

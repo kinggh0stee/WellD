@@ -39,6 +39,24 @@ float sensor_battery_from_mv(int adc_mv, int divider_ratio_x100)
     return (float)adc_mv * (float)divider_ratio_x100 / 100000.0f;
 }
 
+/* MAX17048 VCELL: 78.125 uV per LSB = 1/12800 V (the division is exact to
+ * float rounding; 78.125e-6 has no exact binary representation). */
+float sensor_gauge_vcell_v(uint16_t raw)
+{
+    return (float)raw / 12800.0f;
+}
+
+float sensor_gauge_soc_pct(uint16_t raw)
+{
+    float pct = (float)raw / 256.0f;
+    return pct > 100.0f ? 100.0f : pct;
+}
+
+bool sensor_gauge_version_ok(uint16_t version)
+{
+    return (version & 0xFFF0u) == 0x0010u;
+}
+
 float sensor_level_with_offset(float column_m, int offset_cm)
 {
     float level_m = column_m + (float)offset_cm / 100.0f;

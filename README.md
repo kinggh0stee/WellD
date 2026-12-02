@@ -1,6 +1,6 @@
 # WellD
 
-Battery-powered well-level monitor for the ESP32-C6. Each wakeup it reads a 4–20 mA submersible pressure transducer, a DS18B20 temperature probe, and battery voltage; reports them over Zigbee to Zigbee2MQTT; then deep-sleeps until the next cycle.
+Battery-powered well-level monitor for the ESP32-C6. Each wakeup it reads a 4–20 mA submersible pressure transducer, a DS18B20 temperature probe, and the battery (MAX17048 fuel gauge: voltage + state of charge); reports them over Zigbee to Zigbee2MQTT; then deep-sleeps until the next cycle.
 
 - **Radio:** Zigbee 3.0 over the C6's built-in 802.15.4 — no extra modules
 - **Battery life:** months on a single 18650 cell at the default 5-minute interval (deep sleep between readings)
@@ -21,11 +21,12 @@ The current design is a purpose-built custom PCB (outline set at layout — work
 | IC | Role |
 |----|------|
 | ESP32-C6-MINI-1-H4 | MCU + Zigbee radio (module with its own PCB antenna) |
-| ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2) |
-| HT7333-A | 3.3 V LDO in SOT-89 (≈4 µA Iq, 250 mA, ~90 mV dropout). Replaced the AP63203WU buck in the 2026-07-19 1S conversion — the buck's 3.8 V minimum input fails at 1S empty (3.0 V). Below ≈3.4 V the output follows the battery minus dropout; the ESP32-C6 runs down to 3.0 V |
+| ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2, the fallback battery reading) |
+| MAX17048 (0x36) | Fuel gauge — cell voltage (±7.5 mV) and ModelGauge state of charge over I²C, no sense resistor, ≈4 µA in hibernate. The firmware's primary battery source (EP2 voltage, EP8 state of charge); the AIN2 divider takes over when it has no valid reading |
+| RT9080-33GJ5 | 3.3 V LDO in TSOT-23-5 (2 µA Iq, 600 mA, ≈0.5 Ω in dropout) — sized for the module's ≈305 mA full-power 802.15.4 TX peak, which the earlier HT7333-A (250 mA) could not supply. In dropout (a low cell during TX) the rail follows the battery minus ≈0.16 V; the ESP32-C6 runs down to 3.0 V |
 | MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈27–35 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
-| CN3791 | 1S MPPT solar buck charge **controller** (external SI2319CDS P-FET stage; fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM393 cold-charge cutoff clamps charging below ≈+2 °C — zero battery draw at night |
-| TP4056 | USB-C 1 A linear charger (2026-07-19 1S conversion — replaced the IP2326 boost selection, which itself replaced the non-functional TP5100). Auto-charges whenever VBUS is present (CE strapped high); charge-temperature NTC window ≈ +8…+44 °C (computed) |
+| CN3791 | 1S MPPT solar buck charge **controller** (external SI2319CDS P-FET stage; 500 mA charge current, fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM393 cold-charge cutoff clamps charging below ≈+2 °C — zero battery draw at night |
+| TP4056 | USB-C linear charger, ≈580 mA (2026-07-19 1S conversion — replaced the IP2326 boost selection, which itself replaced the non-functional TP5100). Charges whenever VBUS is present **unless the solar charger is charging** — a hardware interlock (Q12/Q13) holds its CE low then, so the two chargers never add up; charge-temperature NTC window ≈ +8…+44 °C (computed) |
 | DW01A + FS8205A | On-board 1S battery protection (supervisor + dual N-FET in the cell− path) — added 2026-07-19 with the generic-18650 carrier; a bare cell has no PCM |
 
 ### Test points (production / field debug)
@@ -45,17 +46,17 @@ All 15 test points are bare 1.0 mm SMD pads (footprint only — not in the BOM o
 
 ### Thermal design (layout rules)
 
-The board layout has not started; these are the thermal rules it must follow (full list in `hardware/pcb/placement_constraints.md`). The TP4056 USB charger dissipates ≈1.3 W at mid-charge, so its exposed pad sits on a 10 × 10 mm GND pour on both layers with at least six thermal vias. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread rather than a pour under U7. Each loop-limiter pass transistor (Q8/Q10, SOT-223) needs ≥ 1 cm² of collector copper for a shorted cable. The MT3608B / L1 boost island gets a GND via-stitch ring and no pour under L1.
+The board layout has not started; these are the thermal rules it must follow (full list in `hardware/pcb/placement_constraints.md`). The TP4056 USB charger dissipates ≈0.8 W at mid-charge (580 mA), so its exposed pad sits on a 10 × 10 mm GND pour on both layers with at least six thermal vias. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread rather than a pour under U7. Each loop-limiter pass transistor (Q8/Q10, SOT-223) needs ≥ 1 cm² of collector copper for a shorted cable. The MT3608B / L1 boost island gets a GND via-stitch ring and no pour under L1.
 
 ### GPIO map
 
 | GPIO | Direction | Function |
 |------|-----------|----------|
-| 18 | SDA | I²C bus (ADS1115 only) — GPIO10/11 are not bonded out on the ESP32-C6-MINI-1 module, so I²C is on GPIO18/19 |
-| 19 | SCL | I²C bus (ADS1115 only) |
+| 18 | SDA | I²C bus (ADS1115 + MAX17048) — GPIO10/11 are not bonded out on the ESP32-C6-MINI-1 module, so I²C is on GPIO18/19 |
+| 19 | SCL | I²C bus (ADS1115 + MAX17048) |
 | 12 | USB    | Native USB D− → USB-C (console/programming); from U11 USBLC6 |
 | 5  | Output | MT3608B EN + Q4 gate — 16 V loop supply (`VLOOP`), with Q3/Q4 load-disconnect; R27 pull-down holds it off during deep sleep |
-| 4  | —      | Spare — no schematic connection (the TP4056 USB charger is autonomous, CE strapped high in hardware) |
+| 4  | —      | Spare — no schematic connection (the solar-priority charger interlock is in hardware: Q12/Q13 drive the TP4056 CE) |
 | 6  | Input  | Solar charger /CHRG (CN3791) — solar-charging-active detect (active-low: LOW = charging; R25 external pull-up) |
 | 7  | 1-Wire | DS18B20 data |
 | 13 | USB    | Native USB D+ → USB-C (console/programming) |
@@ -106,7 +107,9 @@ The 1W DATA terminal (J6) is protected by D12, a PRTR5V0U2X dual-channel rail cl
 
 ### Battery monitoring
 
-Battery voltage is read via the gated resistor divider (R7 100 kΩ / R8 100 kΩ) on ADS1115 AIN2. The divider is disconnected on the **high side** by Q5 (AO3407 P-FET) between VBAT and R7; GPIO15 drives the Q2 level-shifter (AO3400A) that pulls Q5's gate low. GPIO15 is pulsed HIGH for 1 ms (a busy-wait, exact at any tick rate) before reading, then LOW immediately after — C8 across R8 is 1 nF so the mid-node settles well inside that 1 ms window. With Q5 off the divider is completely dead: AIN2 rests at 0 V through R8, eliminating sleep leakage into the ADS1115 input ESD diodes. The divider ratio is 2.00 (200/100), mapping 4.2 V full charge to 2.1 V — the firmware reads AIN2 with the ADS1115 **±4.096 V** PGA (±2.048 V would clip right at full charge).
+The **MAX17048 fuel gauge** (U10, I²C 0x36) is the primary source: each wakeup the firmware reads its cell voltage (VCELL, ±7.5 mV) and state of charge (SOC — ModelGauge, from the cell's voltage behaviour, no sense resistor) and reports them on EP2 and EP8. The gauge runs on its power-on defaults and hibernates at ≈4 µA while the cell is idle. When it has no valid reading — not fitted (dev boards), within ≈1 s of a cell being inserted, or an I²C failure — the firmware falls back to the divider below and EP8 reports "unknown".
+
+The fallback battery voltage is read via the gated resistor divider (R7 100 kΩ / R8 100 kΩ) on ADS1115 AIN2. The divider is disconnected on the **high side** by Q5 (AO3407 P-FET) between VBAT and R7; GPIO15 drives the Q2 level-shifter (AO3400A) that pulls Q5's gate low. GPIO15 is pulsed HIGH for 1 ms (a busy-wait, exact at any tick rate) before reading, then LOW immediately after — C8 across R8 is 1 nF so the mid-node settles well inside that 1 ms window. With Q5 off the divider is completely dead: AIN2 rests at 0 V through R8, eliminating sleep leakage into the ADS1115 input ESD diodes. The divider ratio is 2.00 (200/100), mapping 4.2 V full charge to 2.1 V — the firmware reads AIN2 with the ADS1115 **±4.096 V** PGA (±2.048 V would clip right at full charge).
 
 The battery protection chain: **BT1 cell+ (VBAT_RAW) → D13 (SMAJ5.0A TVS, at the cell tab) → D5 (AO3407A reverse-polarity MOSFET) → VBAT system rail**, and on the negative side **cell− → Q6 (FS8205A, switched by the U13 DW01A) → system GND**.
 
@@ -173,10 +176,10 @@ All options have sensible defaults. Only change what differs from your hardware.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `CONFIG_WELLD_BATT_REPORT_ENABLED` | `y` | Report battery voltage over Zigbee (EP2, Analog Input). The battery is always measured internally via ADS1115 AIN2 (R7/R8 divider) for the low-battery guard; disabling this only removes the Zigbee endpoint |
+| `CONFIG_WELLD_BATT_REPORT_ENABLED` | `y` | Report the battery over Zigbee: voltage on EP2 and fuel-gauge state of charge on EP8 (Analog Input). The battery is always measured internally for the low-battery guard (MAX17048, else the AIN2 divider); disabling this only removes the two Zigbee endpoints |
 | `CONFIG_WELLD_BATT_DIVIDER_RATIO` | `200` | Divider ratio × 100 — matches the 100 kΩ / 100 kΩ divider (R7/R8): (100+100)/100 = 2.00 |
-| `CONFIG_WELLD_BATT_FULL_MV` | `4200` | Voltage (mV) reported as 100 % by the Z2M converter (1S full charge) |
-| `CONFIG_WELLD_BATT_EMPTY_MV` | `3200` | Voltage (mV) at or below which the device skips the Zigbee send and all NVS writes to protect flash. 3.2 V keeps the HT7333-fed 3.3 V rail ≥ 3.0 V (the ESP32-C6 minimum) under the TX burst; at a 3.0 V cell the rail sags to ≈2.9 V. Costs the last ≈5 % of capacity |
+| `CONFIG_WELLD_BATT_FULL_MV` | `4200` | 1S full-charge voltage (mV): readings above 125 % of it are rejected as a measurement fault; the Z2M converter's `battery_full_mv` mirrors it for the voltage-derived percentage |
+| `CONFIG_WELLD_BATT_EMPTY_MV` | `3200` | Voltage (mV) at or below which the device skips the Zigbee send and all NVS writes to protect flash. 3.2 V keeps the LDO-fed 3.3 V rail at ≈3.0 V (the ESP32-C6 minimum) during a full-power TX burst; at a 3.0 V cell the rail sags to ≈2.8 V. Costs the last ≈5 % of capacity |
 
 ### Sleep
 
@@ -258,8 +261,8 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
   "water_level": 3.42,
   "water_level_rate": 12.5,
   "temperature": 12.3,
-  "battery_voltage": 7.41,
-  "battery": 59,
+  "battery_voltage": 3.92,
+  "battery": 71,
   "zb_fails": 0,
   "device_lqi": 156,
   "solar_charging": false
@@ -269,8 +272,8 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
 - `water_level` is `null` when the pressure loop reads below 3.5 mA (open circuit / broken wire) or above 21 mA (short circuit / shorted transducer). Trigger a Home Assistant alert on `water_level is null` to catch both fault conditions.
 - `water_level_rate` is signed cm/h. Positive = recovering, negative = drawing down. Omitted on the first valid wakeup after a cold boot and during open-loop cycles.
 - `temperature` is omitted when the DS18B20 is not detected.
-- `battery_voltage` comes from the ADS1115 AIN2 voltage divider (R7/R8 100 kΩ / 100 kΩ, switched high-side by Q5 under GPIO15 control).
-- `battery` is a percentage derived from `battery_voltage` using the device options `battery_full_mv` / `battery_empty_mv`. Options are coerced to numbers (YAML strings like `"4200"` are accepted) and fall back to the defaults 4200 / 3200 mV (matching the firmware's `CONFIG_WELLD_BATT_FULL_MV` / `CONFIG_WELLD_BATT_EMPTY_MV`) for anything missing or non-numeric. If the thresholds are misconfigured (`battery_full_mv <= battery_empty_mv`), the voltage is still published but the percentage is omitted. When the firmware cannot trust its battery reading (read failed, or below 2.0 V / above 125 % of full charge) it reports −1 and both `battery_voltage` and `battery` are published as `null`, so Home Assistant shows them unavailable — the low-battery guard is blind until the reading recovers.
+- `battery_voltage` (EP2) is the MAX17048 fuel gauge's cell voltage, or — when the gauge has no valid reading — the ADS1115 AIN2 voltage divider (R7/R8 100 kΩ / 100 kΩ, switched high-side by Q5 under GPIO15 control).
+- `battery` is the fuel gauge's state of charge (EP8, firmware ≥ 1.3.0), rounded to whole percent. The device sends it just before the voltage and the converter then keeps the voltage report from overwriting it, so `battery` changes once per wakeup. When the device reports no state of charge (no gauge, a gauge without a valid reading, or older firmware), `battery` is derived from `battery_voltage` using the device options `battery_full_mv` / `battery_empty_mv`. Options are coerced to numbers (YAML strings like `"4200"` are accepted) and fall back to the defaults 4200 / 3200 mV (matching the firmware's `CONFIG_WELLD_BATT_FULL_MV` / `CONFIG_WELLD_BATT_EMPTY_MV`) for anything missing or non-numeric. If the thresholds are misconfigured (`battery_full_mv <= battery_empty_mv`), the voltage is still published but the percentage is omitted. When the firmware cannot trust its battery reading (read failed, or below 2.0 V / above 125 % of full charge) it reports −1 and both `battery_voltage` and `battery` are published as `null`, so Home Assistant shows them unavailable — the low-battery guard is blind until the reading recovers.
 - `zb_fails` is the number of consecutive failed send attempts that preceded this report (0 = healthy). From 3 failures the device sleeps its maximum interval between attempts until one succeeds.
 - `device_lqi` is the link quality measured on the device side (EP6, 1–255) — the LQI of the device's parent entry in its own neighbor table. It is distinct from Zigbee2MQTT's own `linkquality` field, which comes from the coordinator side of the link. A value of 0 means "unknown" (no parent entry found) and is not published. Firmware ≤ 1.0.2 always sent 0, so the key only appears from firmware 1.0.3 onwards.
 - `solar_charging` is a **boolean** (binary expose): `true` = the solar MPPT charger (CN3791) is actively charging, `false` = not charging.
@@ -287,7 +290,7 @@ The Z2M–Home Assistant integration auto-creates these entities:
 | `sensor.<name>_water_level_rate` | cm/h |
 | `sensor.<name>_temperature` | °C |
 | `sensor.<name>_battery_voltage` | V |
-| `sensor.<name>_battery` | % (omitted when `battery_full_mv <= battery_empty_mv`) |
+| `sensor.<name>_battery` | % — fuel-gauge state of charge; voltage-derived without one (then omitted when `battery_full_mv <= battery_empty_mv`) |
 | `sensor.<name>_zb_fails` | count, 0–255 |
 | `sensor.<name>_device_lqi` | device-side LQI, 1–255 (needs firmware ≥ 1.0.3; 0 = unknown is never published) |
 | `binary_sensor.<name>_solar_charging` | on / off |
@@ -332,6 +335,8 @@ cp welld-v1.0.2.zigbee /opt/zigbee2mqtt/data/ota/
 ```
 
 List the file in a local OTA override index (`ota: zigbee_ota_override_index_location:` in Zigbee2MQTT's `configuration.yaml` — see the Zigbee2MQTT OTA documentation for the index format), then request the update for the device in the frontend. The device sends a Query Next Image request on every wakeup (a sleepy device can't be reached by an Image Notify), so the download starts on its next wakeup after the request; it arrives in ≤ 128-byte blocks — expect many minutes for a ~650 KB image — and the device reboots into the new firmware.
+
+> **Upgrading to 1.3.0:** the fuel-gauge state of charge arrives on a new endpoint (EP8). If `battery` keeps showing the voltage-derived percentage after the OTA on a board with the gauge, re-interview the device (Z2M frontend → device → *Reconfigure/Interview*) so Zigbee2MQTT learns the new endpoint, and update the external converter at the same time.
 
 > **Upgrading from ≤ 1.0.2:** firmware 1.0.3 adds the battery endpoint (EP2) to the device descriptor. Zigbee2MQTT caches the endpoint list from the original interview, so after the OTA completes, re-interview the device (Z2M frontend → device → *Reconfigure/Interview*, or re-pair) to surface the new `battery_voltage` / `battery` entities. Also note the Kconfig option rename below — a stale `CONFIG_WELLD_BATT_ADC_CHANNEL=-1` line in `sdkconfig.defaults.local` is silently ignored; set `CONFIG_WELLD_BATT_REPORT_ENABLED=n` if you want battery reporting to stay off.
 
@@ -382,9 +387,9 @@ Before every `esp_deep_sleep()` call, `sensor_pre_sleep_cleanup()` is invoked au
 
 ### Low-battery protection
 
-When battery voltage drops **to or below** `CONFIG_WELLD_BATT_EMPTY_MV`, the device skips the Zigbee send and all NVS writes, and sleeps for the maximum interval to conserve charge. The rate history is invalidated entirely on this path — the level can drift arbitrarily far across a low-battery blackout, so the first valid reading after recovery re-seeds the history and reports no rate once (the EP4 report is skipped) instead of producing a false rate spike.
+When the battery voltage (the fuel gauge's cell voltage, or the divider's without one) drops **to or below** `CONFIG_WELLD_BATT_EMPTY_MV`, the device skips the Zigbee send and all NVS writes, and sleeps for the maximum interval to conserve charge. The rate history is invalidated entirely on this path — the level can drift arbitrarily far across a low-battery blackout, so the first valid reading after recovery re-seeds the history and reports no rate once (the EP4 report is skipped) instead of producing a false rate spike.
 
-A reading **below 2.0 V** or **above 125 % of `CONFIG_WELLD_BATT_FULL_MV`** is not treated as a battery level at all: a running device cannot have such a cell (the DW01A disconnects it at 2.4 V and 4.3 V), so the measurement path has failed — divider not fitted (dev-board builds), Q5/R7 open or AIN2 floating (reads ≈0 V), or R8 open (AIN2 pulled to the clamp, ≈7 V). The device logs `battery reading … is implausible` (or `battery read failed` when the ADS1115 does not answer), records `BATT_INVALID` in the RTC event log, skips the low-battery guard and keeps reporting — with the battery published as `null` (unavailable) so the fault is visible remotely. Without the window, a missing divider would read a few mV of noise and silence the device for good, and an open R8 would disable the guard without any sign.
+A reading **below 2.0 V** or **above 125 % of `CONFIG_WELLD_BATT_FULL_MV`** is not treated as a battery level at all: a running device cannot have such a cell (the DW01A disconnects it at 2.4 V and 4.3 V), so the measurement path has failed — divider not fitted (dev-board builds), Q5/R7 open or AIN2 floating (reads ≈0 V), or R8 open (AIN2 pulled to the clamp, ≈7 V). These checks apply to the gauge's reading too — an implausible one hands over to the divider. If the divider's reading also fails them, the device logs `battery reading … is implausible` (or `battery read failed` when the ADS1115 does not answer), records `BATT_INVALID` in the RTC event log, skips the low-battery guard and keeps reporting — with the battery published as `null` (unavailable) so the fault is visible remotely. Without the window, a missing divider would read a few mV of noise and silence the device for good, and an open R8 would disable the guard without any sign.
 
 ### Expected serial output
 
@@ -393,8 +398,8 @@ Normal cycle:
 ```
 I (sensor): voltage=1485 mV  current=14850 µA  level=3.42 m
 I (sensor): temperature=12.3 °C
-I (sensor): battery=7.41 V (ADS1115 AIN2)
-I (zigbee): joined; reporting level=3.42 m battery=7.41 V temp=12.3 °C rate=12.5 cm/h
+I (sensor): battery=3.921 V, 71.4 % (MAX17048)
+I (zigbee): rejoined; reporting level=3.420 m temp=12.3 C batt=3.92 V soc=71.4 % rate=12.5 cm/h
 I (main):   sleeping 300 s
 ```
 
@@ -436,7 +441,7 @@ W (sensor): DS18B20 ROM changed: stored=28ff1234ab000002 active=28ff5678cd000003
 
 ## Power
 
-The device spends nearly all of its time in deep sleep. Each wakeup is typically 6–12 seconds of active current (I²C reads, Zigbee send, 1-Wire conversion), followed by a sleep window of 1–30 minutes depending on rate-of-change. At the default 5-minute interval, average current is well under 1 mA — months of runtime on a single 18650 (3.6 V nominal, ≈3–3.4 Ah for a quality generic cell). The HT7333-A LDO's ≈4 µA quiescent current keeps the standby draw negligible, and the Q3/Q5 high-side disconnect switches leave no DC path from VBAT during sleep except the LDO and IC quiescents. Charging is dual-path: solar via the CN3791 MPPT charger and USB-C via the TP4056 (both autonomous — they charge whenever their input is present).
+The device spends nearly all of its time in deep sleep. Each wakeup is typically 6–12 seconds of active current (I²C reads, Zigbee send, 1-Wire conversion), followed by a sleep window of 1–30 minutes depending on rate-of-change. At the default 5-minute interval, average current is well under 1 mA — months of runtime on a single 18650 (3.6 V nominal, ≈3–3.4 Ah for a quality generic cell). The RT9080 LDO's 2 µA quiescent current and the MAX17048's ≈4 µA hibernate current keep the standby draw low (board budget ≈27–32 µA), and the Q3/Q5 high-side disconnect switches leave no DC path from VBAT during sleep except the LDO and IC quiescents. Charging is dual-path: solar via the CN3791 MPPT charger (500 mA) and USB-C via the TP4056 (≈580 mA). Both are autonomous, and solar has priority: while the CN3791 is charging, a hardware interlock keeps the TP4056 off, so the cell never sees both at once (with a flat cell the interlock is unpowered and USB charging always works).
 
 Both power-control GPIOs (VLOOP, BATT_DIV_EN) are driven low and the GPIO matrix is isolated (`esp_sleep_gpio_isolate()`) before every `esp_deep_sleep()` call to eliminate leakage through partially-driven outputs during sleep.
 

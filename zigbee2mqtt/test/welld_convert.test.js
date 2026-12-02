@@ -8,7 +8,9 @@ const {
     convertFails,
     convertLqi,
     convertSolar,
+    convertSoc,
     convertAnalogInput,
+    GAUGE_SOC_FRESH_MS,
     DEFAULT_BATTERY_FULL_MV,
     DEFAULT_BATTERY_EMPTY_MV,
 } = require('../lib/welld_convert');
@@ -330,6 +332,101 @@ test('endpoint 7 with zero reports solar_charging false', () => {
     assert.deepEqual(result, {solar_charging: false});
 });
 
+/* convertSoc / endpoint 8 (MAX17048 state of charge) ---------------------- */
+
+test('convertSoc rounds to an integer percentage and clamps to 100', () => {
+    assert.equal(convertSoc(57.4), 57);
+    assert.equal(convertSoc(57.5), 58);
+    assert.equal(convertSoc(0), 0);
+    assert.equal(convertSoc(100), 100);
+    assert.equal(convertSoc(100.9), 100);
+});
+
+test('convertSoc: negative (firmware "unknown") and non-finite are not published', () => {
+    assert.equal(convertSoc(-1), undefined);
+    assert.equal(convertSoc(-0.01), undefined);
+    assert.equal(convertSoc(NaN), undefined);
+    assert.equal(convertSoc(Infinity), undefined);
+    assert.equal(convertSoc(null), undefined);
+});
+
+test('endpoint 8 dispatches to battery (state of charge)', () => {
+    const result = convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: 81.3}});
+    assert.deepEqual(result, {battery: 81});
+});
+
+test('endpoint 8 unknown (-1) publishes nothing', () => {
+    const result = convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: -1}});
+    assert.equal(result, undefined);
+});
+
+/* Battery source arbitration: gauge SoC (EP8) vs voltage-derived % (EP2) --- */
+
+function wake(socSeen, deviceKey, now, socPv, voltPv) {
+    /* The firmware sends EP8 then EP2 back to back each wakeup. */
+    return [
+        convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: socPv}, socSeen, deviceKey, now}),
+        convertAnalogInput({endpoint: {ID: 2}, data: {presentValue: voltPv}, socSeen, deviceKey, now: now + 40}),
+    ];
+}
+
+test('gauge SoC wins: the EP2 that follows publishes the voltage alone', () => {
+    const socSeen = new Map();
+    const [soc, volt] = wake(socSeen, '0xA', 1000000, 62.0, 3.70);
+    assert.deepEqual(soc, {battery: 62});
+    /* Not the linear 50 % from 3.70 V — battery is published once per wakeup. */
+    assert.deepEqual(volt, {battery_voltage: 3.7});
+});
+
+test('no gauge (EP8 = -1): EP2 publishes the voltage-derived percentage', () => {
+    const socSeen = new Map();
+    const [soc, volt] = wake(socSeen, '0xA', 1000000, -1, 3.70);
+    assert.equal(soc, undefined);
+    assert.deepEqual(volt, {battery_voltage: 3.7, battery: 50});
+});
+
+test('a gauge that drops out mid-life falls back to the voltage-derived percentage', () => {
+    const socSeen = new Map();
+    wake(socSeen, '0xA', 1000000, 62.0, 3.70);
+    /* next wakeup, gauge read failed: firmware sends EP8 = -1 */
+    const [soc, volt] = wake(socSeen, '0xA', 1000000 + 300000, -1, 3.69);
+    assert.equal(soc, undefined);
+    assert.equal(volt.battery, 49);
+});
+
+test('older firmware without EP8 keeps the voltage-derived percentage', () => {
+    const socSeen = new Map();
+    const result = convertAnalogInput({endpoint: {ID: 2}, data: {presentValue: 3.70}, socSeen, deviceKey: '0xA', now: 5});
+    assert.deepEqual(result, {battery_voltage: 3.7, battery: 50});
+});
+
+test('a stale SoC (previous wakeup) does not suppress the voltage-derived percentage', () => {
+    const socSeen = new Map();
+    convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: 62}, socSeen, deviceKey: '0xA', now: 0});
+    const result = convertAnalogInput({endpoint: {ID: 2}, data: {presentValue: 3.70}, socSeen, deviceKey: '0xA',
+        now: GAUGE_SOC_FRESH_MS});
+    assert.equal(result.battery, 50);
+});
+
+test('the arbitration is per device', () => {
+    const socSeen = new Map();
+    convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: 62}, socSeen, deviceKey: '0xA', now: 0});
+    const other = convertAnalogInput({endpoint: {ID: 2}, data: {presentValue: 3.70}, socSeen, deviceKey: '0xB', now: 10});
+    assert.equal(other.battery, 50);
+});
+
+test('battery unknown on EP2 is still published as null after a fresh SoC', () => {
+    const socSeen = new Map();
+    const [, volt] = wake(socSeen, '0xA', 1000, 62.0, -1);
+    assert.deepEqual(volt, {battery_voltage: null, battery: null});
+});
+
+test('without a socSeen map (unit callers) EP2 behaves as before', () => {
+    convertAnalogInput({endpoint: {ID: 8}, data: {presentValue: 62}});
+    const result = convertAnalogInput({endpoint: {ID: 2}, data: {presentValue: 3.70}});
+    assert.deepEqual(result, {battery_voltage: 3.7, battery: 50});
+});
+
 /* Malformed message shapes — must never throw ----------------------------- */
 
 test('non-numeric presentValue types are rejected without throwing', () => {
@@ -342,6 +439,7 @@ test('non-numeric presentValue types are rejected without throwing', () => {
         assert.equal(convertFails(bad), undefined);
         assert.equal(convertLqi(bad), undefined);
         assert.equal(convertSolar(bad), undefined);
+        assert.equal(convertSoc(bad), undefined);
     }
 });
 
@@ -400,6 +498,7 @@ test('store-and-forward burst: mixed-endpoint reports stay isolated', () => {
         {endpoint: {ID: 5}, data: {presentValue: 1.0}},
         {endpoint: {ID: 6}, data: {presentValue: 180.0}},
         {endpoint: {ID: 7}, data: {presentValue: 0.0}},
+        {endpoint: {ID: 8}, data: {presentValue: 49.6}},
     ];
     const results = frames.map(convertAnalogInput);
     assert.deepEqual(results, [
@@ -409,5 +508,6 @@ test('store-and-forward burst: mixed-endpoint reports stay isolated', () => {
         {zb_fails: 1},
         {device_lqi: 180},
         {solar_charging: false},
+        {battery: 50},
     ]);
 });
