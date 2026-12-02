@@ -5,11 +5,13 @@ const DEFAULT_BATTERY_FULL_MV  = 4200;   /* 1S 18650 */
 const DEFAULT_BATTERY_EMPTY_MV = 3200;   /* keeps the LDO-fed 3.3 V rail ≈3.0 V under TX */
 
 /* How long a fuel-gauge state of charge (EP8) stays "fresh" for the EP2
-   report that follows it in the same wakeup. The firmware sends EP8 and then
-   EP2 back to back; 30 s covers that gap with room to spare while staying
-   far below the shortest sleep interval, so an earlier wakeup's SoC can
-   never suppress this wakeup's voltage-derived percentage. */
-const GAUGE_SOC_FRESH_MS = 30000;
+   report that follows it in the same wakeup. The firmware queues EP8 and
+   EP2 back to back, milliseconds apart (seconds with MAC/APS retries); 10 s
+   covers that while staying well below the shortest wakeup-to-wakeup
+   interval (CONFIG_WELLD_SLEEP_* minimum 30 s plus the active time), so an
+   earlier wakeup's SoC can never suppress this wakeup's voltage-derived
+   percentage. */
+const GAUGE_SOC_FRESH_MS = 10000;
 
 /* ZCL AnalogInput presentValue must decode to a plain finite number. Anything
    else (strings, booleans, NaN, ±Infinity, missing) is a malformed report —

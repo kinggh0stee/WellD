@@ -19,7 +19,7 @@ A recheck of every part against the first design brief found five of its choices
 ### Added (firmware 1.3.0)
 - **MAX17048 fuel-gauge support.** `sensor_i2c_init()` probes 0x36 quietly and keeps the device only when its VERSION register identifies a MAX17048; the gauge is read-only and runs on its power-on defaults. Its cell voltage is now the primary battery reading (low-battery guard and EP2); the AIN2 divider is the fallback when there is no gauge, the gauge has not converted yet (≈1 s after a cell is inserted), a read fails, or the reading is implausible (`welld_gauge_reading_valid()`).
 - **EP8 — battery state of charge** (Analog Input, %, under the same `CONFIG_WELLD_BATT_REPORT_ENABLED` gate as EP2), sent immediately before EP2; −1 = unknown. Not part of the store-and-forward backlog.
-- Z2M converter: EP8 → `battery` (rounded, clamped 0–100). For ~30 s after a valid EP8 the following EP2 report publishes `battery_voltage` only, so `battery` changes once per wakeup instead of flipping between the gauge's figure and the voltage-derived one; with no fresh state of charge (EP8 = −1, older firmware) EP2's voltage-derived `battery` stands as before.
+- Z2M converter: EP8 → `battery` (rounded, clamped 0–100). For 10 s after a valid EP8 the following EP2 report publishes `battery_voltage` only, so `battery` changes once per wakeup instead of flipping between the gauge's figure and the voltage-derived one; with no fresh state of charge (EP8 = −1, older firmware) EP2's voltage-derived `battery` stands as before.
 - Self-test reports `[MAX17048] PASS/FAIL/ABSENT`; host tests for the gauge register conversions, `welld_gauge_reading_valid()` and `welld_zb_soc_present_value()`; converter tests for EP8 and the arbitration.
 
 ### Changed (firmware 1.3.0)
