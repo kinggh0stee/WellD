@@ -3731,7 +3731,7 @@
 		)
 		(uuid "88b41414-667a-43d0-aa90-515be9c480ae")
 	)
-	(hierarchical_label "/CHRG_SOLAR"
+	(hierarchical_label "~{CHRG_SOLAR}"
 		(shape bidirectional)
 		(at 33.02 99.06 180)
 		(effects

@@ -49,7 +49,7 @@
 				(justify left top)
 			)
 		)
-		(pin "/CHRG_SOLAR" bidirectional
+		(pin "~{CHRG_SOLAR}" bidirectional
 			(at 152.4 25.4 0)
 			(uuid "dd3cd558-78d4-45ec-9181-53e91eebac3a")
 			(effects
@@ -59,7 +59,7 @@
 				(justify left)
 			)
 		)
-		(pin "/CHRG_USB" bidirectional
+		(pin "~{CHRG_USB}" bidirectional
 			(at 152.4 31.75 0)
 			(uuid "ae349068-dcf5-49d5-9e46-92d197ddad0b")
 			(effects
@@ -158,7 +158,7 @@
 				(justify left top)
 			)
 		)
-		(pin "/CHRG_SOLAR" bidirectional
+		(pin "~{CHRG_SOLAR}" bidirectional
 			(at 177.8 228.6 180)
 			(uuid "ee765c3a-fda4-4326-882e-5d722b0e535b")
 			(effects
@@ -168,7 +168,7 @@
 				(justify right)
 			)
 		)
-		(pin "/CHRG_USB" bidirectional
+		(pin "~{CHRG_USB}" bidirectional
 			(at 177.8 234.95 180)
 			(uuid "377d1817-aac2-492c-8717-4cff8db2fcbf")
 			(effects
@@ -407,7 +407,7 @@
 				(justify left top)
 			)
 		)
-		(pin "/CHRG_SOLAR" bidirectional
+		(pin "~{CHRG_SOLAR}" bidirectional
 			(at 177.8 25.4 180)
 			(uuid "1c4454d9-5d04-4da4-a74d-48697a4fcee6")
 			(effects
@@ -987,7 +987,7 @@
 		)
 		(uuid "8ab7d326-6d4e-458b-89c6-d9773a4277f9")
 	)
-	(label "/CHRG_SOLAR"
+	(label "~{CHRG_SOLAR}"
 		(at 175.26 25.4 180)
 		(effects
 			(font
@@ -1387,7 +1387,7 @@
 		)
 		(uuid "313b83a7-e21e-4a75-a9ee-cb37bc26e9c7")
 	)
-	(label "/CHRG_SOLAR"
+	(label "~{CHRG_SOLAR}"
 		(at 175.26 228.6 180)
 		(effects
 			(font
@@ -1407,7 +1407,7 @@
 		)
 		(uuid "58d07803-cb7c-4e65-ab97-69af5f5fe5d3")
 	)
-	(label "/CHRG_USB"
+	(label "~{CHRG_USB}"
 		(at 175.26 234.95 180)
 		(effects
 			(font
@@ -1807,7 +1807,7 @@
 		)
 		(uuid "636e4170-4cef-47b4-9db0-9d1c76e97dfe")
 	)
-	(label "/CHRG_SOLAR"
+	(label "~{CHRG_SOLAR}"
 		(at 154.94 25.4 0)
 		(effects
 			(font
@@ -1827,7 +1827,7 @@
 		)
 		(uuid "e5d86b55-6a9e-415a-af2c-32f5bdb00c5b")
 	)
-	(label "/CHRG_USB"
+	(label "~{CHRG_USB}"
 		(at 154.94 31.75 0)
 		(effects
 			(font

@@ -258,3 +258,35 @@ jobs:
       - name: Run converter tests
         working-directory: zigbee2mqtt
         run: npm test
+
+  hardware-checks:
+    name: Schematic checks (KiCad ERC / netlist / footprints)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+
+      # Same KiCad release the schematic is maintained with. The plain image
+      # carries KiCad's symbol and footprint libraries (-full adds 3D models).
+      # A fresh config has no global library tables, so seed them from the
+      # templates or ERC reports every KiCad library symbol as missing.
+      - name: ERC, netlist vs netlist_golden.txt, symbol pins vs footprint pads
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/project" \
+            -w /project \
+            kicad/kicad:10.0.8 \
+            bash -c 'set -e
+              CFG="$HOME/.config/kicad/10.0"; mkdir -p "$CFG"
+              for t in sym-lib-table fp-lib-table; do
+                [ -f "$CFG/$t" ] || cp "/usr/share/kicad/template/$t" "$CFG/$t"
+              done
+              python3 hardware/pcb/check.py'
