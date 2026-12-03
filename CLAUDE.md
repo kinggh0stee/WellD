@@ -187,49 +187,22 @@ espressif/ds18b20:        "==0.3.1"
 - NVS namespace/key strings (and the `zb_storage` partition label) live only in `components/welld_core/include/welld_nvs.h` — never inline the literals.
 - Minimum delays and timeouts must be tick-rate independent. `CONFIG_FREERTOS_HZ` is 100, so `pdMS_TO_TICKS(1)` is 0 and `vTaskDelay(pdMS_TO_TICKS(10))` can return after ~0 ms: use `esp_rom_delay_us()` for sub-tick waits and `ticks_at_least_ms()` (round up + 1 tick, `components/sensor/sensor.c`) for blocking ones.
 - uint32_t is `unsigned long` on ESP-IDF's RISC-V toolchain and format mismatches are build errors (`-Werror=format`): print it as `%lu` with an `(unsigned long)` cast or `PRIu32`.
-- `AGENTS.md` is a compact mirror of this file for OpenCode sessions; keep the two consistent when commands or architecture change.
 
-## Sub-Agent Routing Rules
+## Agents and /improve
 
-Agents live in `.claude/agents/`. Spawn them via the Agent tool when a task cleanly maps to one domain.
+Everything runs in Claude Code — no external models. Agents live in `.claude/agents/`; spawn one only when a large task sits squarely in its domain (each starts cold — give it the context). Otherwise work directly.
 
-## Agent responsibilities summary
-- `pcb-engineer`      → `hardware/pcb/`
-- `case-engineer`     → `hardware/case/` (not created yet — follows the PCB layout)
-- `firmware-engineer` → `main/`, `components/`
-- `z2m-converter`     → `zigbee2mqtt/`
-- `test-engineer`     → `test/`, runs `zigbee2mqtt/npm test`
-- `docs-writer`       → `README.md`, `docs/`
-- `ci-engineer`       → `.github/workflows/`
-- `senior-reviewer`   → final review gate; reads `hardware/pcb/`, `main/`, `components/`; uses Kimi K2 via opencode MCP; blocks the `/improve` cycle on CRITICAL findings
+| Agent | Owns |
+|---|---|
+| `pcb-engineer` | `hardware/pcb/` — KiCad via the KiCad MCP server / kicad-cli; reports GPIO, outline and BOM changes |
+| `firmware-engineer` | `main/`, `components/` |
+| `z2m-converter` | `zigbee2mqtt/` |
+| `test-engineer` | `test/`; runs the host and converter tests |
+| `ci-engineer` | `.github/workflows/` |
+| `docs-writer` | `README.md`, `docs/` |
+| `senior-reviewer` | read-only gate over `hardware/pcb/`, `main/`, `components/`; BLOCKED on any CRITICAL finding |
 
-## Handoff order for hardware changes
-PCB agent → firmware agent (pin map) → case agent (dimensions) → test agent → docs agent
-
-## Handoff order for firmware-only changes
-Firmware agent → test agent → docs agent
-
-**Parallel** (no shared files — safe to run simultaneously):
-- `firmware-engineer` + `test-engineer` + `z2m-converter` + `case-engineer`
-
-**Sequential** (output of one constrains the next):
-- `pcb-engineer` → `firmware-engineer` (pin map may change) → `case-engineer` (board dimensions may change)
-
-**PCB agent required outputs** on every invocation:
-1. Summary of what changed and why
-2. Updated GPIO map (if any pin changed)
-3. PCB dimensions (if board outline changed)
-4. BOM diff (if components changed)
-5. Any constraints `firmware` or `case` agents must know about
-
-**Handoff contract**: when the PCB agent changes a GPIO assignment, the firmware agent must update `components/sensor/sensor.c`, `components/sensor/Kconfig` defaults, and the GPIO table in this file before any case work begins.
-
-**Hardware sub-agent routing**:
-- PCB changes first → outputs GPIO map + dimensions → case and firmware agents consume those outputs
-- Case-only changes (no PCB change) → case-engineer runs independently
-- Never run PCB and case agents on the same files simultaneously
-
-**`senior-reviewer` runs last** in every `/improve` cycle that touches PCB or firmware. It is a gate, not a contributor — it reads but never writes. If it returns BLOCKED, resolve the CRITICAL items before marking the cycle complete.
+`/improve` (`.claude/commands/improve.md`) is the change cycle: scope → implement → the checks the change affects → docs → `senior-reviewer` gate. Ordering that matters: hardware before firmware when a GPIO moves (firmware then updates `components/sensor/sensor.c`, the `components/sensor/Kconfig` defaults and the GPIO table here); firmware before the converter when an endpoint changes.
 
 ## Hardware layout
 

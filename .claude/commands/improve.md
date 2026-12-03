@@ -1,74 +1,39 @@
 ---
-description: Full improvement cycle for WellD. Runs all agents in the correct order based on what changed.
+description: WellD improvement cycle — make a change, run the checks it affects, update its docs, then the senior-review gate.
 ---
 
-You are orchestrating a full WellD improvement cycle. Follow this exact sequence:
+Run a WellD improvement cycle for: $ARGUMENTS
 
-## Step 1 — Understand the change scope
-Ask the user: "What are you changing — hardware, firmware, or both?"
+## 1. Scope
 
-Then based on the answer, follow the appropriate track below.
+Work out which areas the change touches from the request and `git status` / `git diff master...HEAD --stat`: **hardware** (`hardware/pcb/`), **firmware** (`main/`, `components/`), **converter** (`zigbee2mqtt/`), **tests**, **CI**, **docs**. Ask the user only if the request itself is ambiguous.
 
----
+## 2. Implement
 
-## Track A: Hardware change (PCB or case)
+Do the work directly. Delegate to a domain agent only when the change is large and sits squarely in one domain — `pcb-engineer` (hardware), `firmware-engineer`, `z2m-converter`, `test-engineer`, `ci-engineer`, `docs-writer` — and give it the full context it needs; it starts cold. Domains with no shared files may run in parallel. Order when several are involved:
 
-### Phase 1 — PCB (sequential, must finish first)
-Delegate to pcb-engineer:
-- Review and implement the requested PCB changes in hardware/pcb/
-- Output: updated GPIO map, board dimensions, BOM diff, any constraints for downstream agents
+- **Hardware first.** A GPIO change must reach firmware (`components/sensor/Kconfig` defaults, `components/sensor/sensor.c`, the GPIO table in `CLAUDE.md` and `README.md`) before anything else depends on it.
+- **Firmware → converter.** A new or changed Zigbee endpoint changes `zigbee2mqtt/lib/welld_convert.js` and its tests in the same cycle.
+- Any change under `main/` or `components/` bumps `PROJECT_VER` in the root `CMakeLists.txt` (CI enforces it).
 
-### Phase 2 — Parallel (wait for Phase 1)
-Spawn these three agents simultaneously:
-- firmware-engineer: update pin assignments and any driver changes based on PCB agent output
-- case-engineer: verify board fit, update enclosure if dimensions changed
-- z2m-converter: update converter if new sensors or payload fields were added
+## 3. Check — only what the change affects, and report each result
 
-### Phase 3 — Sequential (wait for Phase 2)
-- test-engineer: run all tests, fix regressions, report results
-- docs-writer: update README tables (GPIO map, BOM, config options, MQTT payload)
-- ci-engineer: check if any new CI steps are needed for the changes
+| Changed | Run |
+|---|---|
+| `hardware/pcb/` schematic | `python3 hardware/pcb/check.py` — ERC 0, netlist = golden (`--update-netlist` for an intended change; show the golden diff), pins = pads |
+| `main/`, `components/` | host tests: `cmake -S test/host -B test/host/build && cmake --build test/host/build && ctest --test-dir test/host/build --output-on-failure` (an `idf.py build` too when ESP-IDF is available — otherwise say CI will build it) |
+| `zigbee2mqtt/` | `cd zigbee2mqtt && npm test` |
 
----
+A failing check stops the cycle: report it; do not paper over it.
 
-## Track B: Firmware-only change
+## 4. Docs
 
-### Phase 1
-Delegate to firmware-engineer:
-- Implement the requested firmware changes
-- Output: summary of what changed, any new config options, any payload changes
+User-visible changes get an `[Unreleased]` entry in `CHANGELOG.md`. Keep the matching tables current — `README.md` (GPIO map, config options, payload, HA entities), `hardware/pcb/` docs (design-change row, BOM, placement rules, fab checklist) and `CLAUDE.md` where an invariant it states changed. New Kconfig options get a `README.md` row and a commented line in `sdkconfig.defaults.local.example`.
 
-### Phase 2 — Parallel (wait for Phase 1)
-Spawn simultaneously:
-- test-engineer: run host tests and Z2M tests, fix regressions
-- z2m-converter: update converter if payload fields changed
+## 5. Senior review (gate)
 
-### Phase 3
-- docs-writer: update README config table, payload example, HA entity table
-- ci-engineer: flag if new CI steps needed
+If `hardware/pcb/`, `main/` or `components/` changed, spawn `senior-reviewer` last and include its full report. **BLOCKED** (any CRITICAL finding) means the cycle is not complete — surface the findings and stop.
 
----
+## 6. Summary
 
-## Track C: Both hardware and firmware
-
-Run Track A in full. Firmware changes are handled in Phase 2 of Track A.
-
----
-
-## Final Phase — Senior review (all tracks)
-
-After all other phases complete, always spawn `senior-reviewer` as the last step:
-- It diffs `main...HEAD` scoped to `hardware/pcb/`, `main/`, and `components/`
-- If none of those paths changed in this cycle, it self-skips and the cycle completes normally
-- If **CRITICAL** issues are found, **stop immediately** — surface the full report to the user and do not mark the cycle complete
-- Include the full review report in the end-of-cycle summary regardless of verdict
-
----
-
-## Rules for all tracks
-- Never run pcb-engineer and case-engineer on the same files simultaneously
-- Always run test-engineer before docs-writer — docs should reflect passing state only
-- Always run senior-reviewer last — after test-engineer and docs-writer, before declaring the cycle complete
-- If any agent reports a failure, stop and surface it to the user before continuing
-- If senior-reviewer returns BLOCKED, do not complete the cycle — report the CRITICAL findings to the user
-- At the end, summarize: what changed, what tests passed, what docs were updated, senior-reviewer verdict, any open issues flagged
+What changed, each check run and its result, the docs updated, the reviewer's verdict, and anything left open.
