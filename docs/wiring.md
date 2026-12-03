@@ -18,6 +18,7 @@ The firmware takes every analog reading through an **ADS1115** 16-bit ADC on the
 |---|---|---|
 | Transducer loop current | voltage across a 100 Ω shunt → ADS1115 **A0** | `water_level` (m) |
 | Battery voltage (optional) | 2:1 resistor divider → ADS1115 **A2** | `battery_voltage`, `battery` (%) |
+| Battery state of charge (optional) | MAX17048 fuel-gauge breakout on the same I²C bus (0x36) | `battery` (%) from the gauge, `battery_voltage` from its cell reading |
 | DS18B20 probe | 1-Wire bus on **GPIO7** | `temperature` (°C), plus a water-density correction of the level |
 
 ---
@@ -228,7 +229,11 @@ V(A2) = V(battery) × R2 ÷ (R1 + R2) = 4.2 V × 100 kΩ ÷ 200 kΩ = 2.1 V
 
 This divider draws 4.2 V ÷ 200 kΩ = 21 µA all the time, about 0.5 mAh a day. (The PCB switches its divider off between readings with GPIO15; on a dev board the always-on loop supply costs far more anyway — see below.)
 
-How you power the board from the cell is up to you — for example a board with a LiPo connector, or a low-dropout 3.3 V regulator such as the HT7333 the PCB uses. This section only measures the battery.
+How you power the board from the cell is up to you — for example a board with a LiPo connector, or a low-dropout 3.3 V regulator such as the RT9080 the PCB uses (whatever you pick must deliver ≈300 mA: the 802.15.4 transmit peak at full power). This section only measures the battery.
+
+### Optional: a MAX17048 fuel gauge
+
+The PCB carries a MAX17048 fuel gauge, and the firmware looks for one at I²C address 0x36 on every wakeup. A MAX17048 breakout wired to the same SDA/SCL lines, with its cell input on the battery (+) and its ground common with the board's, is picked up automatically: the battery voltage then comes from the gauge (±7.5 mV), and its state of charge becomes `battery`. The divider stays useful as the fallback the firmware uses whenever the gauge has no valid reading. Without a gauge nothing changes — the firmware logs `no MAX17048 fuel gauge — battery from the AIN2 divider` and `battery` is computed from the voltage.
 
 ### Other packs
 

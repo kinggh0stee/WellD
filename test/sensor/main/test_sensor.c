@@ -92,6 +92,48 @@ static void test_battery_no_divider(void)
     TEST_ASSERT_FLOAT_WITHIN(0.001f, 3.3f, sensor_battery_from_mv(3300, 100));
 }
 
+/* MAX17048 register conversions (datasheet Table 2) ---------------------- */
+
+static void test_gauge_vcell_lsb(void)
+{
+    /* 78.125 uV per LSB: 46080 LSB = 3.600 V, 53760 LSB = 4.200 V */
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 3.6f, sensor_gauge_vcell_v(46080));
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 4.2f, sensor_gauge_vcell_v(53760));
+    TEST_ASSERT_FLOAT_WITHIN(0.000001f, 0.000078125f, sensor_gauge_vcell_v(1));
+    /* Before its first conversion after power-on the gauge reads 0 V. */
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, sensor_gauge_vcell_v(0));
+    /* Full scale 0xFFFF = 5.12 V: no wrap. */
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.12f, sensor_gauge_vcell_v(0xFFFF));
+}
+
+static void test_gauge_soc_lsb(void)
+{
+    /* Upper byte = whole percent, lower byte = 1/256 % */
+    TEST_ASSERT_EQUAL_FLOAT(50.0f, sensor_gauge_soc_pct(0x3200));
+    TEST_ASSERT_EQUAL_FLOAT(50.5f, sensor_gauge_soc_pct(0x3280));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, sensor_gauge_soc_pct(0x0000));
+}
+
+static void test_gauge_soc_clamped_to_100(void)
+{
+    /* ModelGauge can read a little over 100 % on a full cell. */
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sensor_gauge_soc_pct(0x6400));
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sensor_gauge_soc_pct(0x6580));
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sensor_gauge_soc_pct(0xFFFF));
+}
+
+static void test_gauge_version(void)
+{
+    TEST_ASSERT_TRUE(sensor_gauge_version_ok(0x0011));
+    TEST_ASSERT_TRUE(sensor_gauge_version_ok(0x0012));
+    TEST_ASSERT_TRUE(sensor_gauge_version_ok(0x001F));
+    /* An absent device reads 0x0000 or 0xFFFF; other parts at 0x36 differ. */
+    TEST_ASSERT_FALSE(sensor_gauge_version_ok(0x0000));
+    TEST_ASSERT_FALSE(sensor_gauge_version_ok(0xFFFF));
+    TEST_ASSERT_FALSE(sensor_gauge_version_ok(0x0020));
+    TEST_ASSERT_FALSE(sensor_gauge_version_ok(0x4011));
+}
+
 static void test_temp_in_range(void)
 {
     TEST_ASSERT_TRUE(sensor_temp_in_range(25.0f));
@@ -206,6 +248,10 @@ static int run_tests(void)
     RUN_TEST(test_battery_3x_divider);
     RUN_TEST(test_battery_zero_adc);
     RUN_TEST(test_battery_no_divider);
+    RUN_TEST(test_gauge_vcell_lsb);
+    RUN_TEST(test_gauge_soc_lsb);
+    RUN_TEST(test_gauge_soc_clamped_to_100);
+    RUN_TEST(test_gauge_version);
     RUN_TEST(test_temp_in_range);
     RUN_TEST(test_temp_factor_unity_at_reference);
     RUN_TEST(test_temp_factor_matches_density_table);

@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-02 — original-plan restoration, design change #24)
+A recheck of every part against the first design brief found five of its choices dropped along the way. All five are back:
+- **Charger interlock — solar has priority.** While the CN3791 is charging (/CHRG_SOLAR low), Q12 (AO3407A, source on +3V3) drives the new CHG_INH net high and Q13 (AO3400A) pulls the TP4056's CE low (new USB_CE net; R56 100 k and R57 10 k set the defaults), so the two chargers never add up on the cell. It is done in hardware rather than from GPIO4 as first planned: the firmware sleeps more than 99 % of the time, and with a flat cell the interlock is unpowered, so USB charging always works. GPIO4 stays spare.
+- **USB charge current ≈580 mA**: R_PROG 1.2 kΩ → 2 kΩ (TP4056 REV 2.4 table). The TP4056 now dissipates ≈0.8 W at mid-charge instead of ≈1.3 W.
+- **Solar charge current 500 mA**: R19 0.1 Ω → 0.24 Ω (I_CH = 120 mV / R_CS; RALEC RTT06R240FTP, C104937).
+- **3.3 V LDO: RT9080-33GJ5** (TSOT-23-5, 2 µA Iq, 600 mA, C841192) replaces the HT7333-A. The brief asked for an ultra-low-Iq LDO (TPS7A0533, 200 mA), but the module draws up to ≈305 mA during 802.15.4 TX at full power — beyond both the TPS7A0533 and the HT7333-A (250 mA). EN is tied to VIN.
+- **MAX17048 fuel gauge** (U10, TDFN-8 2×2, C2682616) on the shared I²C bus at 0x36, VDD/CELL on VBAT with C37 100 nF, CTG/QSTRT/EP to GND, ALRT unused. Sleep budget ≈27–32 µA (RT9080 −2 µA, gauge hibernate +4 µA).
+- Checks: 467 pins / 83 nets / 8 no-connect markers / 0 mismatches; 168 symbols match their footprints. BOM, placement rules (RT9080 group, gauge Kelvin routing, interlock group), fab checklist (bench checks for the interlock, the gauge and the TX-burst dropout) and the hardware README updated; `schematic_connections.md` also corrects the CN3791 BAT pin in the VBAT table (pin 7, not 10).
+
+### Added (firmware 1.3.0)
+- **MAX17048 fuel-gauge support.** `sensor_i2c_init()` probes 0x36 quietly and keeps the device only when its VERSION register identifies a MAX17048; the gauge is read-only and runs on its power-on defaults. Its cell voltage is now the primary battery reading (low-battery guard and EP2); the AIN2 divider is the fallback when there is no gauge, the gauge has not converted yet (≈1 s after a cell is inserted), a read fails, or the reading is implausible (`welld_gauge_reading_valid()`).
+- **EP8 — battery state of charge** (Analog Input, %, under the same `CONFIG_WELLD_BATT_REPORT_ENABLED` gate as EP2), sent immediately before EP2; −1 = unknown. Not part of the store-and-forward backlog.
+- Z2M converter: EP8 → `battery` (rounded, clamped 0–100). For 10 s after a valid EP8 the following EP2 report publishes `battery_voltage` only, so `battery` changes once per wakeup instead of flipping between the gauge's figure and the voltage-derived one; with no fresh state of charge (EP8 = −1, older firmware) EP2's voltage-derived `battery` stands as before.
+- Self-test reports `[MAX17048] PASS/FAIL/ABSENT`; host tests for the gauge register conversions, `welld_gauge_reading_valid()` and `welld_zb_soc_present_value()`; converter tests for EP8 and the arbitration.
+
+### Changed (firmware 1.3.0)
+- `zigbee_send()` takes the state of charge as a new argument after the battery voltage.
+- Kconfig help: `CONFIG_WELLD_BATT_REPORT_ENABLED` covers EP2 and EP8; `CONFIG_WELLD_BATT_EMPTY_MV` explains the 3.2 V margin for the RT9080; the I²C GPIO prompts name both devices.
+- **Upgrading to 1.3.0:** update the external converter together with the firmware. If `battery` keeps showing the voltage-derived percentage on a board with the gauge after the OTA, re-interview the device so Zigbee2MQTT learns endpoint 8.
+
+### Hardware (2026-12-01 — antenna and sourcing decisions, design change #23)
+- **On-module antenna:** U6 is now the **ESP32-C6-MINI-1-H4** (PCB antenna, LCSC C6553337) on KiCad's `RF_Module:ESP32-C6-MINI-1` footprint, whose courtyard carries Espressif's 15 mm antenna keep-out. The **J3 SMA edge connector is removed** — the drawn pigtail would have occupied the only port the antenna could use. The MINI-1U has identical pads, so a board for a site that needs more range is built with the MINI-1U-H4 plus a U.FL → SMA bulkhead pigtail through the hole planned in the case. The vendored MINI-1U footprint is gone from `WellD.pretty`.
+- **Q6: HXY 8205A** (C5148694, in stock) replaces the Fortune FS8205A, which LCSC no longer stocks. Same TSSOP-8 pinout (checked against the HXY datasheet), same footprint and symbol.
+- BT1 stays the Keystone 1042 and J4–J7 the Phoenix 1844223, both through PCBWay global sourcing; L_SOLAR is back in stock at LCSC. GDT1/GDT2 stay as DNF footprints.
+- Checks: 445 pins / 81 nets / 0 mismatches; 162 symbols match their footprints.
+
+### Hardware (2026-11-28 pre-layout pass — no net or value change)
+- **U6 now uses Espressif's official ESP32-C6-MINI-1/U symbol** (copied into `welld.kicad_sym`; footprint vendored as `WellD:ESP32-C6-MINI-1U`, CC-BY-SA 4.0 with the KiCad design exception). The custom symbol's pin numbers did not match the module's pads — importing it would have put 3V3 on a GND pad. The mcu sheet wiring was regenerated; every net keeps its GPIO.
+- **USB-C B-row pads wired** (B6/B7 data, A9/B4/B9 VBUS, A12/B1/B12 GND, shell): only the A row was connected, so USB console/flashing would have worked with the plug one way round only.
+- **Q2/Q4/Q7 (AO3400A)**: own symbol with SOT-23 pin numbers — `Device:Q_NMOS` numbers its pins D/G/S, which match no pad.
+- **U1 HT7333-A is SOT-89-3** (GND=1, VIN=2 = tab, VOUT=3): LCSC stocks the genuine Holtek part (C21583) only in SOT-89; the board had an SOT-23 land.
+- Footprints that do not exist in KiCad 10 replaced (L_SOLAR `L_Bourns_SRN6045TA`; U12 `SOIC-8-1EP_…_EP2.41x3.3mm`, matching LCSC's land for the TP4056); J4–J7/J12 aligned to the Phoenix MC 1,5 pluggable headers the BOM specifies; SW1/SW2 → C&K KSC641JLFS (IP67, KSC6xxJ land); SJ2–SJ5 bridged variants; GDT1/GDT2 get a drawn Littelfuse GTCS23 land pattern.
+- **LCSC numbers verified against LCSC's catalogue**: U8 (was a 2×7 pin header) → C19189893 MT3608B; L1 (was a 1×4 pin header) → C844955 Vishay IFSC1515AHER4R7M01 (Isat ≈2 A, fits the existing land); BT1 (was a 10 kV diode) cleared — the Keystone 1042 is off-LCSC; U7 → C154992; AO3407 → AO3407A C15155 (C31417 does not exist); FB1 → C85833; RT1/RT_SOLAR → C279936; R2/R4 → C110773; new numbers for Q8–Q11, D6, D11/D18/D20, L_SOLAR, J4–J7/J12, J10. Sourcing risks (FS8205A TSSOP-8, Phoenix 3-pos header, SRN6045TA) listed in the BOM.
+- R22, J8, J9 flagged DNP (the BOM said DNF); test pads and solder jumpers excluded from the BOM and placement files.
+- `welld.kicad_sym` now contains the 20 project symbols; the project library tables no longer point at absolute Linux paths; unused embedded symbols and the dead XT30 footprint files removed.
+- New `hardware/pcb/footprint_check.py` (every symbol pin vs its footprint's pads, KiCad 10.0.0 library); `netlist_check.py` and `kicad_wire_script.py` handle no-connect-type and stacked pins, and the generator can regenerate single sheets. 447 pins / 81 nets / 0 mismatches; 163 symbols match their footprints.
+
+### Documentation (2026-11-28 pre-layout pass)
+- New **`hardware/pcb/README.md`**: status, file map, checks, the decisions still open before layout (RF path — the drawn pigtail would occupy the only SMA; BT1 holder; sourcing; GDTs) and a KiCad 10 layout procedure.
+- `bom_footprints.md` rewritten from the schematic fields: one row per part with MPN, verified LCSC number and reason; off-board items; sourcing risks. `schematic_connections.md` trimmed to the current design (2S-era design changes #1–#17 and the resolved blocker list moved to `history/design_history.md`). `fab_checklist.md` rewritten as the ordered path to boards (bench list: 16 V boost, 3.2 V cell margin, USB in both plug orientations). `placement_constraints.md`: the MINI-1U has no antenna keep-out, L2 references removed, U1 SOT-89, TP4056 thermal vias, USB data routing.
+- Superseded 2S-era documents moved to `hardware/pcb/history/` (alternatives review, component selection and verification reviews, the two early senior reviews, the old KiCad guide), with an index.
+- README: thermal paragraph (the CN3791 is a controller; no board exists yet), TP5/TP6 are the shunt tops, NTC window +8…+44 °C, D12 is SOT-143B, BT1 is an SMD holder, battery protection chain, RF decision. CLAUDE.md / AGENTS.md hardware sections and the pcb/case agent briefs updated (layout not started, `hardware/case/` not created yet).
+
 ### Added (2026-11-27 follow-up — firmware 1.2.1)
 - **`CONFIG_WELLD_VLOOP_SETTLE_MS`** (WellD Sensor, 10–1000 ms, default 10 — unchanged behaviour): the loop warm-up before the 4–20 mA reading was hard-coded to the 10 ms the PCB's 12 V rail needs, with no room for a transducer whose own start-up time is longer. Set it to the datasheet start-up / switch-on time. With a setting above 10 ms the firmware samples the loop once the rail is up and switches it straight off at ≥ 25 mA, confirmed by a second reading 5 ms later (a cable shorted to the signal wire — above NAMUR alarm currents, below the PCB limiter's ≈27–35 mA; works for shunts up to ≈115 Ω), so the limiter's pass transistor is not held at ≈0.5 W for the whole warm-up.
 - **`CONFIG_WELLD_TEMP_COMPENSATION_REF_C`** (0–40 °C, default **4**): the water temperature the transducer's metre scale assumes. 4 °C is the conventional metre of water column (9.80665 kPa = 1000 kg/m³) that nearly every datasheet uses.

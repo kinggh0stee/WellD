@@ -45,6 +45,15 @@ welld_batt_state_t welld_battery_state(float battery_v, uint32_t empty_mv,
     return battery_v <= (float)empty_mv / 1000.0f ? WELLD_BATT_LOW : WELLD_BATT_OK;
 }
 
+bool welld_gauge_reading_valid(float vcell_v, float soc_pct, uint32_t empty_mv,
+                               uint32_t full_mv)
+{
+    if (welld_battery_state(vcell_v, empty_mv, full_mv) == WELLD_BATT_INVALID) {
+        return false;
+    }
+    return soc_pct >= 0.0f && soc_pct <= 100.0f;   /* also rejects NaN */
+}
+
 int16_t welld_zb_encode_temp(float temp_c)
 {
     if (temp_c <= -127.0f) {
@@ -56,6 +65,11 @@ int16_t welld_zb_encode_temp(float temp_c)
 float welld_zb_battery_present_value(float battery_v)
 {
     return (isfinite(battery_v) && battery_v >= 0.0f) ? battery_v : -1.0f;
+}
+
+float welld_zb_soc_present_value(float soc_pct)
+{
+    return (soc_pct >= 0.0f && soc_pct <= 100.0f) ? soc_pct : -1.0f;   /* NaN -> -1 */
 }
 
 size_t welld_pack_zcl_string(char *out, size_t out_size, const char *src)

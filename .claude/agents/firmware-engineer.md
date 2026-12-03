@@ -14,13 +14,13 @@ Project layout:
 
 Key constraints:
 - Deep sleep between readings — all power-control GPIOs must be driven low and GPIO matrix isolated before esp_deep_sleep()
-- 4-20mA loop: MT3608B EN (GPIO5) high for ≥5ms before reading, low immediately after, max 100ms ON
-- GPIO4 is spare (no schematic connection — TP4056 auto-charges); GPIO6 monitors the CN3791 solar /CHRG (active-low)
-- ADS1115 AIN2 + gated resistor divider is the only battery voltage measurement path
+- 4-20mA loop: MT3608B EN (GPIO5) high for CONFIG_WELLD_VLOOP_SETTLE_MS (default/minimum 10 ms) before reading, low immediately after
+- GPIO4 is spare (no schematic connection — the solar-priority charger interlock Q12/Q13 is hardware-only); GPIO6 monitors the CN3791 solar /CHRG (active-low)
+- Battery: the MAX17048 fuel gauge (I²C 0x36, optional, read-only) is the primary source (VCELL → EP2, SOC → EP8); the ADS1115 AIN2 gated divider is the fallback when the gauge has no valid reading
 - Never modify OTA_FW_VERSION directly — it derives from PROJECT_VER in CMakeLists.txt
 - Outage handling: no automatic network wipe (the stack rejoins on its own); from 3 consecutive failed sends back off to CONFIG_WELLD_SLEEP_MAX_SEC; GPIO23 factory reset erases NVS + the `zb_storage` Zigbee partition
 
 GPIO map (do not change without PCB agent sign-off):
-- GPIO10 SDA, GPIO11 SCL (I²C — ADS1115 only)
+- GPIO18 SDA, GPIO19 SCL (I²C — ADS1115 + MAX17048; GPIO10/11 are not bonded out on the MINI-1)
 - GPIO5 VLOOP enable (MT3608B EN), GPIO6 solar detect (/CHRG); GPIO4 spare
 - GPIO7 DS18B20 one-wire, GPIO15 BATT_DIV_EN, GPIO22 ADS1115 ALERT/DRDY (GPIO12/13 are native USB D∓ → USB-C console); factory reset GPIO23

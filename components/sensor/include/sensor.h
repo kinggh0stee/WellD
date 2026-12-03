@@ -1,9 +1,9 @@
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 #ifndef HOST_BUILD
 #include "esp_err.h"
 #else
-#include <stdint.h>
 typedef int esp_err_t;
 #endif
 
@@ -41,8 +41,28 @@ bool sensor_temp_in_range(float temp_c);
    Multiply the level by it. */
 float sensor_temp_level_factor(float temp_c, int ref_temp_c);
 
-/* reads battery voltage via ADC resistor divider; returns volts, or -1 if disabled */
+/* reads battery voltage via the gated ADC resistor divider (ADS1115 AIN2) —
+   the fallback when the fuel gauge has no valid reading; returns volts, or
+   -1 if the read failed */
 float sensor_read_battery_v(void);
+
+/* Read the MAX17048 fuel gauge (I2C 0x36, probed by sensor_i2c_init()): cell
+   voltage in volts and state of charge in percent. Returns false — with both
+   outputs -1 — when no gauge answered at init or a register read failed. A
+   gauge within ~1 s of its power-on reset reads 0 V until its first
+   conversion; the caller's plausibility check (welld_gauge_reading_valid)
+   rejects that. */
+bool sensor_read_gauge(float *vcell_v, float *soc_pct);
+
+/* pure: MAX17048 VCELL register word to volts (78.125 uV per LSB). */
+float sensor_gauge_vcell_v(uint16_t raw);
+
+/* pure: MAX17048 SOC register word to percent (1/256 % per LSB), clamped to
+   100 % — ModelGauge can read slightly above 100 % on a full cell. */
+float sensor_gauge_soc_pct(uint16_t raw);
+
+/* pure: true for a MAX17048/MAX17049 VERSION register value (0x001X). */
+bool sensor_gauge_version_ok(uint16_t version);
 
 /* reads DS18B20 on CONFIG_WELLD_DS18B20_GPIO; returns °C, or -127 if not found */
 float sensor_read_temperature(void);
@@ -56,7 +76,8 @@ void sensor_set_offset_cm(int offset_cm);
    call re-reads NVS. Lets a test verify NVS round-trip without rebooting. */
 void sensor_offset_cache_reset(void);
 
-/* Initialise the shared I2C bus and register ADS1115 (0x48) only.
+/* Initialise the shared I2C bus, register the ADS1115 (0x48) and probe for
+ * the optional MAX17048 fuel gauge (0x36 — absent is not an error).
  * Also configures VLOOP and BATT_DIV_EN GPIO outputs and drives them LOW.
  * Must be called before any sensor_read_level() or sensor_read_battery_v(). */
 esp_err_t sensor_i2c_init(void);

@@ -140,6 +140,26 @@ static void test_battery_present_value_unknown_is_minus_one(void)
     TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_battery_present_value(INFINITY));
 }
 
+/* welld_zb_soc_present_value ---------------------------------------------- */
+
+static void test_soc_present_value_passes_readings(void)
+{
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, welld_zb_soc_present_value(0.0f));
+    TEST_ASSERT_EQUAL_FLOAT(57.25f, welld_zb_soc_present_value(57.25f));
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, welld_zb_soc_present_value(100.0f));
+}
+
+static void test_soc_present_value_unknown_is_minus_one(void)
+{
+    /* -1 = no gauge / no valid reading: the converter then derives the
+     * battery percentage from the EP2 voltage. */
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_soc_present_value(-1.0f));
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_soc_present_value(-0.01f));
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_soc_present_value(100.01f));
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_soc_present_value(NAN));
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, welld_zb_soc_present_value(INFINITY));
+}
+
 /* welld_pack_zcl_string ---------------------------------------------------- */
 
 static void test_pack_zcl_string_short(void)
@@ -430,6 +450,34 @@ static void test_battery_state_implausibly_high_is_invalid(void)
     TEST_ASSERT_EQUAL_INT(WELLD_BATT_INVALID, welld_battery_state(INFINITY, 3200, 4200));
     /* full_mv 0 disables the upper bound */
     TEST_ASSERT_EQUAL_INT(WELLD_BATT_OK, welld_battery_state(7.2f, 3200, 0));
+}
+
+/* welld_gauge_reading_valid ----------------------------------------------- */
+
+static void test_gauge_reading_valid_accepts_plausible(void)
+{
+    TEST_ASSERT_TRUE(welld_gauge_reading_valid(3.8f, 62.0f, 3200, 4200));
+    TEST_ASSERT_TRUE(welld_gauge_reading_valid(4.2f, 100.0f, 3200, 4200));
+    /* A low cell is still a valid reading — the guard needs to see it. */
+    TEST_ASSERT_TRUE(welld_gauge_reading_valid(3.1f, 0.0f, 3200, 4200));
+}
+
+static void test_gauge_reading_valid_rejects_unconverted_and_failed(void)
+{
+    /* First second after the gauge's power-on: VCELL still 0. */
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(0.0f, 0.0f, 3200, 4200));
+    /* sensor_read_gauge() failure outputs */
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(-1.0f, -1.0f, 3200, 4200));
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(NAN, 50.0f, 3200, 4200));
+}
+
+static void test_gauge_reading_valid_rejects_bad_soc_or_voltage(void)
+{
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(3.8f, -1.0f, 3200, 4200));
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(3.8f, 100.5f, 3200, 4200));
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(3.8f, NAN, 3200, 4200));
+    /* Above 125 % of full: not a 1S cell — use the divider instead. */
+    TEST_ASSERT_FALSE(welld_gauge_reading_valid(5.3f, 90.0f, 3200, 4200));
 }
 
 /* welld_fail_backoff_sleep_sec -------------------------------------------- */
@@ -765,6 +813,8 @@ static int run_tests(void)
     RUN_TEST(test_encode_temp_just_below_sentinel);
     RUN_TEST(test_battery_present_value_passes_readings);
     RUN_TEST(test_battery_present_value_unknown_is_minus_one);
+    RUN_TEST(test_soc_present_value_passes_readings);
+    RUN_TEST(test_soc_present_value_unknown_is_minus_one);
     RUN_TEST(test_pack_zcl_string_short);
     RUN_TEST(test_pack_zcl_string_truncates_to_buffer);
     RUN_TEST(test_pack_zcl_string_empty);
@@ -803,6 +853,9 @@ static int run_tests(void)
     RUN_TEST(test_battery_state_low_band);
     RUN_TEST(test_battery_state_ok);
     RUN_TEST(test_battery_state_implausibly_high_is_invalid);
+    RUN_TEST(test_gauge_reading_valid_accepts_plausible);
+    RUN_TEST(test_gauge_reading_valid_rejects_unconverted_and_failed);
+    RUN_TEST(test_gauge_reading_valid_rejects_bad_soc_or_voltage);
     RUN_TEST(test_backoff_below_threshold_keeps_normal);
     RUN_TEST(test_backoff_at_and_above_threshold);
     RUN_TEST(test_backoff_never_shortens);

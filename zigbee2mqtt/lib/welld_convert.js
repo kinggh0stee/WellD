@@ -2,7 +2,16 @@
    be unit-tested with `node --test` without installing zigbee-herdsman. */
 
 const DEFAULT_BATTERY_FULL_MV  = 4200;   /* 1S 18650 */
-const DEFAULT_BATTERY_EMPTY_MV = 3200;   /* keeps the HT7333-fed 3.3 V rail >= 3.0 V under TX */
+const DEFAULT_BATTERY_EMPTY_MV = 3200;   /* keeps the LDO-fed 3.3 V rail ≈3.0 V under TX */
+
+/* How long a fuel-gauge state of charge (EP8) stays "fresh" for the EP2
+   report that follows it in the same wakeup. The firmware queues EP8 and
+   EP2 back to back, milliseconds apart (seconds with MAC/APS retries); 10 s
+   covers that while staying well below the shortest wakeup-to-wakeup
+   interval (CONFIG_WELLD_SLEEP_* minimum 30 s plus the active time), so an
+   earlier wakeup's SoC can never suppress this wakeup's voltage-derived
+   percentage. */
+const GAUGE_SOC_FRESH_MS = 10000;
 
 /* ZCL AnalogInput presentValue must decode to a plain finite number. Anything
    else (strings, booleans, NaN, ±Infinity, missing) is a malformed report —
@@ -93,8 +102,33 @@ function convertSolar(presentValue) {
     return value >= 0.5;
 }
 
+/* Endpoint 8: battery state of charge (%) from the MAX17048 fuel gauge
+   (firmware >= 1.3.0). Negative = unknown (no gauge fitted, or no valid gauge
+   reading this wakeup) and is not published — the EP2 voltage-derived
+   percentage stands instead. Rounded to an integer and clamped to 0–100. */
+function convertSoc(presentValue) {
+    const value = finitePresentValue(presentValue);
+    if (value === undefined || value < 0) return undefined;
+    return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+/* `battery` source arbitration. A device with a working fuel gauge reports
+   EP8 (state of charge) immediately before EP2 (voltage) every wakeup; the
+   gauge's percentage wins and EP2 then publishes the voltage alone, so
+   `battery` is published once per wakeup instead of flipping between the
+   two estimates. Without a fresh SoC — older firmware, no gauge, or EP8 = -1
+   — EP2 publishes its voltage-derived percentage as before. `socSeen` is a
+   Map owned by the caller (one per converter instance, keyed by device). */
+function gaugeSocFresh(socSeen, deviceKey, now) {
+    if (!socSeen || deviceKey === undefined) return false;
+    const t = socSeen.get(deviceKey);
+    return typeof t === 'number' && now - t >= 0 && now - t < GAUGE_SOC_FRESH_MS;
+}
+
 /* Mirrors the inline `convert` function in welld.js. Returns undefined when
-   the message has no presentValue (early return) or the endpoint is unknown. */
+   the message has no presentValue (early return) or the endpoint is unknown.
+   Optional fields for the battery arbitration above: msg.socSeen (Map),
+   msg.deviceKey (e.g. the IEEE address) and msg.now (ms, default Date.now()). */
 function convertAnalogInput(msg) {
     if (!msg || !msg.data || !Object.prototype.hasOwnProperty.call(msg.data, 'presentValue')) {
         return undefined;
@@ -105,7 +139,14 @@ function convertAnalogInput(msg) {
         if (level === undefined) return undefined;
         return {water_level: level};
     }
-    if (ep === 2) return convertBattery(msg.data.presentValue, msg.options || {});
+    const now = typeof msg.now === 'number' ? msg.now : Date.now();
+    if (ep === 2) {
+        const out = convertBattery(msg.data.presentValue, msg.options || {});
+        if (out && typeof out.battery === 'number' && gaugeSocFresh(msg.socSeen, msg.deviceKey, now)) {
+            delete out.battery;
+        }
+        return out;
+    }
     if (ep === 4) {
         const rate = convertRate(msg.data.presentValue);
         if (rate === undefined) return undefined;
@@ -126,6 +167,15 @@ function convertAnalogInput(msg) {
         if (solar === undefined) return undefined;
         return {solar_charging: solar};
     }
+    if (ep === 8) {
+        const soc = convertSoc(msg.data.presentValue);
+        if (soc === undefined) {
+            if (msg.socSeen && msg.deviceKey !== undefined) msg.socSeen.delete(msg.deviceKey);
+            return undefined;
+        }
+        if (msg.socSeen && msg.deviceKey !== undefined) msg.socSeen.set(msg.deviceKey, now);
+        return {battery: soc};
+    }
     return undefined;
 }
 
@@ -136,7 +186,9 @@ module.exports = {
     convertFails,
     convertLqi,
     convertSolar,
+    convertSoc,
     convertAnalogInput,
+    GAUGE_SOC_FRESH_MS,
     DEFAULT_BATTERY_FULL_MV,
     DEFAULT_BATTERY_EMPTY_MV,
 };
