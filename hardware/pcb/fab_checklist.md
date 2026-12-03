@@ -12,7 +12,7 @@ Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_chec
 
 ## 1. First KiCad 10 session
 
-- [ ] Open `welld.kicad_pro`, let KiCad re-save the sheets, run ERC; only the waivable categories listed in the README should remain
+- [ ] Open `welld.kicad_pro`, let KiCad re-save the sheets, run ERC; only the waivable categories listed in the README should remain (ERC already 0 violations from `kicad-cli` 10.0.8, 2026-12-03 — re-check after the GUI re-save)
 - [ ] Re-run `netlist_check.py` and `footprint_check.py` after the re-save — both must still pass
 
 Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif symbol for U6 on KiCad's MINI-1 footprint (antenna keep-out in its courtyard); J3 removed; USB-C B-row pins wired; AO3400A pin numbers; U1 SOT-89; footprints that did not exist in KiCad 10 replaced; SJ2–SJ5 bridged variants; LCSC fields corrected; DNF flags on C4, C6, C_BST, R22, GDT1, GDT2, J8, J9; test pads and solder jumpers out of the BOM.

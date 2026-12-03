@@ -31,7 +31,7 @@ python3 hardware/pcb/netlist_check.py      # 467 pins / 83 nets / 0 mismatches
 python3 hardware/pcb/footprint_check.py    # 168 symbols — every pin has its pad
 ```
 
-KiCad's own ERC could not be run where these files were generated (no KiCad 10 there): run it on first open (step 1 below).
+KiCad ERC (`kicad-cli sch erc --severity-all welld.kicad_sch`, KiCad 10.0.8, 2026-12-03): **0 violations**. That first run found the project symbol library unloadable (its format stamp 20260306 was newer than KiCad 10.0.8 reads — now 20251024), the embedded `PWR_FLAG` out of step with KiCad's power library, no ERC driver on the DW01A's `DW_VCC` / `BATT_N` supply nets (PWR_FLAGs added) and nine symbols off the 1.27 mm connection grid (moved onto it) — all fixed. Re-run it after any schematic change.
 
 ## Design decisions settled before layout (2026-12-01)
 

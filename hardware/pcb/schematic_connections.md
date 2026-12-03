@@ -11,7 +11,7 @@ If the sheets and this document ever disagree, treat it as a bug and reconcile.
 
 **Connectivity style:** *stub + label*, not point-to-point wires — each pin has a short grid-aligned wire stub with a net label (electrically identical for netlisting/ERC):
 
-- **power rails** (`GND`, `+3V3`, `+3V3_ADS`, `VBAT`, `VBAT_RAW`, `VLOOP`, `VUSB`, `VUSB_IN`, `VSOLAR`, `VSOLAR_IN`) → **global labels** (`PWR_FLAG` symbols drive ERC on GND / +3V3 / +3V3_ADS / VUSB / VSOLAR);
+- **power rails** (`GND`, `+3V3`, `+3V3_ADS`, `VBAT`, `VBAT_RAW`, `VLOOP`, `VUSB`, `VUSB_IN`, `VSOLAR`, `VSOLAR_IN`) → **global labels** (`PWR_FLAG` symbols drive ERC on GND / +3V3 / +3V3_ADS / VUSB / VSOLAR, and on the sheet-local DW01A supply nets DW_VCC / BATT_N);
 - **cross-sheet signals** → **hierarchical labels** + matching sheet pins on `welld.kicad_sch`, joined at the root by stubs + local labels;
 - **sheet-local nets** → local labels;
 - **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **LM393 OUT2** (second comparator unused, inputs parked), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **D12 I/O2**;

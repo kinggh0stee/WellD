@@ -305,9 +305,13 @@ SHEET_PIN_SIDE = {"power": "right", "mcu": "left",
 # PWR_FLAG placement: rails that carry power_in pins but no power_out driver
 # (KiCad ERC "power input not driven" would fire otherwise).  One flag per
 # rail, on the sheet that sources the rail.  (x, y) are free sheet areas.
+# DW_VCC (fed through the R_DW1/C_DW filter) and BATT_N (the cell's negative
+# terminal) are sheet-local nets whose only source is passive — the DW01A's
+# VCC/GND power_in pins need a flag there too (KiCad 10 ERC, 2026-12-03).
 PWR_FLAGS = {
     "power": [("GND", 40.64, 205.74), ("+3V3", 60.96, 205.74),
-              ("VUSB", 81.28, 205.74), ("VSOLAR", 101.6, 205.74)],
+              ("VUSB", 81.28, 205.74), ("VSOLAR", 101.6, 205.74),
+              ("DW_VCC", 121.92, 205.74), ("BATT_N", 142.24, 205.74)],
     "sensors": [("+3V3_ADS", 40.64, 205.74)],
 }
 
@@ -418,7 +422,7 @@ PWR_FLAG_LIB = '''\t\t(symbol "power:PWR_FLAG"
 \t\t\t\t\t)
 \t\t\t\t)
 \t\t\t)
-\t\t\t(symbol "PWR_FLAG_1_1"
+\t\t\t(symbol "PWR_FLAG_0_1"
 \t\t\t\t(polyline
 \t\t\t\t\t(pts
 \t\t\t\t\t\t(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
@@ -910,14 +914,23 @@ def generate(only=None):
         for fnet, fx, fy in PWR_FLAGS.get(name, []):
             flag_n = sum(len(v) for k, v in PWR_FLAGS.items()
                          if SHEETS.index(k) < SHEETS.index(name))
-            ref = f"#FLG0{flag_n + counts['flag'] + 1}"
+            ref = f"#FLG{flag_n + counts['flag'] + 1:02d}"
             els.append(emit_pwr_flag(ref, fx, fy, SHEET_UUIDS[name]))
             els.append(emit_wire(fx, fy, fx, fy + STUB))
-            els.append(emit_global_label(fnet, fx, fy + STUB, 270))
+            if fnet in GLOBAL_NETS:
+                els.append(emit_global_label(fnet, fx, fy + STUB, 270))
+            elif fnet in hier:
+                els.append(emit_hier_label(fnet, fx, fy + STUB, 270))
+            else:
+                els.append(emit_local_label(fnet, fx, fy + STUB, 270))
             counts["flag"] += 1
 
         out = sh.rebuild(els)
-        if PWR_FLAGS.get(name) and '(symbol "power:PWR_FLAG"' not in out:
+        if PWR_FLAGS.get(name):
+            # Drop any stale embedded copy, then embed the one that matches
+            # KiCad 10's power library (ERC lib_symbol_mismatch otherwise).
+            out = re.sub(r'\t\t\(symbol "power:PWR_FLAG"\n.*?\n\t\t\)\n', "",
+                         out, count=1, flags=re.S)
             out = out.replace("\t(lib_symbols\n", "\t(lib_symbols\n" + PWR_FLAG_LIB, 1)
         if not balanced(out):
             raise SystemExit(f"{name}: generated file unbalanced")
