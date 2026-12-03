@@ -6,8 +6,9 @@ decides what counts as a pass:
 
   1. ERC        `kicad-cli sch erc --severity-all` must report 0 violations.
   2. Netlist    KiCad's netlist export, normalised, must equal the reviewed
-                netlist_golden.txt: every net with its pins, every unconnected
-                pin, every component with its value / footprint / DNP flag.
+                netlist_golden.txt: every net with its pins and net class
+                (welld.kicad_pro), every unconnected pin, every component with
+                its value / footprint / DNP flag.
                 A deliberate change is accepted by re-running with
                 --update-netlist and committing the golden diff with the
                 schematic change; review that diff like code.
@@ -158,7 +159,9 @@ def normalise(root):
         if n.get("name").startswith("unconnected-"):
             unconnected += [label(*rp) for rp in nodes]
         else:
-            nets.append(f"NET {n.get('name')} | " + " ".join(label(*rp) for rp in nodes))
+            cls = n.get("class") or "Default"
+            nets.append(f"NET {n.get('name')}" + ("" if cls == "Default" else f" [{cls}]")
+                        + " | " + " ".join(label(*rp) for rp in nodes))
     lines += sorted(nets, key=natural)
     lines.append("")
     lines += [f"NC {p}" for p in sorted(unconnected, key=natural)]
