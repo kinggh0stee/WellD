@@ -2,8 +2,6 @@
 
 **Status (2026-12-03): the schematic is complete, ERC-clean and machine-checked, the pre-layout decisions are settled (below), and PCB layout has not started** — there is no `welld.kicad_pcb` yet; KiCad creates it the first time the PCB editor is opened from the project.
 
-`hardware/pcb_old/` is the archived, auto-generated first attempt: reference only, never modify it.
-
 ## Files
 
 | File | What it is |
