@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-03 — KiCad becomes the source of truth, design change #25)
+No electrical change.
+- **ERC clean** (KiCad 10.0.8, 0 violations at every severity). The project symbol library carried a format stamp newer than KiCad 10.0.8 reads, so KiCad could not load it; the embedded PWR_FLAG was stale; the DW01A supply nets `DW_VCC` / `BATT_N` gained PWR_FLAGs; nine symbols moved onto the 1.27 mm grid.
+- **18 references renamed** with a trailing `1` (`C_BST1`, `R_DRDY1`, `M_SOLAR1`, `R_PROG1`, …): KiCad treats a reference without a number as unannotated, which would block *Update PCB from Schematic*. The `/CHRG_SOLAR` / `/CHRG_USB` labels are now `~{CHRG_SOLAR}` / `~{CHRG_USB}`.
+- **New `hardware/pcb/check.py`** runs KiCad's ERC, compares KiCad's own netlist export with the reviewed `netlist_golden.txt` and checks every symbol pin against its footprint's pads. It replaces `kicad_wire_script.py` (which regenerated all wiring and would have erased edits made in KiCad), `netlist_check.py` and `footprint_check.py`; KiCad's netlist was confirmed identical to the retired net table first. New CI job *Schematic checks* runs it in `kicad/kicad:10.0.8`.
+
 ### Hardware (2026-12-02 — original-plan restoration, design change #24)
 A recheck of every part against the first design brief found five of its choices dropped along the way. All five are back:
 - **Charger interlock — solar has priority.** While the CN3791 is charging (/CHRG_SOLAR low), Q12 (AO3407A, source on +3V3) drives the new CHG_INH net high and Q13 (AO3400A) pulls the TP4056's CE low (new USB_CE net; R56 100 k and R57 10 k set the defaults), so the two chargers never add up on the cell. It is done in hardware rather than from GPIO4 as first planned: the firmware sleeps more than 99 % of the time, and with a flat cell the interlock is unpowered, so USB charging always works. GPIO4 stays spare.

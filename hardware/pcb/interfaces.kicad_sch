@@ -3903,7 +3903,7 @@
 		)
 		(uuid "b6543fc2-8a7e-4d49-afce-fcc62b2117eb")
 	)
-	(hierarchical_label "/CHRG_SOLAR"
+	(hierarchical_label "~{CHRG_SOLAR}"
 		(shape bidirectional)
 		(at 217.17 134.62 180)
 		(effects
@@ -3924,7 +3924,7 @@
 		)
 		(uuid "d810061d-8c53-4d64-ae97-7d33d380d4ce")
 	)
-	(hierarchical_label "/CHRG_USB"
+	(hierarchical_label "~{CHRG_USB}"
 		(shape bidirectional)
 		(at 232.41 134.62 180)
 		(effects

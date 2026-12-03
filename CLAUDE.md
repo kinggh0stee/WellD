@@ -1,260 +1,169 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code in this repository. It holds what the code cannot tell you quickly — the invariants that break things when violated, and where things live. Details are in the code comments (`main/main.c` documents every wake-cycle step where it happens), `README.md` (user-facing: GPIO map, Kconfig options, payload, OTA, operations) and `hardware/pcb/README.md`.
 
 ## Project
 
-WellD is an ESP32-C6 battery-powered well-level monitor. Each wakeup it reads a 4–20 mA pressure transducer through an ADS1115 I²C ADC, the battery through a MAX17048 fuel gauge (cell voltage + state of charge; a battery divider on the ADS1115 is the fallback), reads a DS18B20 temperature probe, joins a Zigbee HA network as an end device, reports to Zigbee2MQTT, then deep-sleeps. Built with ESP-IDF **v6.0.1** for the RISC-V ESP32-C6.
+WellD is a battery-powered ESP32-C6 well-level monitor. Each wakeup it reads a 4–20 mA pressure transducer through an ADS1115 I²C ADC, the battery through a MAX17048 fuel gauge (cell voltage + state of charge; a battery divider on the ADS1115 is the fallback) and a DS18B20 temperature probe, reports as a Zigbee end device to Zigbee2MQTT, then deep-sleeps. ESP-IDF **v6.0.1**, RISC-V ESP32-C6 only (guard target-specific code with `CONFIG_IDF_TARGET_ESP32C6`; there is no plan to support other targets). The custom PCB is in `hardware/pcb/` (KiCad 10; schematic done, layout in progress).
 
 ## Commands
 
 ```bash
-# First-time target setup
-idf.py set-target esp32c6
-
-# Local config (gitignored — copy and edit)
-cp sdkconfig.defaults.local.example sdkconfig.defaults.local
-
-# Build / flash / monitor
+idf.py set-target esp32c6                                # first time, and after editing sdkconfig.defaults.local
+cp sdkconfig.defaults.local.example sdkconfig.defaults.local   # local config (gitignored)
 idf.py build
-idf.py -p /dev/ttyACM0 flash monitor  # PCB USB-C = native USB; dev-board UART ports are usually /dev/ttyUSB0
-idf.py menuconfig          # WellD Configuration / WellD Sensor / WellD Zigbee submenus
-idf.py fullclean           # nukes build/ and managed_components/
-```
+idf.py -p /dev/ttyACM0 flash monitor   # PCB USB-C = native USB; dev-board UART ports are usually /dev/ttyUSB0
+idf.py menuconfig                      # WellD Configuration / WellD Sensor / WellD Zigbee
+idf.py fullclean                       # nukes build/ and managed_components/
 
-### Tests
+# Host unit tests — the only firmware tests CI runs (plain gcc, Unity v2.6.0 via FetchContent)
+cmake -S test/host -B test/host/build && cmake --build test/host/build && ctest --test-dir test/host/build --output-on-failure
 
-Three test layers:
-
-**Host (`test/host/`)** — plain CMake project, plain gcc, runs in CI. Reuses the on-device test sources as-is with `-DHOST_BUILD` (each test file ends with an `#ifdef HOST_BUILD` block that swaps `app_main()` for `int main(void)`). Compiles `welld_core.c` and `sensor_pure.c` (both host-clean — no NVS/ADC/log/freertos), links against Unity (fetched via `FetchContent` to `v2.6.0`):
-
-```bash
-cmake -S test/host -B test/host/build
-cmake --build test/host/build
-ctest --test-dir test/host/build --output-on-failure
-```
-
-These are the only firmware tests CI actually runs. Add new test cases to the on-device test files (`test/welld_core/main/test_welld_core.c`, `test/sensor/main/test_sensor.c`) — host and device share the same source. Guard NVS / hardware-only tests with `#ifndef HOST_BUILD`.
-
-**On-device (`test/<component>/`)** — standalone ESP-IDF projects that pull a single component in via `EXTRA_COMPONENT_DIRS = "../../components/<component>"` (must be the specific component path, not the whole `components/` dir — otherwise ESP-IDF discovers sibling components like `zigbee` and tries to build them outside their managed-dependency context). Cover NVS round-trips and 1-Wire / I²C paths that the host runner can't:
-
-```bash
-idf.py -C test/sensor build flash monitor       # runs UNITY_BEGIN()/UNITY_END() over serial
+# On-device tests (need hardware to run; CI only builds them)
+idf.py -C test/sensor build flash monitor
 idf.py -C test/welld_core build flash monitor
-```
 
-CI only **builds** the on-device tests (no QEMU); they need real hardware to run.
-
-**Z2M converter (`zigbee2mqtt/test/`)** — Node's built-in test runner against the pure conversion logic in `zigbee2mqtt/lib/welld_convert.js`:
-
-```bash
+# Zigbee2MQTT converter tests (Node built-in runner)
 cd zigbee2mqtt && npm ci && npm test
+
+# Schematic checks — after every schematic change (needs KiCad 10)
+python3 hardware/pcb/check.py
 ```
 
-Pure functions intended for host testing belong in `components/sensor/sensor_pure.c` or `components/welld_core/welld_core.c` — both translation units must stay free of NVS/ADC/log/freertos calls so they compile on any host. `sensor_pure.c` includes `sdkconfig.h`; the host harness provides a stub at `test/host/stub_sdkconfig/sdkconfig.h` that mirrors the Kconfig defaults — keep it in sync if `components/sensor/Kconfig` defaults change.
+### Test rules
 
-## Architecture
+- Host and device tests share one source: add cases to `test/welld_core/main/test_welld_core.c` / `test/sensor/main/test_sensor.c`. Each ends with an `#ifdef HOST_BUILD` block swapping `app_main()` for `main()`; guard NVS / hardware-only tests with `#ifndef HOST_BUILD`.
+- Host-testable logic lives in `components/welld_core/welld_core.c` and `components/sensor/sensor_pure.c` — both must stay free of NVS / ADC / log / FreeRTOS calls. `sensor_pure.c` includes `sdkconfig.h`; the host stub `test/host/stub_sdkconfig/sdkconfig.h` mirrors the Kconfig defaults — keep it in sync when `components/sensor/Kconfig` defaults change.
+- On-device test projects pull one component in with `EXTRA_COMPONENT_DIRS = "../../components/<component>"` — the specific path, never the whole `components/` dir (sibling components like `zigbee` would build outside their managed-dependency context).
 
-### Wake-cycle flow (`main/main.c`)
+## Firmware architecture
 
-One `app_main()` = one report. The order matters and is load-bearing:
+### Wake cycle (`main/main.c`) — one `app_main()` = one report; the order is load-bearing
 
-1. **RTC event log + boot reason** — a 16-entry RTC-memory ring buffer records structured events (boot, sensor OK, send, fail, low-battery skip, OTA abort, factory reset, brownout, watchdog, invalid battery reading). Printing on wakeup is gated behind `CONFIG_WELLD_RTC_LOG_PRINT_ENABLED` (default off).
-2. **NVS init** — the default `nvs` partition (erase + retry on `NO_FREE_PAGES` / `NEW_VERSION_FOUND`).
-3. **Factory reset check, then Zigbee storage** — `CONFIG_WELLD_FACTORY_RESET_GPIO` (default 23, internal pull-up) held LOW at boot erases NVS **and** the Zigbee network state, re-stamps only the proven-image marker, and reboots factory-new (it then steers and needs permit-join). Otherwise the stack's dedicated `zb_storage` NVS partition is initialised (same erase + retry). esp-zigbee-lib `abort()`s at start-up if it cannot open that partition, so when its init fails the wakeup skips the send (counted as a failure) instead of crash-looping.
-4. **OTA rollback guard** — an RTC boot-attempt counter increments each boot and is cleared on a successful Zigbee send. At 3 consecutive boots without a send, `esp_ota_set_boot_partition()` rolls back to the inactive partition (protects against a broken OTA image that crashes before reporting). The counter is **armed only while the running image is unproven**: NVS key `"img_ok"` stores the version string of the last image that ever sent successfully, so a coordinator outage can never roll back a known-good image, and low-battery-skip wakeups un-count themselves (they never attempt a send).
-5. **RTC struct validation** — each `RTC_DATA_ATTR` struct carries a magic constant; a mismatch (cold boot, or an OTA that changed the layout) zeroes the struct. **Bump the magic whenever you change an RTC struct layout.** The rate-history elapsed accumulator then advances by the previous wakeup's sleep + active time — before any exit path, so an aborted wakeup's sleep never drops out of the next rate window.
-6. **`sensor_i2c_init()`** — brings up the I²C bus + ADS1115, probes the optional MAX17048 fuel gauge (0x36 — absent is not an error), and drives the power-control GPIOs to safe idle. Must precede any sensor read.
-7. **Solar detect** — GPIO6 (solar charger /CHRG, active-low input; CN3791 on the 1S board) sampled and later reported on EP7.
-8. **Fail counter read** — NVS namespace `"welld"`, key `"zb_fails"` (names centralised in `components/welld_core/include/welld_nvs.h`): consecutive failed send attempts before this wakeup. Telemetry (EP5) and input to the failure backoff (step 15) only — there is **no automatic network-state wipe**: when the coordinator returns, the stack resumes its stored membership on its own, whereas a wipe would orphan the device until permit-join is reopened.
-9. **Read the battery first, then the low-battery guard, then the remaining sensors — all before the radio.** The ADC is sensitive to 802.15.4 RF interference, so all `sensor_read_*` calls must precede `zigbee_send`. The battery is read before level/temperature so the guard can bail out before burning VLOOP power or risking the DS18B20 probe-change NVS write. Battery source: the MAX17048's VCELL + SOC when `welld_gauge_reading_valid()` accepts them, else the AIN2 divider (`sensor_read_battery_v()`) with the state of charge reported as unknown (−1) — no gauge fitted, a gauge within ≈1 s of power-on (VCELL still 0), or a failed/implausible read. GPIO5 (VLOOP) must be HIGH for `CONFIG_WELLD_VLOOP_SETTLE_MS` (default and minimum 10 ms — the 16 V rail settles through the Q3 load-disconnect P-FET into C20/C22; raise it for a transducer with a longer start-up time) before any 4–20 mA read, and LOW immediately after. These minimums are tick-rate independent (`ticks_at_least_ms()` / `esp_rom_delay_us()` — see Conventions). A valid level reading (`sensor_read_level()` returns the water column above the transducer) is temperature-compensated for water density (`CONFIG_WELLD_TEMP_COMPENSATION_ENABLED`, default on) and only then gets the level offset (`sensor_apply_level_offset()` — the offset is geometry, so it must not be density-scaled).
-10. **Low-battery guard** — `welld_battery_state()` first classifies read failures and implausible readings as INVALID (< 2.0 V `WELLD_BATT_PLAUSIBLE_MIN_MV`, or > 125 % of `CONFIG_WELLD_BATT_FULL_MV`: a running device can't have such a cell, so the divider/AIN2 path has failed). INVALID skips the guard, logs `RTC_EVT_BATT_INVALID`, and sends EP2 = −1, which the converter publishes as `null` — the guard is blind and must be visibly so. Then, if battery ≤ `CONFIG_WELLD_BATT_EMPTY_MV`, skip the remaining sensor reads, the Zigbee send, *and all NVS writes* (flash programming below 2.7 V during a TX spike corrupts NVS), invalidate the rate history (the level can drift arbitrarily during the blackout, so the first reading after recovery reports rate = NaN), un-count the boot attempt, and sleep for `CONFIG_WELLD_SLEEP_MAX_SEC`.
-11. **Compute rate of change** from RTC-memory history: the previous valid level plus cumulative elapsed time (sleep durations **and** active-phase durations) across any intervening invalid wakeups. NaN if there's no prior valid reading yet.
-12. **`zigbee_send()` blocks** until the cycle is resolved (sent, failed/timed out, or an OTA reboot), then parks the stack under its lock — it is never torn down (see Components). Receives level / battery voltage / battery state of charge / temperature / rate / fail count / solar state, plus the store-and-forward backlog (level, battery voltage, temperature — not the state of charge); after the reports it sends an OTA Query Next Image, and an offered image is downloaded before it returns.
-13. **Post-send bookkeeping** via `welld_post_send_action()` — the fail counter is written only on change (an in-RAM cache skips redundant NVS commits; flash has limited write cycles). On failure the reading is pushed into the 8-entry RTC store-and-forward buffer; on success the buffer and boot-attempt counter are cleared. An aborted OTA download is logged as `OTA_ABORT`.
-14. **Update RTC history** — only when this wakeup's reading was valid (`level_m >= 0`). On an open-loop reading the previous `last_level_m` is kept and elapsed time keeps accumulating so the next valid reading spans the full gap.
-15. **Pick next sleep duration** via `welld_adaptive_sleep_sec()` when `CONFIG_WELLD_ADAPTIVE_SLEEP_ENABLED` and a rate is available; otherwise `CONFIG_WELLD_SLEEP_DURATION_SEC`. Then the **failure backoff**: from 3 consecutive failed sends (this one included) `welld_fail_backoff_sleep_sec()` stretches it to `CONFIG_WELLD_SLEEP_MAX_SEC` until a send succeeds — a failed wakeup keeps the radio searching for up to ~25 s. Stored in `s_history.pending_sleep_sec` so the next wakeup knows how long it slept.
-16. **`enter_deep_sleep()`** — every exit path goes through this helper: `sensor_pre_sleep_cleanup()` (removes the DRDY ISR, deletes the I²C bus), drives VLOOP / BATT_DIV_EN LOW, then `esp_sleep_config_gpio_isolate()` and `esp_deep_sleep()`. Never call `esp_deep_sleep()` directly.
+1. RTC event log + reset reason (16-entry RTC ring; printing gated by `CONFIG_WELLD_RTC_LOG_PRINT_ENABLED`).
+2. NVS init (erase + retry on `NO_FREE_PAGES` / `NEW_VERSION_FOUND`).
+3. Factory reset: GPIO23 held LOW at boot erases NVS **and** the Zigbee network state, re-stamps only the proven-image marker, reboots factory-new (re-pairing needs permit-join). Otherwise init the `zb_storage` partition — esp-zigbee-lib `abort()`s if it cannot open it, so a failed init skips the send (counted as a failure) instead of crash-looping.
+4. OTA rollback guard: an RTC boot counter, cleared by a successful send; 3 boots without one → `esp_ota_set_boot_partition()` to the other slot. Armed **only while the running image is unproven** (NVS `img_ok` holds the version of the last image that ever sent), so a coordinator outage never rolls back a good image; low-battery-skip wakeups un-count themselves.
+5. Validate RTC structs by magic; advance the rate-history elapsed time by the previous sleep + active time before any exit path.
+6. `sensor_i2c_init()` (I²C + ADS1115, optional MAX17048 probe, power GPIOs to safe idle) — before any sensor read.
+7. Solar detect (GPIO6, active-low).
+8. Read the fail counter (`zb_fails`) — telemetry (EP5) and backoff input only. **There is no automatic network wipe**: the stack resumes its stored membership when the coordinator returns; a wipe would orphan the device until permit-join.
+9. **All sensor reads before the radio** (the ADC is sensitive to 802.15.4 RF). Battery first: the MAX17048's VCELL + SOC when `welld_gauge_reading_valid()` accepts them, else the AIN2 divider with SOC = −1. VLOOP (GPIO5) HIGH for `CONFIG_WELLD_VLOOP_SETTLE_MS` (default and minimum 10 ms) before any 4–20 mA read, LOW right after. A valid level is temperature-compensated for water density, *then* offset (`sensor_apply_level_offset()` — geometry, never density-scaled).
+10. Low-battery guard: `welld_battery_state()` marks failed/implausible readings INVALID (< 2.0 V or > 125 % of `CONFIG_WELLD_BATT_FULL_MV`) → guard skipped, `RTC_EVT_BATT_INVALID`, EP2 = −1 (published as `null`). At or below `CONFIG_WELLD_BATT_EMPTY_MV`: skip the remaining reads, the send **and every NVS write** (flash programming below 2.7 V during a TX spike corrupts NVS), invalidate the rate history, un-count the boot attempt, sleep `CONFIG_WELLD_SLEEP_MAX_SEC`.
+11. Rate of change from RTC history (previous valid level + all elapsed sleep and active time since); NaN without a prior valid reading.
+12. `zigbee_send()` blocks until sent / failed / OTA reboot; it also sends the store-and-forward backlog and an OTA Query Next Image (an offered image downloads before it returns).
+13. `welld_post_send_action()`: fail counter written only on change (RAM cache — flash wear); a failed reading goes into the 8-entry RTC store-and-forward buffer; success clears it and the boot counter.
+14. RTC history updated only for a valid reading (`level_m >= 0`); otherwise elapsed time keeps accumulating.
+15. Next sleep: `welld_adaptive_sleep_sec()` (when enabled and a rate exists) else `CONFIG_WELLD_SLEEP_DURATION_SEC`; from 3 consecutive failed sends, `welld_fail_backoff_sleep_sec()` stretches to `CONFIG_WELLD_SLEEP_MAX_SEC`. Stored in `s_history.pending_sleep_sec`.
+16. **Every exit goes through `enter_deep_sleep()`** (DRDY ISR + I²C bus removed, VLOOP / BATT_DIV_EN LOW, GPIO isolate). Never call `esp_deep_sleep()` directly.
 
-### RTC-memory state (survives deep sleep, zeroed on cold boot)
-
-All in `main/main.c`, each guarded by its own magic constant:
-
-- `s_history` — `last_level_m`, `elapsed_since_last_valid_sec`, `pending_sleep_sec`, `last_active_sec` (`valid = false` is the cold-boot signal).
-- `s_store` — 8-entry store-and-forward ring of readings whose send failed; burst-reported on the next successful send so the coordinator gets the full history.
-- `s_rtc_log` — 16-entry event ring for field debugging.
-- `s_boot_attempts` — OTA rollback counter.
+RTC state (`main/main.c`, each struct guarded by a magic constant — **bump the magic whenever a struct layout changes**): `s_history` (rate history), `s_store` (store-and-forward ring), `s_rtc_log` (event ring), `s_boot_attempts` (rollback counter).
 
 ### Components
 
-- `main/` — orchestration only; owns the NVS fail counter and all RTC-memory state.
-- `components/welld_core/` — pure decision/math helpers (`welld_post_send_action`, `welld_fail_backoff_sleep_sec`, `welld_send_result`, `welld_battery_state`, `welld_rate_cm_per_hour`, `welld_adaptive_sleep_sec`, `welld_gauge_reading_valid`, ZCL encoding helpers incl. `welld_zb_battery_present_value` / `welld_zb_soc_present_value`, and the streaming Zigbee OTA file parser `welld_ota_parser_*`) with zero ESP-IDF dependencies, plus `welld_nvs.h` (shared NVS namespace/key and partition-label defines).
-- `components/sensor/` — ADS1115 (I²C addr 0x48) + MAX17048 fuel gauge (0x36, optional: probed with `i2c_master_probe()` and kept only when its VERSION register reads 0x001X; read-only — VCELL 78.125 µV/LSB, SOC 1/256 %, both registers MSB first; it runs on its power-on defaults) + DS18B20 + power-control GPIOs. AIN0 reads the 4–20 mA shunt, AIN2 the gated battery divider (the battery fallback), both on the ±4.096 V range (AIN2 reaches 2.1 V at full charge; on AIN0 it keeps the >21 mA short check measurable). Conversions run single-shot at 860 SPS with the ALERT/DRDY pin in conversion-ready mode (Hi_thresh MSB = 1, Lo_thresh MSB = 0 — the reset values do the opposite): a falling-edge ISR on GPIO22 releases a semaphore, the OS bit is then confirmed over I²C, and a missing edge falls back to polling after 10 ms. DS18B20 resolution is passed to the driver as its 0–3 enum index, and the per-device trigger's own wait (100/200/400/800 ms) is the only conversion delay. Owns NVS keys `"offset_cm"` and `"ds18b20_rom"`. `sensor_level_from_mv()` / `sensor_battery_from_mv()` / `sensor_gauge_vcell_v()` / `sensor_gauge_soc_pct()` / `sensor_gauge_version_ok()` / `sensor_temp_in_range()` / `sensor_level_with_offset()` / `sensor_temp_level_factor()` (water-density correction: ρ(ref)/ρ(T), Tanaka 2001, reference `CONFIG_WELLD_TEMP_COMPENSATION_REF_C`, default 4 °C = the conventional metre of water) are the pure functions exposed for host tests. Optional median-of-three oversampling (`CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED`) and a peripheral self-test (`CONFIG_WELLD_SELFTEST_ENABLED`). PCB GPIO assignments (all configurable via `WellD Sensor` Kconfig):
+- `main/` — orchestration only; owns the NVS fail counter and all RTC state.
+- `components/welld_core/` — pure decision/math helpers, ZCL encoders and the streaming OTA file parser, zero ESP-IDF dependencies; `welld_nvs.h` holds every NVS namespace/key and the `zb_storage` label.
+- `components/sensor/` — ADS1115 (0x48; AIN0 4–20 mA shunt, AIN2 gated battery divider, both ±4.096 V; single-shot 860 SPS with ALERT/DRDY in conversion-ready mode — Hi_thresh MSB = 1, Lo_thresh MSB = 0, the reverse of the reset values; falling-edge ISR, OS bit confirmed over I²C, 10 ms polling fallback), MAX17048 (0x36, optional, read-only, power-on defaults; kept only when VERSION reads 0x001X), DS18B20 (resolution passed as the 0–3 enum index; external power only), power GPIOs. Owns NVS keys `offset_cm` and `ds18b20_rom`.
+- `components/zigbee/` — esp-zigbee-lib wrapper and `zb_task` (10 KB stack). BDB steering **only when factory-new** (steering an on-network node opens the network); stored membership resumes on `DEVICE_REBOOT`. **The stack is never torn down**: `esp_zigbee_deinit()` from its callbacks frees structures the mainloop still uses, so `zigbee_send()` stops its timers and parks `zb_task` by holding the Zigbee lock, and the caller deep-sleeps.
 
-  | GPIO | PCB function |
-  |------|---------------|
-  | 4 | Spare — no schematic connection (the solar-priority charger interlock is hardware-only: Q12/Q13 drive the TP4056 CE) |
-  | 5 | MT3608B VLOOP boost enable — HIGH → 16 V VLOOP active (each LOOP+ through a ≈27–35 mA limiter, design change #21) |
-  | 6 | Solar charging detect input (/CHRG from the CN3791 MPPT charger, active-low — LOW = solar charging in progress) |
-  | 7 | DS18B20 1-Wire data (external power mode required; parasite power unsupported) |
-  | 18 | I2C SDA (ADS1115 + MAX17048) — moved off GPIO10, which is **not bonded out on the ESP32-C6-MINI-1 module** (2026-07-21) |
-  | 19 | I2C SCL (ADS1115 + MAX17048) — moved off GPIO11 (also unavailable on the MINI-1 module) |
-  | 12 | Native USB **D−** → USB-C (console/programming); routed from U11 USBLC6 (2026-07-22) |
-  | 13 | Native USB **D+** → USB-C (console/programming) |
-  | 14 | Status LED (D4, optional — no firmware support yet) |
-  | 15 | Battery divider enable (Q2 gate; pulse HIGH ≥1 ms before AIN2 read) |
-  | 22 | ADS1115 ALERT/DRDY (open-drain conversion-ready, external 4.7 kΩ pull-up) — moved off GPIO12 (now USB D−), 2026-07-22 |
-  | 23 | Factory reset (hold LOW at boot → NVS + Zigbee network erase; rejoin needs permit-join) — moved off GPIO13 (now USB D+) |
-- `components/zigbee/` — esp-zigbee-lib wrapper. Spawns `zb_task`, which initialises the stack with its network datasets in the dedicated `zb_storage` NVS partition (`storage_partition_name` — the platform layer `abort()`s if it can't open it), resumes the stored membership on `DEVICE_REBOOT` and runs BDB network steering **only when factory-new** (as in the SDK's `deep_sleep_end_device` example — steering an on-network node is the BDB "open the network" procedure), with a randomised start backoff (`CONFIG_WELLD_ZIGBEE_BACKOFF_MAX_MS`). Synchronisation back to the caller uses a FreeRTOS event group with `SENT_BIT` / `FAIL_BIT`. **The stack is never torn down**: `esp_zigbee_launch_mainloop()` only returns on an internal `select()` failure, and `esp_zigbee_deinit()` from inside its callbacks frees the task queue, lock and radio workflow the loop still uses. `zigbee_send()` instead stops its timers and takes the Zigbee lock (released by the mainloop around each `select()`), parking `zb_task` outside any stack processing, and the caller deep-sleeps.
+### GPIO map (PCB; all configurable in the `WellD Sensor` Kconfig menu)
 
-### Zigbee endpoints
+| GPIO | Function |
+|---|---|
+| 4 | Spare (the solar-priority charger interlock is hardware-only) |
+| 5 | VLOOP enable — MT3608B EN + load switch, HIGH = 16 V loop supply |
+| 6 | Solar charging detect (CN3791 /CHRG, active-low) |
+| 7 | DS18B20 1-Wire |
+| 12 / 13 | Native USB D− / D+ → USB-C (console, programming) |
+| 14 | Status LED (no firmware support yet) |
+| 15 | Battery divider enable (HIGH ≥ 1 ms before the AIN2 read) |
+| 18 / 19 | I²C SDA / SCL (ADS1115 + MAX17048) — GPIO10/11 are not bonded out on the MINI-1 module |
+| 22 | ADS1115 ALERT/DRDY (open-drain, external pull-up) |
+| 23 | Factory reset (LOW at boot) |
 
-- EP 1 — Analog Input (water level, metres). Also hosts the Basic cluster and the OTA Upgrade client.
-- EP 2 — Analog Input (battery volts — the fuel gauge's VCELL, else the divider). Only registered when `CONFIG_WELLD_BATT_REPORT_ENABLED` (default on). The battery is always measured internally for the low-battery guard regardless. Always reported when registered: −1 (`welld_zb_battery_present_value()`) means "battery unknown" and the converter publishes `battery_voltage` / `battery` as `null`.
-- EP 3 — Temperature Measurement (0x0402, int16 × 0.01 °C). `0x8000` is the ZCL "invalid" sentinel.
-- EP 4 — Analog Input (level rate of change, cm/h, signed). Always registered (the descriptor has to be stable across wakeups), but **only reported when the rate is finite** — `isnan(rate)` means there is no prior valid reading and the EP4 report frame is skipped.
-- EP 5 — Analog Input (failed send attempts that preceded this report). Always reported.
-- EP 6 — Analog Input (device-side LQI, 1–255). Read from the stack's neighbor table: the LQI of the parent entry (`ezb_nwk_get_next_neighbor`, `EZB_NWK_RELATIONSHIP_PARENT`). 0 = no parent entry found = "unknown"; the converter publishes nonzero values as `device_lqi` and never publishes 0 — Z2M's own `linkquality` key comes from the coordinator and was shadowing this endpoint.
-- EP 7 — Analog Input (solar charging state, 0/1). Always reported.
-- EP 8 — Analog Input (battery state of charge, %, from the MAX17048). Registered and reported under the same gate as EP2, and sent **immediately before EP2**: −1 (`welld_zb_soc_present_value()`) = unknown (no gauge or no valid reading). The converter publishes a valid value as `battery` and, for 10 s per device, keeps the following EP2 report from overwriting it with the voltage-derived percentage; with no fresh state of charge (−1, older firmware) EP2's voltage-derived `battery` stands.
+A GPIO change starts in the schematic, then updates `components/sensor/Kconfig` defaults, `components/sensor/sensor.c`, this table and `README.md`.
 
-When the store-and-forward buffer is non-empty, previously-failed readings are burst-reported before the current one. Reports are unsolicited `zcl_report_attr_cmd_req` to short address `0x0000` (the coordinator). The Z2M external converter (`zigbee2mqtt/welld.js`, logic in `zigbee2mqtt/lib/welld_convert.js`) translates EP IDs to `water_level` / `battery_voltage` / `battery` / `temperature` / `water_level_rate` / `zb_fails` / `device_lqi` / `solar_charging` keys; `battery` is the fuel-gauge state of charge (EP8), or — without one — the percentage it computes from the `battery_full_mv` / `battery_empty_mv` device options.
+### Zigbee endpoints (firmware ↔ `zigbee2mqtt/lib/welld_convert.js` contract)
 
-### OTA — the version pipeline
+| EP | Value | Notes |
+|---|---|---|
+| 1 | Water level, m (Analog Input) | −1 = open loop / short → `null`. Also hosts Basic and the OTA Upgrade client |
+| 2 | Battery V (gauge VCELL, else divider) | −1 = unknown → `null`. Registered with EP8 under `CONFIG_WELLD_BATT_REPORT_ENABLED` |
+| 3 | Temperature (0x0402, int16 × 0.01 °C) | 0x8000 = invalid |
+| 4 | Level rate, cm/h | Always registered (stable descriptor), reported only when finite |
+| 5 | Failed sends before this report | Always reported |
+| 6 | Device-side parent LQI (1–255) | 0 = unknown, never published (Z2M's `linkquality` is the coordinator's view) |
+| 7 | Solar charging (0/1) | Always reported |
+| 8 | Battery state of charge, % (MAX17048) | Sent immediately before EP2; −1 = unknown. The converter keeps EP2's voltage-derived % from overwriting a fresh SoC for 10 s |
 
-The OTA image version is **derived from `PROJECT_VER`** in the root `CMakeLists.txt` at build time:
+Reports are unsolicited attribute reports to the coordinator (0x0000); a non-empty store-and-forward buffer is burst-reported first.
 
-```
-PROJECT_VER = "MAJOR.MINOR.PATCH"  →  OTA_FW_VERSION = 0xMMmmPP00
-```
+### OTA
 
-This conversion lives in `components/zigbee/CMakeLists.txt` (it fails the build loudly on a malformed `PROJECT_VER`) and is passed as a `-D` compile definition. **To cut a new firmware release, bump `PROJECT_VER` in the root `CMakeLists.txt`** — don't touch `OTA_FW_VERSION` directly. CI enforces a version bump on any PR that touches `main/` or `components/`.
-
-`OTA_MANUFACTURER_CODE = 0x1234` and `OTA_IMAGE_TYPE = 0x0001` are hardcoded in `components/zigbee/zigbee.c`. Any `.zigbee` OTA file passed to Zigbee2MQTT must be packed with those exact values via the in-repo `tools/ota_image_create.py` (`--manufacturer-code 0x1234 --image-type 0x0001`; byte-for-byte the layout of esp-zigbee-sdk's `image_builder_tool`); the device rejects mismatched headers. **Do not wildcard these to `0xFFFF`** — they're a security boundary against rogue OTA servers. CI packs `build/welld.ota.zigbee` on every build, reading both codes from `zigbee.c` (not uploaded — see CI).
-
-OTA client flow (esp-zigbee-lib 2.x): a sleepy device has to ask — `zigbee_send()` sends Query Next Image each wakeup, and Zigbee2MQTT serves the file on the first query after an update is requested. RECEIVING blocks are slices of the raw `.zigbee` **file** (OTA header + sub-element headers included); `welld_ota_parser` writes only the Upgrade Image element to flash. Stages: START (`esp_ota_begin` erasing only the file size) → RECEIVING → CHECK (whole file parsed) → APPLY (`esp_ota_end` + boot partition) → FINISH (reboot).
-
-OTA failure handling is two-layered:
-- **Stall watchdog** — a download that receives no block for `CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC` (default 240 s, measured since the last block — a full ~650 KB transfer takes many minutes) is aborted so a hung transfer can't keep the radio alive indefinitely.
-- **Rollback guard** — 3 consecutive boots without a successful Zigbee send roll the boot partition back to the previous image (see wake-cycle step 4).
-
-The partition table (`partitions.csv`) defines dual 1.5 MB OTA slots (`ota_0` / `ota_1`) plus the 16 KB `zb_storage` NVS partition for the Zigbee stack (in the gap before `ota_0`); `esp_ota_get_next_update_partition(NULL)` always returns the inactive one. OTA cannot change the partition table — a layout change needs a serial flash. `sdkconfig.defaults` pins `CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y` to fit them — don't drop this without resizing partitions.
+- **Version:** `PROJECT_VER` in the root `CMakeLists.txt` (`"MAJOR.MINOR.PATCH"` → `0xMMmmPP00`, derived in `components/zigbee/CMakeLists.txt`, which fails loudly on a malformed value). To release, bump `PROJECT_VER` — never edit `OTA_FW_VERSION`. CI requires a bump for any change under `main/` or `components/`.
+- **`OTA_MANUFACTURER_CODE = 0x1234`, `OTA_IMAGE_TYPE = 0x0001`** (`components/zigbee/zigbee.c`) are a security boundary against rogue OTA servers — **never wildcard them to 0xFFFF**. Pack images with `tools/ota_image_create.py --manufacturer-code 0x1234 --image-type 0x0001`.
+- Client: the sleepy device asks each wakeup (Query Next Image). Blocks are slices of the raw `.zigbee` file; `welld_ota_parser` writes only the Upgrade Image element to flash. A download silent for `CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC` (240 s) is aborted; the rollback guard (wake step 4) covers images that crash before reporting.
+- Partitions (`partitions.csv`): two 1.5 MB OTA slots + the 16 KB `zb_storage` NVS partition; `CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y` must stay. OTA cannot change the partition table — that needs a serial flash.
 
 ### Secure Boot V2
 
-`sdkconfig.defaults` enables Secure Boot V2 (ECDSA-P256). Because the bootloader grows to ~44 KB, the partition table is pushed to offset `0x10000` — keep `partitions.csv` and `CONFIG_PARTITION_TABLE_OFFSET` in agreement. **CI builds are intentionally unsigned**; `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES` is enabled only in `sdkconfig.defaults.local` on the machine holding `secure_boot_signing_key.pem` (gitignored — never commit it). Signing instructions are in the comments of `sdkconfig.defaults`.
+Enabled in `sdkconfig.defaults` (ECDSA-P256). The larger bootloader pushes the partition table to `0x10000` — keep `partitions.csv` and `CONFIG_PARTITION_TABLE_OFFSET` in agreement. CI builds are deliberately unsigned; `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES` is enabled only in `sdkconfig.defaults.local` on the machine holding `secure_boot_signing_key.pem` (gitignored — never commit it).
 
 ### Configuration layering
 
-- `sdkconfig.defaults` — **committed**, contains only settings that must hold regardless of local config (flash size, Zigbee role, watchdog, brownout, secure boot).
-- `sdkconfig.defaults.local` — **gitignored**, user-specific overrides (`.example` template at repo root). The root `CMakeLists.txt` appends it to `SDKCONFIG_DEFAULTS` when present (ESP-IDF alone reads only `sdkconfig.defaults`). Defaults only seed a **new** `sdkconfig`, so after editing it regenerate with `idf.py set-target esp32c6`.
-- `sdkconfig` — **committed and regenerated** by `menuconfig` (CI regenerates its own copy from `sdkconfig.defaults` via `set-target`). Updates land via PRs (the auto-commit CI step was removed in commit `174a595`).
-- `dependencies.lock` — managed component pins, committed.
-
-WellD Kconfig options are split across three menus: `main/Kconfig.projbuild` (`WellD Configuration` — sleep, diagnostics, OTA stall, factory reset), `components/sensor/Kconfig` (`WellD Sensor` — GPIOs, ADS1115, calibration, battery thresholds, temperature compensation), and `components/zigbee/Kconfig` (`WellD Zigbee` — channel mask, send delay). Kconfig `range` clauses defend against bad values from `sdkconfig.defaults.local`.
+- `sdkconfig.defaults` (committed) — only settings that must always hold: flash size, Zigbee role, watchdog, brownout, secure boot.
+- `sdkconfig.defaults.local` (gitignored; `.example` template) — appended by the root `CMakeLists.txt`. Defaults only seed a **new** `sdkconfig`: regenerate with `idf.py set-target esp32c6` after editing.
+- `sdkconfig` — committed, regenerated by `menuconfig`; updates land via PRs. `dependencies.lock` — committed.
+- Kconfig menus: `main/Kconfig.projbuild` (WellD Configuration), `components/sensor/Kconfig` (WellD Sensor), `components/zigbee/Kconfig` (WellD Zigbee). Every option has a `range` clause.
 
 ### Dependency pinning
 
-`components/sensor/idf_component.yml` and `components/zigbee/idf_component.yml` use **exact `==` pins**, not `^`:
-
-```
-espressif/esp-zigbee-lib: "==2.0.1"
-espressif/onewire_bus:    "==1.1.1"
-espressif/ds18b20:        "==0.3.1"
-```
-
-`esp-zboss-lib` was removed as a separate dependency in 2.0.1 — zboss is now bundled inside `esp-zigbee-lib` (with `CONFIG_ZB_SDK_1xx=y` providing the 1.x API compat layer). These libraries have rough APIs that have churned across point releases (see commits `13a5338`, `776ce6f`, `11991d8`). Bump them one at a time and run a hardware build; expect to fix API renames.
-
-### Failure recovery semantics
-
-- Coordinator outage / failed send → reading buffered (below); from 3 consecutive failures the device sleeps `CONFIG_WELLD_SLEEP_MAX_SEC` between attempts until a send succeeds. Network membership is kept: when the coordinator is back, the stack resumes its stored membership (rejoining its parent with the stored keys — no permit-join). There is no automatic network wipe; re-pairing to a different coordinator is the GPIO23 factory reset.
-- Failed sends are buffered (8 entries, RTC memory) and burst-reported after the next successful send, preserving rate accuracy.
-- DS18B20 missing or out-of-range → temperature omitted from report, retried next wake. Temperature compensation is skipped when the probe read fails.
-- Pressure-loop current < 3.5 mA → `water_level = -1.0` reported (converter forwards as `null`, HA marks unavailable).
-- Shorted loop cable (PCB) → each LOOP+ is current-limited to ≈27–35 mA in hardware (design change #21): LOOP+→SIG reads as a short-circuit (> 21 mA), LOOP+→GND as an open loop; both report `null` and the device keeps running (before #21 a short tripped the DW01A and killed the device until a charger reconnected).
-- Battery at/below `CONFIG_WELLD_BATT_EMPTY_MV` → send and NVS writes skipped entirely; device sleeps the maximum interval.
-- Task watchdog (30 s) and brownout detection are enabled in `sdkconfig.defaults`; the reset reason is logged into the RTC event ring on the next boot.
-- Field recovery without tools: hold GPIO23 LOW at boot for a factory reset (NVS + Zigbee network erase; re-pairing needs permit-join).
+Exact `==` pins in `components/*/idf_component.yml`: `esp-zigbee-lib ==2.0.1` (bundles zboss; `CONFIG_ZB_SDK_1xx=y` provides the 1.x API layer), `onewire_bus ==1.1.1`, `ds18b20 ==0.3.1`. Their APIs churn between point releases: bump one at a time, build on hardware, expect renames.
 
 ## Conventions
 
-- ESP32-C6-specific code (RISC-V, single core + LP core): guard with `CONFIG_IDF_TARGET_ESP32C6`. There is no plan to support other targets — `set-target` is C6 only.
-- New tunables go in the appropriate Kconfig menu with a `range` clause, and get a documentation row in `README.md` and a commented line in `sdkconfig.defaults.local.example`.
-- User-visible changes get an entry under `[Unreleased]` in `CHANGELOG.md` (Keep a Changelog format, SemVer).
-- Component `REQUIRES` lists are minimal and explicit; prefer adding to `REQUIRES` over reaching for transitive includes.
-- Log tag convention: one `static const char *TAG` per `.c` file, named for the component (`"main"`, `"sensor"`, `"zigbee"`).
-- Code style is enforced by `.clang-format` / `.editorconfig`; `.pre-commit-config.yaml` is available for local hooks.
-- NVS namespace/key strings (and the `zb_storage` partition label) live only in `components/welld_core/include/welld_nvs.h` — never inline the literals.
-- Minimum delays and timeouts must be tick-rate independent. `CONFIG_FREERTOS_HZ` is 100, so `pdMS_TO_TICKS(1)` is 0 and `vTaskDelay(pdMS_TO_TICKS(10))` can return after ~0 ms: use `esp_rom_delay_us()` for sub-tick waits and `ticks_at_least_ms()` (round up + 1 tick, `components/sensor/sensor.c`) for blocking ones.
-- uint32_t is `unsigned long` on ESP-IDF's RISC-V toolchain and format mismatches are build errors (`-Werror=format`): print it as `%lu` with an `(unsigned long)` cast or `PRIu32`.
-- `AGENTS.md` is a compact mirror of this file for OpenCode sessions; keep the two consistent when commands or architecture change.
+- New tunables: Kconfig option with a `range`, a `README.md` row, a commented line in `sdkconfig.defaults.local.example`.
+- User-visible changes: an entry under `[Unreleased]` in `CHANGELOG.md` (Keep a Changelog, SemVer).
+- Component `REQUIRES` lists are minimal and explicit — add to `REQUIRES` rather than relying on transitive includes.
+- One `static const char *TAG` per `.c` file, named for its component (`"main"`, `"sensor"`, `"zigbee"`).
+- Style: `.clang-format` / `.editorconfig`; `.pre-commit-config.yaml` for local hooks.
+- NVS namespace/key strings and the `zb_storage` label live only in `welld_nvs.h` — never inline the literals.
+- Delays and timeouts must be tick-rate independent: `CONFIG_FREERTOS_HZ` is 100, so `pdMS_TO_TICKS(1)` is 0 and `vTaskDelay(pdMS_TO_TICKS(10))` can return after ≈0 ms. Use `esp_rom_delay_us()` for sub-tick waits and `ticks_at_least_ms()` (`components/sensor/sensor.c`) for blocking ones.
+- `uint32_t` is `unsigned long` on the RISC-V toolchain and `-Werror=format` is on: print with `%lu` + `(unsigned long)` cast, or `PRIu32`.
 
-## Sub-Agent Routing Rules
+## Hardware (`hardware/pcb/`)
 
-Agents live in `.claude/agents/`. Spawn them via the Agent tool when a task cleanly maps to one domain.
+- Start at `hardware/pcb/README.md` (status, settled decisions, layout procedure). Docs: `schematic_connections.md` (why it is wired as it is: design changes, net voltages, pinout sources), `bom_footprints.md` (BOM), `placement_constraints.md` (layout rules), `fab_checklist.md` (path to boards); `history/` is the superseded decision record.
+- **The KiCad files are the source of truth.** Edit them in KiCad — the GUI or the KiCad MCP server — never by regenerating or text-patching them with scripts.
+- **After every schematic change `python3 hardware/pcb/check.py` must pass:** KiCad ERC 0 violations at every severity; KiCad's netlist equal to the reviewed `netlist_golden.txt` (for an intended change, `--update-netlist` and commit the golden diff with it); every symbol pin has its pad. CI runs it in `kicad/kicad:10.0.8`.
+- References always end in a number (`C_BST1`, not `C_BST`) — KiCad treats anything else as unannotated.
+- 1S Li-ion (one 18650 in BT1, DW01A + 8205A protection) is a settled user decision — do not propose 2S or a pack.
 
-## Agent responsibilities summary
-- `pcb-engineer`      → `hardware/pcb/`
-- `case-engineer`     → `hardware/case/` (not created yet — follows the PCB layout)
-- `firmware-engineer` → `main/`, `components/`
-- `z2m-converter`     → `zigbee2mqtt/`
-- `test-engineer`     → `test/`, runs `zigbee2mqtt/npm test`
-- `docs-writer`       → `README.md`, `docs/`
-- `ci-engineer`       → `.github/workflows/`
-- `senior-reviewer`   → final review gate; reads `hardware/pcb/`, `main/`, `components/`; uses Kimi K2 via opencode MCP; blocks the `/improve` cycle on CRITICAL findings
+### Electrical correctness gate — before layout work after any schematic change
 
-## Handoff order for hardware changes
-PCB agent → firmware agent (pin map) → case agent (dimensions) → test agent → docs agent
+1. Every active IC has its companion passives: feedback dividers, bootstrap caps, decoupling, pull-ups on open-drain pins (ADS_DRDY, I²C — never rely on internal pull-ups), EN/PG resistors per datasheet.
+2. The design docs reflect any new or changed nets (the golden netlist is the connectivity record).
+3. Ratings cover the operating range with ≥ 20 % margin: VBAT 3.0–4.2 V, VLOOP 16 V (16.7 V max), VUSB 5 V, VSOLAR ≤ 10 V, +3V3.
+4. Charger set-points: CV ≤ 4.20 V for 1S. The CN3791 regulates 4.2 V internally (MPPT reference **1.205 V**); the TP4056 is fixed 4.2 V with I_CH = 1200 V / R_PROG. Name the exact part and datasheet revision for any divider math — the CN3722 that preceded the CN3791 had V_FB = 2.416 V, and confusing the two once put the computed pack voltage at ≈16.7 V.
 
-## Handoff order for firmware-only changes
-Firmware agent → test agent → docs agent
+(The gate exists because the first generated schematics had correct symbols but no wires and missing feedback/pull-up passives; nothing caught it until a senior review.)
 
-**Parallel** (no shared files — safe to run simultaneously):
-- `firmware-engineer` + `test-engineer` + `z2m-converter` + `case-engineer`
+## Agents and /improve
 
-**Sequential** (output of one constrains the next):
-- `pcb-engineer` → `firmware-engineer` (pin map may change) → `case-engineer` (board dimensions may change)
+Everything runs in Claude Code — no external models. Agents live in `.claude/agents/`; spawn one only when a large task sits squarely in its domain (each starts cold — give it the context). Otherwise work directly.
 
-**PCB agent required outputs** on every invocation:
-1. Summary of what changed and why
-2. Updated GPIO map (if any pin changed)
-3. PCB dimensions (if board outline changed)
-4. BOM diff (if components changed)
-5. Any constraints `firmware` or `case` agents must know about
+| Agent | Owns |
+|---|---|
+| `pcb-engineer` | `hardware/pcb/` — KiCad via the KiCad MCP server / kicad-cli; reports GPIO, outline and BOM changes |
+| `firmware-engineer` | `main/`, `components/` |
+| `z2m-converter` | `zigbee2mqtt/` |
+| `test-engineer` | `test/`; runs the host and converter tests |
+| `ci-engineer` | `.github/workflows/` |
+| `docs-writer` | `README.md`, `docs/` |
+| `senior-reviewer` | read-only gate over `hardware/pcb/`, `main/`, `components/`; BLOCKED on any CRITICAL finding |
 
-**Handoff contract**: when the PCB agent changes a GPIO assignment, the firmware agent must update `components/sensor/sensor.c`, `components/sensor/Kconfig` defaults, and the GPIO table in this file before any case work begins.
+`/improve` (`.claude/commands/improve.md`) is the change cycle: scope → implement → the checks the change affects → docs → `senior-reviewer` gate. Ordering that matters: hardware before firmware when a GPIO moves; firmware before the converter when an endpoint changes.
 
-**Hardware sub-agent routing**:
-- PCB changes first → outputs GPIO map + dimensions → case and firmware agents consume those outputs
-- Case-only changes (no PCB change) → case-engineer runs independently
-- Never run PCB and case agents on the same files simultaneously
+## CI (`.github/workflows/build.yml`)
 
-**`senior-reviewer` runs last** in every `/improve` cycle that touches PCB or firmware. It is a gate, not a contributor — it reads but never writes. If it returns BLOCKED, resolve the CRITICAL items before marking the cycle complete.
-
-## Hardware layout
-
-`hardware/pcb/` is the **current** KiCad 10 design: the schematic is complete (stub + label wiring generated by `kicad_wire_script.py`) and PCB layout has **not started** — there is no `welld.kicad_pcb` yet. Start at `hardware/pcb/README.md` (files, checks, the pre-layout decisions — on-module antenna (ESP32-C6-MINI-1, no RF connector; MINI-1U + bulkhead pigtail for an external-antenna build), sourcing — and the layout procedure). `schematic_connections.md` is the authoritative net-by-net wiring reference, `bom_footprints.md` the BOM (LCSC numbers verified 2026-11-28), `placement_constraints.md` the layout rules, `fab_checklist.md` the path to boards; `history/` holds superseded 2S-era documents. After any schematic change both checks must pass: `python3 hardware/pcb/netlist_check.py` (connectivity vs the net table) and `python3 hardware/pcb/footprint_check.py` (every symbol pin has a pad of the same number in the KiCad 10 library). `hardware/pcb_old/` is the archived auto-generated design — reference only, never modify it. `hardware/case/` does not exist yet; the enclosure follows the layout.
-
-## Electrical correctness gate (hardware changes)
-
-**Before any PCB layout work begins after a schematic change**, perform this checklist inline or via the senior-reviewer:
-
-1. **IC companion passives** — every active IC must have all required passive components present in the schematic: feedback dividers (buck/boost), bootstrap caps, decoupling caps, pull-ups on open-drain pins, PG/EN resistors per datasheet.
-2. **Net connectivity** — verify `hardware/pcb/schematic_connections.md` reflects any new or changed nets. If wires are missing from a schematic sheet, this document is the authoritative reference.
-3. **Voltage ratings** — all component ratings must cover the operating range with ≥20% margin: VBAT 3.0–4.2V (1S — since 2026-07-19), VLOOP 16V (15.88 V nominal, 16.7 V max — since 2026-11-27, design change #21), VUSB 5V, VSOLAR ≤10V, +3V3.
-4. **CV/CC setpoints** — verify charger output voltage is ≤4.20V for 1S Li-ion. The CN3791 regulates 4.2V internally at its BAT pin (no CV divider) and its MPPT reference is **1.205V**; the TP4056 is fixed 4.2V with I_CH = 1200V/R_PROG. **History lesson (keep):** the CN3722 that preceded it had V_FB = 2.416V, *not* 1.205V — confusing the two references once put the computed pack voltage at ≈16.7V (design change #13). Always name the exact part and datasheet revision when doing charger divider math.
-5. **Open-drain pull-ups** — any open-drain signal (ADS_DRDY, I²C) must have an external pull-up resistor; do not rely on internal weak pull-ups alone.
-
-**Why this gate exists**: the Python-generated schematics (pre-2026-05-25) had correct component symbols but zero wire connections and missing critical passives (R_FBH/R_FBL for the AP63205WU feedback divider, R_DRDY for ADS1115 DRDY). These were not caught until the senior reviewer ran on 2026-05-25 (BLOCKED, 4 CRITICAL). The gate prevents tape-out with a schematic that has symbols but no electrical correctness verification.
-
-## CI
-
-`.github/workflows/build.yml` has seven jobs. No third-party actions are used — every job does an inline git checkout, and ESP-IDF jobs run inside `docker run espressif/idf:v6.0.1`:
-
-- **ESP-IDF build (esp32c6)** — builds the firmware, derives the OTA file version from `PROJECT_VER`, packs `build/welld.ota.zigbee` with `tools/ota_image_create.py` (manufacturer code / image type read from `zigbee.c`; the step fails rather than skips), and guards against `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y` leaking into the CI sdkconfig (build outputs are not uploaded as artifacts — that would need `actions/upload-artifact`, which the no-third-party-actions policy excludes).
-- **ESP-IDF build variants** — matrix `features_on` / `features_off`: rebuilds with the `.github/ci/sdkconfig.<variant>` overlay so code behind non-default Kconfig options (diagnostic mode, self-test, oversampling, RTC log print, a long loop warm-up; battery reporting, temperature compensation, adaptive sleep off) is compiled too.
-- **C static analysis (cppcheck)** — runs `cppcheck` over all C source files under `components/` and `main/`; fails on any warning, style, performance, or portability finding.
-- **Version bump check** — on pull requests only; fails if any `main/` or `components/` source changed without a matching bump to `PROJECT_VER` in `CMakeLists.txt`.
-- **Host unit tests** — plain `ubuntu-latest`, no Docker, no ESP-IDF. Runs the `test/host/` suite (welld_core — including the OTA file parser — and sensor pure helpers) via ctest. Fetches Unity at configure time.
-- **On-device unit tests (build only)** — builds `test/sensor` and `test/welld_core` for esp32c6 to catch compile breaks. The tests themselves need real hardware to execute.
-- **Zigbee2MQTT converter tests** — Node 20, runs `npm test` in `zigbee2mqtt/` against the external converter.
+Eight jobs, no third-party actions (inline git checkout; tools run via `docker run`): ESP-IDF build in `espressif/idf:v6.0.1` (also packs `build/welld.ota.zigbee` with codes read from `zigbee.c`, and fails if signed-binary config leaks in); build variants (`.github/ci/sdkconfig.features_on` / `features_off` overlays, so non-default Kconfig paths compile); cppcheck (fails on any finding); version-bump check (PRs); host unit tests; on-device test builds; converter tests (Node 20); schematic checks (`hardware/pcb/check.py` in `kicad/kicad:10.0.8`). Build outputs are not uploaded (that would need a third-party action).

@@ -23,18 +23,18 @@
 | `WellD:GDT_Littelfuse_GTCS23` | Drawn 2026-11-28 from the Littelfuse GTCS23 datasheet land pattern (pads 2.0 × 3.0 mm, 2.0 mm gap) |
 | Other `welld:` symbols (chargers, regulator, fuel gauge, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
 
-Every other footprint is from the KiCad 10 standard library; `footprint_check.py` confirms each exists and matches its symbol's pins.
+Every other footprint is from the KiCad 10 standard library; `check.py` confirms each exists and matches its symbol's pins.
 
 ## Battery and protection
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | BT1 | 18650 holder | `Battery:BatteryHolder_Keystone_1042_1x18650` | Keystone 1042 | — | Single generic 18650 (≈3–3.4 Ah). Keystone 1042 is not on LCSC: PCBWay global sourcing (or consign). The LCSC MYOUNG BH-18650-B1BA002 (C2988620) does **not** fit this land (pads 82.6 mm vs 79.4 mm apart) |
-| U13 | DW01A | `Package_TO_SOT_SMD:SOT-23-6` | DW01A (PUOLOP) | C351410 | 1S protection supervisor: over-discharge 2.40 V (release 3.0), over-charge 4.30 V (release 4.1). R_DW1 + C_DW + R_CS_DW = datasheet typical application |
+| U13 | DW01A | `Package_TO_SOT_SMD:SOT-23-6` | DW01A (PUOLOP) | C351410 | 1S protection supervisor: over-discharge 2.40 V (release 3.0), over-charge 4.30 V (release 4.1). R_DW1 + C_DW1 + R_CS_DW1 = datasheet typical application |
 | Q6 | 8205A | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 8205A (HXY) | C5148694 | Dual N-FET in the cell− path, 20 V 6 A. Same TSSOP-8 pinout as the FS8205A it replaces (D=1&8, S1=2&3, G1=4, G2=5, S2=6&7 — HXY datasheet); Fortune FS8205A C14212/C16052 had no stock |
 | R_DW1 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A VCC filter |
-| C_DW | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DW01A VCC filter (to BATT_N) |
-| R_CS_DW | 1k | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A CS series resistor to system GND |
+| C_DW1 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DW01A VCC filter (to BATT_N) |
+| R_CS_DW1 | 1k | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A CS series resistor to system GND |
 | D5 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Reverse-polarity P-FET on cell+ (gate held low by R31) — blocks a reversed cell |
 | R31 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | D5 gate pull-down |
 | D13 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | Cell+ TVS: 5 V standoff clears 4.2 V; forward diode clamps negative transients |
@@ -50,8 +50,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | ≈580 mA linear charger. EPAD to a GND pour with thermal vias (≈0.8 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm). CE is driven by the solar-priority interlock (Q12/Q13) |
 | C28 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 VCC bypass |
 | C29 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 BAT bypass |
-| R_PROG | 2k | `Resistor_SMD:R_0402_1005Metric` | — | generic | 2 kΩ → ≈580 mA (TP4056 REV 2.4 table) — the original brief's USB charge current (design change #24; was 1.2 kΩ ≈ 0.9–1 A) |
-| R_NTC | 5k6 | `Resistor_SMD:R_0402_1005Metric` | — | generic | TEMP divider top; with RT1 → charge window +8…+44 °C (computed) |
+| R_PROG1 | 2k | `Resistor_SMD:R_0402_1005Metric` | — | generic | 2 kΩ → ≈580 mA (TP4056 REV 2.4 table) — the original brief's USB charge current (design change #24; was 1.2 kΩ ≈ 0.9–1 A) |
+| R_NTC1 | 5k6 | `Resistor_SMD:R_0402_1005Metric` | — | generic | TEMP divider top; with RT1 → charge window +8…+44 °C (computed) |
 | RT1 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell — USB-path charge-temperature cutoff |
 | R38 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_USB pull-up (to TP15 only) |
 | R50 | 5k1 | `Resistor_SMD:R_0402_1005Metric` | — | generic | CC1 sink 5.1 kΩ |
@@ -77,18 +77,18 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C17 | 10uF 35V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | CN3791 VCC filter |
 | C21 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | HF bypass at CN3791 VCC |
 | U7 | CN3791 | `Package_SO:SSOP-10_3.9x4.9mm_P1.00mm` | CN3791 (Consonance) | C154992 | 1S MPPT buck charge **controller** (external P-FET), fixed 4.2 V CV, MPPT ref 1.205 V, 300 kHz |
-| M_SOLAR | SI2319CDS | `Package_TO_SOT_SMD:SOT-23` | SI2319CDS-T1-GE3 (Vishay) | C146287 | Buck high-side P-FET (VBsemi clone C558254 is 30 V — still fine at ≤ 10 V) |
-| R_DRV | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | M_SOLAR gate–source pull-off |
-| D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after M_SOLAR — blocks night back-feed |
-| D_SOLAR | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
-| L_SOLAR | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈0.55 A at the 500 mA charge); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
+| M_SOLAR1 | SI2319CDS | `Package_TO_SOT_SMD:SOT-23` | SI2319CDS-T1-GE3 (Vishay) | C146287 | Buck high-side P-FET (VBsemi clone C558254 is 30 V — still fine at ≤ 10 V) |
+| R_DRV1 | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | M_SOLAR1 gate–source pull-off |
+| D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after M_SOLAR1 — blocks night back-feed |
+| D_SOLAR1 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
+| L_SOLAR1 | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈0.55 A at the 500 mA charge); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
 | R19 | 0R24 | `Resistor_SMD:R_1206_3216Metric` | RTT06R240FTP (RALEC) | C104937 | R_CS: I_CH = 120 mV / 0.24 Ω = 500 mA (≈0.06 W) — the original brief's solar charge current (design change #24; was 0.1 Ω = 1.2 A). 1 %, 200 ppm/°C |
 | C18 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | CN3791 BAT filter |
 | R20 | 316k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider top → V_MP = 1.205 × (1 + 316/100) ≈ 5.0 V — recompute for the actual panel |
 | R21 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider bottom |
-| C_VG | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | VG → VCC (not GND) |
-| C_COM | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R_COM) |
-| R_COM | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
+| C_VG1 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | VG → VCC (not GND) |
+| C_COM1 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R_COM1) |
+| R_COM1 | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
 | R25 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_SOLAR pull-up (GPIO6 and the interlock gate Q12) |
 | D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR) |
 | R22 | 1k DNF **DNF** | `Resistor_SMD:R_0402_1005Metric` | — | generic | D7 series resistor — DNF by default (fit for bench debug) |
@@ -98,13 +98,13 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | U14 | LM393 | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | LM393DR2G (onsemi) | C7955 | Solar cold-charge cutoff, powered from VSOLAR (zero draw at night) |
-| RT_SOLAR | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
+| RT_SOLAR1 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
 | R_NT1 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Cutoff temperature divider top (≈ NTC at +2 °C) |
 | R_NT2 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
 | R_NT3 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
-| R_PU | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | OUT1 pull-up to VSOLAR |
-| R_HYS | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈2 °C hysteresis |
-| C_NTC | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
+| R_PU1 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | OUT1 pull-up to VSOLAR |
+| R_HYS1 | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈2 °C hysteresis |
+| C_NTC1 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
 | Q7 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Clamps the CN3791 MPPT pin when cold |
 
 ## 3.3 V LDO (RT9080)
@@ -117,7 +117,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C16 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U1 VIN bulk |
 | C11 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | +3V3 bypass |
 | C12 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | +3V3 |
-| C_BUCK | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | +3V3 output cap at U1 (name kept from the buck era) |
+| C_BUCK1 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | +3V3 output cap at U1 (name kept from the buck era) |
 
 ## 16 V loop boost (MT3608B)
 
@@ -135,7 +135,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C19 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U8 VIN bypass |
 | C20 | 22uF 25V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | VLOOP output (25 V ≥ 1.2 × 16.7 V) |
 | C22 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VLOOP output |
-| C_BST | 100nF DNF **DNF** | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DNF — U8 pin 6 is NC, the cap does nothing; footprint kept |
+| C_BST1 | 100nF DNF **DNF** | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DNF — U8 pin 6 is NC, the cap does nothing; footprint kept |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
 | SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Open: bridge to tie U8 EN to VBAT for bench debug |
 | SJ2 | VLOOP *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm` | — | generic | Bridged: VLOOP → VLOOP_CH2 (open to isolate channel 2 — then leave J5 LOOP+ unconnected) |
@@ -208,7 +208,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C24 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD |
 | R9 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SDA pull-up (GPIO18; ADS1115 + MAX17048) |
 | R10 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SCL pull-up (GPIO19) |
-| R_DRDY | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
+| R_DRDY1 | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
 
 ## MCU (ESP32-C6-MINI-1)
 
