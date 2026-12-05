@@ -272,6 +272,10 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 
 Every other fitted part has more than 2,000 in stock; the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L_SOLAR (C2044314, 2,857).
 
+### PCBWay turnkey BOM
+
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. On 2026-12-05 it came to 63 lines and 140 parts (7 THT), about $22 of LCSC-priced parts per board before BT1 and PCBWay's sourcing margin.
+
 ### JLCPCB library type and Basic swaps (applied 2026-12-05)
 
 This only matters if the board is assembled at **JLCPCB**, which charges a setup fee (typically ≈$3) for each distinct Extended part. The BOM targets PCBWay, which prices differently. Before the swaps below, of the 34 distinct fitted LCSC parts only AO3400A (C20917), LM393DR2G (C7955) and SS34 (C8678) were **Basic** and TP4056-42-ESOP8 (C16581) **Preferred**; the other 30 were Extended. After them: 33 distinct parts — 5 Basic, 1 Preferred, 27 Extended. No Basic part exists in the snapshot for the TVS diodes, ESD arrays, DW01A/8205A, NTCs, 0.1 % shunts, 0R24 sense resistor, the ICs or the module.
