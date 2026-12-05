@@ -2861,7 +2861,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -3045,7 +3045,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -4954,7 +4954,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5138,7 +5138,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

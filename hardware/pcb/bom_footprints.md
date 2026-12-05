@@ -1,7 +1,7 @@
 # WellD PCB — Bill of Materials
 
 **Board:** 2-layer, 1.6 mm FR-4, 1 oz copper; outline set at layout (working target ≈100 × 60 mm, driven by the top-side 18650 carrier).
-**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1, J4–J7) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
+**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
 **Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (168 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
 
 **Fit legend:** **DNF** = footprint placed, part not fitted (schematic DNP flag). *Footprint only* = bare pads with no part (test points, solder jumpers) — excluded from the BOM and placement files.
@@ -10,8 +10,8 @@
 
 | Item | Qty | Part | Notes |
 |------|-----|------|-------|
-| Field plugs, 3-pos | 4 | Phoenix MC 1,5/3-STF-3,5 (1827755), spring-cage | Mate with the J4–J7 MC 1,5 G headers; ship with the device |
-| Field plug, 2-pos | 1 | Phoenix MC 1,5/2-STF-3,5 (1827742), spring-cage | Mates with J12 |
+| Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; ship with the device. Keep plug and header the same brand |
+| Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
 | 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
 | External-antenna build only | 1 + 1 | U.FL → SMA-jack bulkhead pigtail (≈100 mm) + 2.4 GHz SMA antenna | With U6 = ESP32-C6-MINI-1U-H4 instead of the MINI-1; the bulkhead goes through the hole planned in the case. The standard build uses the module's own antenna and needs neither |
 
@@ -70,7 +70,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J12 | Solar | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal` | MC 1,5/2-G-3,5 (Phoenix 1844210) | C3584780 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
+| J12 | Solar | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal` | 15EDGRC-3.5-02P-14-00A(H) (DEGSON) | C5160225 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
 | D14 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | First TVS at the solar terminal (10 V bidirectional) |
 | D6 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Solar back-feed block (was MBRS140T3G in SMB — JLCPCB Basic swap, 2026-12-05) |
 | D8 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | Second-stage TVS at CN3791 VCC |
@@ -144,8 +144,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J4 | 4-20mA_1 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | CH1 loop: LOOP+ / SIG / GND. LCSC holds only a few 1844223: PCBWay global sourcing for J4–J7 |
-| J5 | 4-20mA_2 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | CH2 loop (not read by firmware yet) |
+| J4 | 4-20mA_1 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH1 loop: LOOP+ / SIG / GND. DEGSON 15EDGRC replaces the Phoenix 1844223 (2026-12-05) on the unchanged Phoenix MC 1,5 footprint: same 3.5 mm pitch and pin row, and the DEGSON body (3.5·N+0.8 long, 1.20 mm behind and 8.00 mm in front of the pin row) sits inside the Phoenix outline (1.31 / 8.11 mm). Its □0.80 mm pin (1.13 mm diagonal) fits the footprint's 1.2 mm drill; DEGSON recommends Ø1.40 |
+| J5 | 4-20mA_2 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (not read by firmware yet) |
 | D9 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH1 SIG clamp |
 | D10 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH2 SIG clamp |
 | GDT1 | GDT 90V DNF **DNF** | `WellD:GDT_Littelfuse_GTCS23` | GTCS23-900M-R01-2 (Littelfuse) | C3659812 | DNF — fit only for long/buried/aerial cable runs. ⚠️ LCSC stock 0 |
@@ -235,7 +235,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J6 | DS18B20 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | DS18B20: VCC / DATA / GND |
+| J6 | DS18B20 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
 | D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | 1-Wire DATA clamp (I/O2 unused) |
 | R6 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | 1-Wire pull-up |
 | R28 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | J6 VCC series |
@@ -246,7 +246,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J7 | Spare | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | Spare: +3V3 / GPIO3 / GND |
+| J7 | Spare | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: +3V3 / GPIO3 / GND |
 | J8 | I2C **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | — | generic | DNF I²C header |
 | J9 | GPIO **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical` | — | generic | DNF GPIO header |
 | J10 | PROG | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 1×6 1.27 mm header | C22438103 | TX / RX / GND / 3V3 / GPIO9 / EN |
@@ -264,7 +264,6 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 | Part | Status | Route |
 |------|--------|-------|
 | BT1 Keystone 1042 | Not on LCSC | PCBWay global sourcing, or consign |
-| J4–J7 Phoenix 1844223 | LCSC C3580576: 5 in stock, four needed per board | PCBWay global sourcing (J12's 2-pos 1844210, C3584780, has 704) |
 | U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: 990 | — (the -N4, C5736265, 2,065, is the −40…+85 °C alternative; the external-antenna -1U-H4, C20627095, has 2,374) |
 | GDT1/GDT2 | LCSC C3659812: not in the snapshot | DNF by default — only needed for site-specific fitting |
 
@@ -272,7 +271,7 @@ Every other fitted part has more than 2,000 in stock; the tightest are L1 (C8449
 
 ### PCBWay turnkey BOM
 
-`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (7 THT), about $19 of LCSC-priced parts per board before BT1 and PCBWay's sourcing margin (2026-12-05).
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (7 THT), about $16 of LCSC-priced parts per board before BT1 and PCBWay's sourcing margin (2026-12-05).
 
 ### Cost-down for PCBWay (2026-12-05)
 
@@ -280,7 +279,7 @@ Every other fitted part has more than 2,000 in stock; the tightest are L1 (C8449
 |-----|-----|-----|-----------------|
 | Q14 (was M_SOLAR) | Vishay SI2319CDS-T1-GE3 (C146287, $1.12) | AO3407A (C15155, $0.095) | ≈$1.03 and one fewer unique part; the SI2319's only second source had gone. Bench-check the CN3791 switching waveform |
 | F2 | Bourns MF-MSMF250/16X-2 (C210838, $1.88, 200 in stock) | LUTE 1812L250/16GR (C19078727, $0.064) | ≈$1.82; same 2.5 A hold / 5 A trip / 16 V / 1812 |
-| J4–J7, J12 | Phoenix Contact 1844223 / 1844210 | **Pending** — DEGSON 15EDGRC-3.5-03P/02P-14-00A(H) (C5160226 / C5160225) | ≈$3–5 per board and no global-sourcing wait. Not applied yet: the DEGSON drawing (pin cross-section vs the footprint's 1.2 mm drill, pin-row-to-face distance) has not been checked. Mating plugs are 15EDGK-3.5-0xP; LCSC had only 2 of the 2-pin plug |
+| J4–J7, J12 | Phoenix Contact 1844223 / 1844210 | DEGSON 15EDGRC-3.5-03P/02P-14-00A(H) (C5160226 / C5160225) | ≈$3–5 per board and no global-sourcing wait. Fit checked against the DEGSON drawing (see the J4 row); field plugs are DEGSON 15EDGKN push-in |
 
 ### Designators renumbered (2026-12-05)
 

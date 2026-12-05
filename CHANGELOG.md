@@ -8,11 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Hardware (2026-12-05 — PCBWay sourcing and cost-down)
-- **PCBWay turnkey BOM:** `hardware/pcb/make_pcbway_bom.py` writes `pcbway_bom.csv` from the schematic. It has one line per MPN, gives each LCSC number as the distributor part number, and pins the generic passives to specific Samsung/UNI-ROYAL/Yageo parts rated for their worst-case rail. Currently 62 lines and 140 parts, about $19 of LCSC-priced parts per board.
+- **PCBWay turnkey BOM:** `hardware/pcb/make_pcbway_bom.py` writes `pcbway_bom.csv` from the schematic. It has one line per MPN, gives each LCSC number as the distributor part number, and pins the generic passives to specific Samsung/UNI-ROYAL/Yageo parts rated for their worst-case rail. Currently 62 lines and 140 parts, about $16 of LCSC-priced parts per board.
 - **Q14 (was M_SOLAR) solar buck P-FET: SI2319CDS → AO3407A** (C15155). The board already uses this part four times; pins and pin positions are identical. It saves ≈$1 and removes a single-source part.
 - **F2 USB PTC: Bourns MF-MSMF250/16X-2 → LUTE 1812L250/16GR** (C19078727). Same 2.5 A hold / 5 A trip / 16 V rating in the same 1812 footprint; ≈$1.80 cheaper, and the Bourns part had only 200 in stock.
 - **18 designators renumbered** (C_DW → C38 … M_SOLAR → Q14, RT_SOLAR → RT2; map in `bom_footprints.md`). kicad-cli treated them as unannotated, which breaks BOM-to-placement matching at the assembler.
-- Terminal blocks J4–J7/J12: a switch to DEGSON 15EDGRC-3.5 is approved but held until the DEGSON drawing has been checked against the footprint.
+- **Terminal blocks J4–J7/J12: Phoenix 1844223/1844210 → DEGSON 15EDGRC-3.5-03P/02P** (C5160226/C5160225) on the unchanged Phoenix MC 1,5 footprint. Per the DEGSON drawing the pitch and pin row match, the body sits inside the Phoenix outline, and the □0.80 mm pin fits the 1.2 mm drill (DEGSON recommends Ø1.40). Saves ≈$3–5 per board and removes the global-sourcing wait. Field plugs are now DEGSON 15EDGKN push-in spring plugs.
 - Checks: 83 nets / 0 mismatches; 168 symbols match their footprints; 0 unannotated references.
 
 ### Hardware (2026-12-05 — JLCPCB Basic-library swaps)
