@@ -5015,11 +5015,11 @@
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "2e94d77d-02fd-42f4-bbb6-fa3c639643cf")
-		(at 138.3 99.6)
+		(at 138 93.65 180)
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C43"
-			(at 0 -1.16 0)
+			(at 0 -1.16 180)
 			(unlocked yes)
 			(layer "F.SilkS")
 			(uuid "3e9422a1-fda7-499d-a129-7fa32df90ea7")
@@ -5031,7 +5031,7 @@
 			)
 		)
 		(property "Value" "100nF DNF"
-			(at 0 1.16 0)
+			(at 0 1.16 180)
 			(unlocked yes)
 			(layer "F.SilkS")
 			(hide yes)
@@ -5044,7 +5044,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "50de79e3-f5e9-4ce8-82c7-e22ac4861c1d")
@@ -5055,7 +5055,7 @@
 			)
 		)
 		(property "Description" "100nF 0402 MT3608B bootstrap cap BST(pin6)->SW mandatory gate driver supply"
-			(at 0 0 0)
+			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "01476cc6-343e-4486-bb1b-dc3d45ed5b56")
@@ -5066,7 +5066,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 0)
+			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "cdf42635-22b1-41a5-aea1-7875a402cfb5")
@@ -5078,7 +5078,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 0 0 0)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -5097,16 +5097,6 @@
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b5a64897-c5f3-459f-a27a-526a167a0599")
-		)
-		(fp_line
 			(start -0.107836 0.36)
 			(end 0.107836 0.36)
 			(stroke
@@ -5115,6 +5105,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "2710c40c-93ef-4c6c-815a-b4e3b681ee28")
+		)
+		(fp_line
+			(start -0.107836 -0.36)
+			(end 0.107836 -0.36)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "b5a64897-c5f3-459f-a27a-526a167a0599")
 		)
 		(fp_rect
 			(start -0.91 -0.46)
@@ -5139,7 +5139,7 @@
 			(uuid "47178751-1ddb-4b1a-9422-998f5a44f73f")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 0)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(uuid "5486c798-e70c-4e35-824c-57fb6e51ff94")
@@ -5151,7 +5151,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.48 0)
+			(at -0.48 0 180)
 			(size 0.56 0.62)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -5160,7 +5160,7 @@
 			(uuid "6c49d12b-1a9f-4f0b-81f4-499645f16039")
 		)
 		(pad "2" smd roundrect
-			(at 0.48 0)
+			(at 0.48 0 180)
 			(size 0.56 0.62)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -37521,6 +37521,62 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "c30f0815-1675-4721-a2d7-a940e5a410bf")
+	)
+	(segment
+		(start 136.3 91.4)
+		(end 136.3 95.05)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/power/VLOOP_SW")
+		(uuid "abbf61b4-5670-47d7-85c3-a16e6907c7f1")
+	)
+	(segment
+		(start 137.52 93.65)
+		(end 136.3 93.65)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "/power/VLOOP_SW")
+		(uuid "cc7e810d-621e-47f4-a3ce-52ac2204d1cf")
+	)
+	(segment
+		(start 133.475 95.05)
+		(end 136.863 95.05)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/power/VLOOP_SW")
+		(uuid "f03dbfc0-7560-46fb-ae06-870acce73502")
+	)
+	(segment
+		(start 138.48 93.65)
+		(end 139.137 94.3)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "/power/MT_BST")
+		(uuid "9186b304-4429-45d3-99ff-6d85dc6d1e35")
+	)
+	(segment
+		(start 139.137 94.3)
+		(end 139.137 95.05)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "/power/MT_BST")
+		(uuid "fc5f6c36-8f59-4ae9-aaa1-7f9ff10c2e43")
+	)
+	(segment
+		(start 130.525 100.4)
+		(end 130.938 101)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/power/VLOOP_L")
+		(uuid "9328ac8e-6ea3-46c6-8dae-76b56bff9808")
+	)
+	(segment
+		(start 130.525 95)
+		(end 130.525 100.4)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/power/VLOOP_L")
+		(uuid "a0479063-cf33-4e91-85af-2991e004a0cc")
 	)
 	(embedded_fonts no)
 )
