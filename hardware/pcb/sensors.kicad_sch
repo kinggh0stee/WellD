@@ -5237,7 +5237,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C85833"
+		(property "LCSC" "C1002"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5765,7 +5765,7 @@
 				)
 			)
 		)
-		(property "Value" "MMBT3906"
+		(property "Value" "MMBT5401"
 			(at 255.27 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5808,7 +5808,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53444"
+		(property "LCSC" "C8326"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6347,7 +6347,7 @@
 				)
 			)
 		)
-		(property "Value" "MMBT3906"
+		(property "Value" "MMBT5401"
 			(at 255.27 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6390,7 +6390,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53444"
+		(property "LCSC" "C8326"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

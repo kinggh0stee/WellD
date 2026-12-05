@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-05 — JLCPCB Basic-library swaps)
+Every LCSC number was re-checked against a JLCPCB parts snapshot (830,688 parts); each fitted part's MPN and package matches. Three Extended parts become Basic:
+- **Q9/Q11 loop-limiter clamps: MMBT3906 → MMBT5401** (C8326, same B/E/C pinout, 150 V V_CEO). The limit is set by V_BE across R52/R54 — bench-check the 27–35 mA window.
+- **FB1: BLM18KG601SN1D → GZ1608D601TF** (C1002, 600 Ω @ 100 MHz 0603; 200 mA rating ≫ the ADS1115's < 1 mA).
+- **D6 solar back-feed diode: MBRS140 (SMB) → SS34 (SMA, C8678)**, the part already used for D15–D17/D19/D_SOLAR; footprint `D_SMB` → `D_SMA`.
+- AO3407A → AO3401A was rejected: its ±12 V V_GS rating is below D13's 13.4 V surge clamp seen by D5's gate.
+- BOM sourcing table refreshed: F2 (C210838) has only 200 in stock; the VBsemi SI2319 second source (C558254) is gone. Checks: 83 nets / 0 mismatches; 168 symbols match their footprints.
+
 ### Hardware (2026-12-02 — original-plan restoration, design change #24)
 A recheck of every part against the first design brief found five of its choices dropped along the way. All five are back:
 - **Charger interlock — solar has priority.** While the CN3791 is charging (/CHRG_SOLAR low), Q12 (AO3407A, source on +3V3) drives the new CHG_INH net high and Q13 (AO3400A) pulls the TP4056's CE low (new USB_CE net; R56 100 k and R57 10 k set the defaults), so the two chargers never add up on the cell. It is done in hardware rather than from GPIO4 as first planned: the firmware sleeps more than 99 % of the time, and with a flat cell the interlock is unpowered, so USB charging always works. GPIO4 stays spare.

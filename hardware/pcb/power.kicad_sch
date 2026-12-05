@@ -5399,7 +5399,7 @@
 				)
 			)
 		)
-		(property "Value" "MBRS140"
+		(property "Value" "SS34"
 			(at 83.82 26.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5409,7 +5409,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMB"
+		(property "Footprint" "Diode_SMD:D_SMA"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5442,7 +5442,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C133091"
+		(property "LCSC" "C8678"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
