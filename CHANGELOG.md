@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-05 — PCBWay sourcing and cost-down)
+- **PCBWay turnkey BOM:** `hardware/pcb/make_pcbway_bom.py` writes `pcbway_bom.csv` from the schematic. It has one line per MPN, gives each LCSC number as the distributor part number, and pins the generic passives to specific Samsung/UNI-ROYAL/Yageo parts rated for their worst-case rail. Currently 62 lines and 140 parts, about $19 of LCSC-priced parts per board.
+- **Q14 (was M_SOLAR) solar buck P-FET: SI2319CDS → AO3407A** (C15155). The board already uses this part four times; pins and pin positions are identical. It saves ≈$1 and removes a single-source part.
+- **F2 USB PTC: Bourns MF-MSMF250/16X-2 → LUTE 1812L250/16GR** (C19078727). Same 2.5 A hold / 5 A trip / 16 V rating in the same 1812 footprint; ≈$1.80 cheaper, and the Bourns part had only 200 in stock.
+- **18 designators renumbered** (C_DW → C38 … M_SOLAR → Q14, RT_SOLAR → RT2; map in `bom_footprints.md`). kicad-cli treated them as unannotated, which breaks BOM-to-placement matching at the assembler.
+- Terminal blocks J4–J7/J12: a switch to DEGSON 15EDGRC-3.5 is approved but held until the DEGSON drawing has been checked against the footprint.
+- Checks: 83 nets / 0 mismatches; 168 symbols match their footprints; 0 unannotated references.
+
 ### Hardware (2026-12-05 — JLCPCB Basic-library swaps)
 Every LCSC number was re-checked against a JLCPCB parts snapshot (830,688 parts); each fitted part's MPN and package matches. Three Extended parts become Basic:
 - **Q9/Q11 loop-limiter clamps: MMBT3906 → MMBT5401** (C8326, same B/E/C pinout, 150 V V_CEO). The limit is set by V_BE across R52/R54 — bench-check the 27–35 mA window.

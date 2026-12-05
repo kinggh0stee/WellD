@@ -48,8 +48,8 @@ place("BT1",  48,  50, 0)       # 18650 carrier ≈78×21 mm, TOP side, bottom l
 place("U13",  10,  44, 0)       # DW01A supervisor (near BT1 − tab)
 place("Q6",   14,  44, 0)       # FS8205A dual FET (cell− → GND path, wide copper)
 place("R_DW1", 6,  44, 0)       # DW01A VCC filter R
-place("C_DW",  8,  46, 0)       # DW01A VCC filter C (to BATT_N)
-place("R_CS_DW", 12, 46, 0)     # DW01A CS resistor (to system GND)
+place("C38",  8,  46, 0)       # DW01A VCC filter C (to BATT_N)
+place("R58", 12, 46, 0)     # DW01A CS resistor (to system GND)
 place("D13",  14,  48, 0)       # SMAJ5.0A battery TVS
 place("D5",   19,  48, 0)       # AO3407 P-MOS load switch
 place("R31",  23,  48, 0)       # D5 gate pull-down (holds switch ON)
@@ -62,8 +62,8 @@ place("U12",  70,  20, 0)       # TP4056 1S linear charger (EPAD thermal pour)
 place("C27",  64,  18, 0)       # VUSB filter
 place("C28",  74,  26, 0)       # U12 VCC bypass 10µF
 place("C29",  66,  26, 0)       # U12 BAT bypass 10µF
-place("R_PROG", 76, 18, 0)      # PROG resistor 2k → ≈580 mA (design change #24)
-place("R_NTC", 76, 14, 0)       # TEMP divider top (VUSB→TEMP)
+place("R65", 76, 18, 0)      # PROG resistor 2k → ≈580 mA (design change #24)
+place("R64", 76, 14, 0)       # TEMP divider top (VUSB→TEMP)
 place("RT1",  72,  14, 0)       # TEMP NTC (thermally couple to pack)
 place("R38",  74,  30, 0)       # /CHRG pull-up
 place("R50", 78, 16, 0)         # CC1 5k1 (was R_CC1)
@@ -74,23 +74,23 @@ place("U7",   40,  18, 0)       # CN3791 solar MPPT buck charger (int. switch)
 place("C17",  34,  22, 0)       # VIN filter
 place("C18",  46,  22, 0)       # BAT bypass
 place("C21",  34,  18, 0)       # second VIN filter
-place("D_SOLAR", 42, 12, 0)     # SS34 catch diode (GND→SW)
-place("L_SOLAR", 46, 12, 0)     # 47µH buck inductor (SW→CN_CS); no pour under
+place("D21", 42, 12, 0)     # SS34 catch diode (GND→SW)
+place("L4", 46, 12, 0)     # 47µH buck inductor (SW→CN_CS); no pour under
 place("R19",  32,  14, 0)       # R_CS 0.24Ω CSP–BAT sense (500 mA, design change #24)
-place("C_VG", 44, 16, 0)        # VG↔VCC bypass 100nF
-place("M_SOLAR", 36, 14, 0)     # SI2319CDS buck P-FET (restored — CN3791 is a controller)
+place("C40", 44, 16, 0)        # VG↔VCC bypass 100nF
+place("Q14", 36, 14, 0)     # AO3407A buck P-FET (restored — CN3791 is a controller)
 place("D16", 38, 16, 0)         # SS34 series diode (night back-feed block)
-place("R_DRV", 34, 16, 0)       # 300k gate-source pull-off at M_SOLAR
-place("C_COM", 36, 20, 0)       # COM compensation 220nF (series R_COM)
-place("R_COM", 38, 20, 0)       # COM compensation 120R to GND
+place("R62", 34, 16, 0)       # 300k gate-source pull-off at Q14
+place("C42", 36, 20, 0)       # COM compensation 220nF (series R60)
+place("R60", 38, 20, 0)       # COM compensation 120R to GND
 place("U14", 44, 22, 0)         # LM393 cold-cutoff comparator (solar-powered)
-place("RT_SOLAR", 46, 26, 0)    # cutoff NTC (thermally couple to cell/carrier)
+place("RT2", 46, 26, 0)    # cutoff NTC (thermally couple to cell/carrier)
 place("R_NT1", 40, 24, 0)       # temp divider top 30k
 place("R_NT2", 42, 26, 0)       # ref divider top 100k
 place("R_NT3", 44, 28, 0)       # ref divider bottom 100k
-place("R_PU", 46, 22, 0)        # OUT1 pull-up 100k
-place("R_HYS", 48, 24, 0)       # hysteresis 330k
-place("C_NTC", 42, 22, 0)       # U14 VCC bypass
+place("R59", 46, 22, 0)        # OUT1 pull-up 100k
+place("R63", 48, 24, 0)       # hysteresis 330k
+place("C39", 42, 22, 0)       # U14 VCC bypass
 place("Q7", 48, 20, 0)          # AO3400A MPPT clamp
 place("R20",  32,  18, 0)       # MPPT divider top (VSOLAR side) 316k
 place("R21",  38,  12, 0)       # MPPT divider bottom (GND side) 100k
@@ -109,7 +109,7 @@ place("D15",  17,  18, 0)       # SS34 boost rectifier SW→VLOOP
 place("C20",  14,  16, 0)       # VOUT decoupling
 place("C22",  18,  16, 0)       # VOUT parallel cap
 place("D11",  16,  13, 0)       # SMAJ18A VLOOP TVS (near C20/C22; meets the D17/D19 surge path)
-place("C_BST", 20, 16, 0)      # 100nF BST→SW bootstrap cap
+place("C43", 20, 16, 0)      # 100nF BST→SW bootstrap cap
 place("C19",  26,  22, 0)       # VIN bypass
 place("R23",  24,  16, 0)       # VLOOP FB divider 1.91M
 place("R24",  24,  18, 0)       # VLOOP FB divider 100k
@@ -117,7 +117,7 @@ place("R24",  24,  18, 0)       # VLOOP FB divider 100k
 # ── Group B — RT9080 3.3V LDO (top-left; design change #24) ─────────────
 place("U1",   12,  10, 0)       # RT9080-33GJ5 TSOT-23-5 LDO (VBAT→+3V3, 600 mA)
 place("C16",  10,  18, 0)      # 10µF VIN bulk
-place("C_BUCK", 28, 10, 0)     # 10µF primary output cap
+place("C41", 28, 10, 0)     # 10µF primary output cap
 place("C9",   10,  14, 0)       # VIN decoupling
 place("C10",  14,  14, 0)       # VIN decoupling
 place("C11",  30,  10, 0)       # +3V3 output cap
@@ -145,7 +145,7 @@ place("U9",   62,  38, 0)       # ADS1115 ADC — ≥20mm from U8
 place("FB1",  56,  38, 0)       # Ferrite bead on ADS VDD
 place("C23",  56,  42, 0)       # 100nF near U9 VDD
 place("C24",  60,  42, 0)       # 1µF near U9 VDD
-place("R_DRDY", 68, 38, 0)     # 4.7kΩ DRDY pull-up
+place("R61", 68, 38, 0)     # 4.7kΩ DRDY pull-up
 
 # ── Group E — 4-20mA protection chains (bottom edge terminals) ───────────
 # Screw terminals on long bottom edge; protection chain runs inward

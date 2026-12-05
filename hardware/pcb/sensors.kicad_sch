@@ -5562,7 +5562,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "aaaa0005-d0d0-4000-8000-000000000001")
-		(property "Reference" "R_DRDY"
+		(property "Reference" "R61"
 			(at 100 125.0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5636,11 +5636,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_DRDY")
+					(reference "R61")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/0c45da4f-3a65-5906-aac7-f973a0770f80/aaaa0005-d0d0-4000-8000-000000000001"
-					(reference "R_DRDY")
+					(reference "R61")
 					(unit 1)
 				)
 			)
