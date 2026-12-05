@@ -6838,7 +6838,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

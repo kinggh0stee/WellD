@@ -20,6 +20,7 @@
 | Item | Source |
 |------|--------|
 | `welld:ESP32-C6-MINI-1` symbol | Copied from Espressif's kicad-libraries (`ESP32-C6-MINI-1/U`, CC-BY-SA 4.0 with the KiCad design exception); footprint is KiCad's own `RF_Module:ESP32-C6-MINI-1` |
+| `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal`, `…-02P_1x02_…` | Drawn 2026-12-05 from the DEGSON 15EDGRC-3.5-XXP-1Y-00A(H) customer drawing: 3.5 mm pitch, Ø1.40 mm drill (DEGSON's recommended hole for the □0.80 mm pin — the Phoenix footprint's 1.2 mm left ≈0.07 mm around the pin diagonal), 2.4 × 3.6 mm pads (0.5 mm annular ring across the pitch, 1.1 mm pad gap), body outline 3.5·N+0.8 × 9.2 mm with the pin row 1.20 mm from the rear face, courtyard +0.5 mm. The 3D model is KiCad's Phoenix MC 1,5 G (outline within 0.11 mm) |
 | `WellD:GDT_Littelfuse_GTCS23` | Drawn 2026-11-28 from the Littelfuse GTCS23 datasheet land pattern (pads 2.0 × 3.0 mm, 2.0 mm gap) |
 | Other `welld:` symbols (chargers, regulator, fuel gauge, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
 
@@ -70,7 +71,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J12 | Solar | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal` | 15EDGRC-3.5-02P-14-00A(H) (DEGSON) | C5160225 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
+| J12 | Solar | `WellD:DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal` | 15EDGRC-3.5-02P-14-00A(H) (DEGSON) | C5160225 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
 | D14 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | First TVS at the solar terminal (10 V bidirectional) |
 | D6 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Solar back-feed block (was MBRS140T3G in SMB — JLCPCB Basic swap, 2026-12-05) |
 | D8 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | Second-stage TVS at CN3791 VCC |
@@ -144,8 +145,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J4 | 4-20mA_1 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH1 loop: LOOP+ / SIG / GND. DEGSON 15EDGRC replaces the Phoenix 1844223 (2026-12-05) on the unchanged Phoenix MC 1,5 footprint: same 3.5 mm pitch and pin row, and the DEGSON body (3.5·N+0.8 long, 1.20 mm behind and 8.00 mm in front of the pin row) sits inside the Phoenix outline (1.31 / 8.11 mm). Its □0.80 mm pin (1.13 mm diagonal) fits the footprint's 1.2 mm drill; DEGSON recommends Ø1.40 |
-| J5 | 4-20mA_2 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (not read by firmware yet) |
+| J4 | 4-20mA_1 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH1 loop: LOOP+ / SIG / GND. DEGSON 15EDGRC replaces the Phoenix 1844223 (2026-12-05) on a project footprint drawn from the DEGSON drawing (see *Project library parts*) |
+| J5 | 4-20mA_2 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (not read by firmware yet) |
 | D9 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH1 SIG clamp |
 | D10 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH2 SIG clamp |
 | GDT1 | GDT 90V DNF **DNF** | `WellD:GDT_Littelfuse_GTCS23` | GTCS23-900M-R01-2 (Littelfuse) | C3659812 | DNF — fit only for long/buried/aerial cable runs. ⚠️ LCSC stock 0 |
@@ -235,7 +236,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J6 | DS18B20 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
+| J6 | DS18B20 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
 | D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | 1-Wire DATA clamp (I/O2 unused) |
 | R6 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | 1-Wire pull-up |
 | R28 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | J6 VCC series |
@@ -246,7 +247,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J7 | Spare | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: +3V3 / GPIO3 / GND |
+| J7 | Spare | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: +3V3 / GPIO3 / GND |
 | J8 | I2C **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | — | generic | DNF I²C header |
 | J9 | GPIO **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical` | — | generic | DNF GPIO header |
 | J10 | PROG | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 1×6 1.27 mm header | C22438103 | TX / RX / GND / 3V3 / GPIO9 / EN |

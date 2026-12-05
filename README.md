@@ -86,7 +86,7 @@ Planned connector placement (the layout has not started):
 - **Left edge:** J13 (USB-C — charging **and** console/programming, SMD; D± wired to the ESP32 native USB pins). The BT1 18650 carrier occupies its own top-side band along one long edge (board size is unconstrained, so the outline grows to fit)
 - **Antenna:** U6's antenna end at a free board edge, away from the battery carrier and USB-C
 
-- **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (on the Phoenix MC 1,5 footprint), wave-soldered; the DEGSON 15EDGKN push-in field plugs ship with the device.
+- **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (project footprint, Ø1.40 mm drill), wave-soldered; the DEGSON 15EDGKN push-in field plugs ship with the device.
 - **J10** — 1.27 mm pitch THT vertical programming header (6-pin), wave-soldered.
 - **J8, J9** (expansion headers) — **DNF** (do not populate) on all production boards. Footprints are present on the PCB for future use; no components are installed.
 - **External-antenna build only:** the U.FL → SMA bulkhead pigtail is plugged into the MINI-1U by hand after assembly.

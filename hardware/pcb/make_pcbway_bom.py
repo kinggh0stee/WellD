@@ -74,7 +74,7 @@ OFF_LCSC = {
         ("Keystone Electronics", "1042", "Not on LCSC - PCBWay global sourcing"),
 }
 
-THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader")
+THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_")
 
 COLUMNS = ["Item", "Designator", "Qty", "Manufacturer", "Manufacturer Part Number",
            "Description", "Value", "Package/Footprint", "Type", "LCSC Part Number", "Note"]
