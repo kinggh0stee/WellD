@@ -1,0 +1,148 @@
+(footprint "DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal"
+  (version 20240108)
+  (generator "konnect")
+  (layer "F.Cu")
+  (descr "DEGSON 15EDGRC-3.5-02P-14-00A(H) pluggable terminal block header, 2 pos, 3.5 mm pitch, right angle, closed. Drill 1.40 mm per DEGSON drawing (pin 0.80 mm square). Body 7.8 x 9.2 mm, pin row 1.20 mm from rear face. Mates with 15EDGKN-3.5-02P. 3D model is the Phoenix MC 1,5/2-G-3,5 (equivalent outline).")
+  (attr through_hole)
+  (pad "1" thru_hole roundrect (at 0 0) (size 2.4 3.6) (drill 1.4) (layers "*.Cu" "*.Mask") (roundrect_rratio 0.14))
+  (pad "2" thru_hole oval (at 3.5 0) (size 2.4 3.6) (drill 1.4) (layers "*.Cu" "*.Mask"))
+  (fp_rect
+    (start -2.65 -2.3)
+    (end 6.15 8.5)
+    (stroke
+      (width 0.05)
+      (type solid)
+    )
+    (fill no)
+    (layer "F.CrtYd")
+    (uuid "e025cdc8-88b4-4c75-914d-3537dd461d1b")
+  )
+  (fp_line
+    (start -2.26 -1.31)
+    (end -2.26 8.11)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "1d7dcfa3-9bbc-4b16-898b-af438c3039d9")
+  )
+  (fp_line
+    (start -2.26 8.11)
+    (end 5.76 8.11)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "4e816a5e-e607-4a2a-ad20-7ce004d18f51")
+  )
+  (fp_line
+    (start 5.76 8.11)
+    (end 5.76 -1.31)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "550ec77f-ae9f-4b27-8699-a2fd8a1c2493")
+  )
+  (fp_line
+    (start -2.26 -1.31)
+    (end -1.4 -1.31)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "94ba6962-2a24-4883-9fef-a4f0a2d3b2ba")
+  )
+  (fp_line
+    (start 1.4 -1.31)
+    (end 2.1 -1.31)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "221a9a9e-7d7d-40be-8cfd-a860bafd82bf")
+  )
+  (fp_line
+    (start 4.9 -1.31)
+    (end 5.76 -1.31)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "aa55d52e-3648-4c92-a003-73dbb631ce28")
+  )
+  (fp_line
+    (start -0.3 -2.6)
+    (end 0.3 -2.6)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "aa4590a1-c763-436d-a655-3f8150e87ef4")
+  )
+  (fp_line
+    (start 0.3 -2.6)
+    (end 0 -2)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "644a0f9c-7aff-4af6-b3a0-536e6bab03ff")
+  )
+  (fp_line
+    (start 0 -2)
+    (end -0.3 -2.6)
+    (stroke
+      (width 0.12)
+      (type solid)
+    )
+    (layer "F.SilkS")
+    (uuid "7558d366-3efa-4d71-86a1-f03aa2ded7f4")
+  )
+  (fp_rect
+    (start -2.15 -1.2)
+    (end 5.65 8)
+    (stroke
+      (width 0.1)
+      (type solid)
+    )
+    (fill no)
+    (layer "F.Fab")
+    (uuid "de664a3b-124f-4a20-9de7-8c8a200ed1c8")
+  )
+  (fp_line
+    (start -0.8 -1.2)
+    (end 0 0)
+    (stroke
+      (width 0.1)
+      (type solid)
+    )
+    (layer "F.Fab")
+    (uuid "20c4c503-b9b7-4cc1-af1e-de9abd08eac8")
+  )
+  (fp_line
+    (start 0 0)
+    (end 0.8 -1.2)
+    (stroke
+      (width 0.1)
+      (type solid)
+    )
+    (layer "F.Fab")
+    (uuid "19f4dc6e-9ea2-40ca-8172-c3db79de5c7c")
+  )
+  (fp_text reference "REF**" (at 1.7500 -3.3000 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal" (at 1.7500 3.3000 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (model "${KICAD10_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
+)

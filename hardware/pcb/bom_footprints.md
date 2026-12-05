@@ -1,7 +1,7 @@
 # WellD PCB — Bill of Materials
 
 **Board:** 2-layer, 1.6 mm FR-4, 1 oz copper; outline set at layout (working target ≈100 × 60 mm, driven by the top-side 18650 carrier).
-**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1, J4–J7) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
+**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
 **Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (168 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
 
 **Fit legend:** **DNF** = footprint placed, part not fitted (schematic DNP flag). *Footprint only* = bare pads with no part (test points, solder jumpers) — excluded from the BOM and placement files.
@@ -10,8 +10,8 @@
 
 | Item | Qty | Part | Notes |
 |------|-----|------|-------|
-| Field plugs, 3-pos | 4 | Phoenix MC 1,5/3-STF-3,5 (1827755), spring-cage | Mate with the J4–J7 MC 1,5 G headers; ship with the device |
-| Field plug, 2-pos | 1 | Phoenix MC 1,5/2-STF-3,5 (1827742), spring-cage | Mates with J12 |
+| Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; ship with the device. Keep plug and header the same brand |
+| Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
 | 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
 | External-antenna build only | 1 + 1 | U.FL → SMA-jack bulkhead pigtail (≈100 mm) + 2.4 GHz SMA antenna | With U6 = ESP32-C6-MINI-1U-H4 instead of the MINI-1; the bulkhead goes through the hole planned in the case. The standard build uses the module's own antenna and needs neither |
 
@@ -20,6 +20,7 @@
 | Item | Source |
 |------|--------|
 | `welld:ESP32-C6-MINI-1` symbol | Copied from Espressif's kicad-libraries (`ESP32-C6-MINI-1/U`, CC-BY-SA 4.0 with the KiCad design exception); footprint is KiCad's own `RF_Module:ESP32-C6-MINI-1` |
+| `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal`, `…-02P_1x02_…` | Drawn 2026-12-05 from the DEGSON 15EDGRC-3.5-XXP-1Y-00A(H) customer drawing: 3.5 mm pitch, Ø1.40 mm drill (DEGSON's recommended hole for the □0.80 mm pin — the Phoenix footprint's 1.2 mm left ≈0.07 mm around the pin diagonal), 2.4 × 3.6 mm pads (0.5 mm annular ring across the pitch, 1.1 mm pad gap), body outline 3.5·N+0.8 × 9.2 mm with the pin row 1.20 mm from the rear face, courtyard +0.5 mm. The 3D model is KiCad's Phoenix MC 1,5 G (outline within 0.11 mm) |
 | `WellD:GDT_Littelfuse_GTCS23` | Drawn 2026-11-28 from the Littelfuse GTCS23 datasheet land pattern (pads 2.0 × 3.0 mm, 2.0 mm gap) |
 | Other `welld:` symbols (chargers, regulator, fuel gauge, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
 
@@ -30,11 +31,11 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | BT1 | 18650 holder | `Battery:BatteryHolder_Keystone_1042_1x18650` | Keystone 1042 | — | Single generic 18650 (≈3–3.4 Ah). Keystone 1042 is not on LCSC: PCBWay global sourcing (or consign). The LCSC MYOUNG BH-18650-B1BA002 (C2988620) does **not** fit this land (pads 82.6 mm vs 79.4 mm apart) |
-| U13 | DW01A | `Package_TO_SOT_SMD:SOT-23-6` | DW01A (PUOLOP) | C351410 | 1S protection supervisor: over-discharge 2.40 V (release 3.0), over-charge 4.30 V (release 4.1). R_DW1 + C_DW + R_CS_DW = datasheet typical application |
+| U13 | DW01A | `Package_TO_SOT_SMD:SOT-23-6` | DW01A (PUOLOP) | C351410 | 1S protection supervisor: over-discharge 2.40 V (release 3.0), over-charge 4.30 V (release 4.1). R_DW1 + C38 + R58 = datasheet typical application |
 | Q6 | 8205A | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 8205A (HXY) | C5148694 | Dual N-FET in the cell− path, 20 V 6 A. Same TSSOP-8 pinout as the FS8205A it replaces (D=1&8, S1=2&3, G1=4, G2=5, S2=6&7 — HXY datasheet); Fortune FS8205A C14212/C16052 had no stock |
 | R_DW1 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A VCC filter |
-| C_DW | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DW01A VCC filter (to BATT_N) |
-| R_CS_DW | 1k | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A CS series resistor to system GND |
+| C38 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DW01A VCC filter (to BATT_N) |
+| R58 | 1k | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A CS series resistor to system GND |
 | D5 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Reverse-polarity P-FET on cell+ (gate held low by R31) — blocks a reversed cell |
 | R31 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | D5 gate pull-down |
 | D13 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | Cell+ TVS: 5 V standoff clears 4.2 V; forward diode clamps negative transients |
@@ -45,13 +46,13 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 |-----|-------|-----------|-----|------|-------|
 | J13 | USB-C | `Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12` | TYPE-C-31-M-12 (HRO) | C165948 | USB-C (power + native-USB console). Both pad rows wired (D± on A6/B6, A7/B7) so either plug orientation works |
 | U11 | USBLC6-2SC6 | `Package_TO_SOT_SMD:SOT-23-6` | USBLC6-2SC6 (ST) | C7519 | VBUS + D± ESD clamp (flow-through: 1/6 and 3/4 are the same line) |
-| F2 | PTC 2.5A hold | `Fuse:Fuse_1812_4532Metric` | MF-MSMF250/16X-2 (Bourns) | C210838 | 2.5 A hold / 5 A trip, 16 V; derates to ≈1.75–2 A hold at 60 °C — ample for the 0.58 A linear charge |
+| F2 | PTC 2.5A hold | `Fuse:Fuse_1812_4532Metric` | 1812L250/16GR (LUTE) | C19078727 | 2.5 A hold / 5 A trip, 16 V, same 1812 land (was Bourns MF-MSMF250/16X-2, C210838: $1.88 and 200 in stock — cost-down 2026-12-05); derates to ≈1.75–2 A hold at 60 °C — ample for the 0.58 A linear charge |
 | C27 | 4.7uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VUSB input filter after F2 |
 | U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | ≈580 mA linear charger. EPAD to a GND pour with thermal vias (≈0.8 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm). CE is driven by the solar-priority interlock (Q12/Q13) |
 | C28 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 VCC bypass |
 | C29 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 BAT bypass |
-| R_PROG | 2k | `Resistor_SMD:R_0402_1005Metric` | — | generic | 2 kΩ → ≈580 mA (TP4056 REV 2.4 table) — the original brief's USB charge current (design change #24; was 1.2 kΩ ≈ 0.9–1 A) |
-| R_NTC | 5k6 | `Resistor_SMD:R_0402_1005Metric` | — | generic | TEMP divider top; with RT1 → charge window +8…+44 °C (computed) |
+| R65 | 2k | `Resistor_SMD:R_0402_1005Metric` | — | generic | 2 kΩ → ≈580 mA (TP4056 REV 2.4 table) — the original brief's USB charge current (design change #24; was 1.2 kΩ ≈ 0.9–1 A) |
+| R64 | 5k6 | `Resistor_SMD:R_0402_1005Metric` | — | generic | TEMP divider top; with RT1 → charge window +8…+44 °C (computed) |
 | RT1 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell — USB-path charge-temperature cutoff |
 | R38 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_USB pull-up (to TP15 only) |
 | R50 | 5k1 | `Resistor_SMD:R_0402_1005Metric` | — | generic | CC1 sink 5.1 kΩ |
@@ -70,25 +71,25 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J12 | Solar | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal` | MC 1,5/2-G-3,5 (Phoenix 1844210) | C3584780 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
+| J12 | Solar | `WellD:DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal` | 15EDGRC-3.5-02P-14-00A(H) (DEGSON) | C5160225 | 2-pos pluggable header; panel ≤ 10 V Voc (6 V-nominal panel) |
 | D14 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | First TVS at the solar terminal (10 V bidirectional) |
-| D6 | MBRS140 | `Diode_SMD:D_SMB` | MBRS140T3G (onsemi) | C133091 | Solar back-feed block |
+| D6 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Solar back-feed block (was MBRS140T3G in SMB — JLCPCB Basic swap, 2026-12-05) |
 | D8 | SMAJ10CA | `Diode_SMD:D_SMA` | SMAJ10CA (LGE) | C320526 | Second-stage TVS at CN3791 VCC |
 | C17 | 10uF 35V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | CN3791 VCC filter |
 | C21 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | HF bypass at CN3791 VCC |
 | U7 | CN3791 | `Package_SO:SSOP-10_3.9x4.9mm_P1.00mm` | CN3791 (Consonance) | C154992 | 1S MPPT buck charge **controller** (external P-FET), fixed 4.2 V CV, MPPT ref 1.205 V, 300 kHz |
-| M_SOLAR | SI2319CDS | `Package_TO_SOT_SMD:SOT-23` | SI2319CDS-T1-GE3 (Vishay) | C146287 | Buck high-side P-FET (VBsemi clone C558254 is 30 V — still fine at ≤ 10 V) |
-| R_DRV | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | M_SOLAR gate–source pull-off |
-| D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after M_SOLAR — blocks night back-feed |
-| D_SOLAR | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
-| L_SOLAR | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈0.55 A at the 500 mA charge); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
+| Q14 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Buck high-side P-FET — the part already used for D5/Q3/Q5/Q12 (symbol `welld:AO3407`, same G=1/S=2/D=3 pins and pin positions as the old `welld:SI2319CDS`). 30 V V_DS vs ≤ 10 V VSOLAR (17 V TVS clamp); ±20 V V_GS vs the CN3791's 8 V gate clamp; 48 mΩ @ 10 V and 16 nC vs the SI2319CDS's 21 nC. Was Vishay SI2319CDS-T1-GE3 (C146287, $1.12, second source gone) — cost-down 2026-12-05; bench-check the CN3791 switching waveform |
+| R62 | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q14 gate–source pull-off |
+| D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after Q14 — blocks night back-feed |
+| D21 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
+| L4 | 22uH | `Inductor_SMD:L_Bourns_SRN6045TA` | SRN6045TA-220M (Bourns) | C2044314 | 22 µH, Isat 3.3 A (peak ≈0.55 A at the 500 mA charge); Sunlord SWPA6045S220MT (C83454) is a same-size second source with Isat 2.2 A |
 | R19 | 0R24 | `Resistor_SMD:R_1206_3216Metric` | RTT06R240FTP (RALEC) | C104937 | R_CS: I_CH = 120 mV / 0.24 Ω = 500 mA (≈0.06 W) — the original brief's solar charge current (design change #24; was 0.1 Ω = 1.2 A). 1 %, 200 ppm/°C |
 | C18 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | CN3791 BAT filter |
 | R20 | 316k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider top → V_MP = 1.205 × (1 + 316/100) ≈ 5.0 V — recompute for the actual panel |
 | R21 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | MPPT divider bottom |
-| C_VG | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | VG → VCC (not GND) |
-| C_COM | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R_COM) |
-| R_COM | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
+| C40 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | VG → VCC (not GND) |
+| C42 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R60) |
+| R60 | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
 | R25 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_SOLAR pull-up (GPIO6 and the interlock gate Q12) |
 | D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR) |
 | R22 | 1k DNF **DNF** | `Resistor_SMD:R_0402_1005Metric` | — | generic | D7 series resistor — DNF by default (fit for bench debug) |
@@ -98,13 +99,13 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | U14 | LM393 | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | LM393DR2G (onsemi) | C7955 | Solar cold-charge cutoff, powered from VSOLAR (zero draw at night) |
-| RT_SOLAR | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
+| RT2 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
 | R_NT1 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Cutoff temperature divider top (≈ NTC at +2 °C) |
 | R_NT2 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
 | R_NT3 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
-| R_PU | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | OUT1 pull-up to VSOLAR |
-| R_HYS | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈2 °C hysteresis |
-| C_NTC | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
+| R59 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | OUT1 pull-up to VSOLAR |
+| R63 | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈2 °C hysteresis |
+| C39 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
 | Q7 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Clamps the CN3791 MPPT pin when cold |
 
 ## 3.3 V LDO (RT9080)
@@ -117,7 +118,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C16 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U1 VIN bulk |
 | C11 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | +3V3 bypass |
 | C12 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | +3V3 |
-| C_BUCK | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | +3V3 output cap at U1 (name kept from the buck era) |
+| C41 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | +3V3 output cap at U1 (name kept from the buck era) |
 
 ## 16 V loop boost (MT3608B)
 
@@ -135,7 +136,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C19 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U8 VIN bypass |
 | C20 | 22uF 25V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | VLOOP output (25 V ≥ 1.2 × 16.7 V) |
 | C22 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VLOOP output |
-| C_BST | 100nF DNF **DNF** | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DNF — U8 pin 6 is NC, the cap does nothing; footprint kept |
+| C43 | 100nF DNF **DNF** | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DNF — U8 pin 6 is NC, the cap does nothing; footprint kept |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
 | SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Open: bridge to tie U8 EN to VBAT for bench debug |
 | SJ2 | VLOOP *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm` | — | generic | Bridged: VLOOP → VLOOP_CH2 (open to isolate channel 2 — then leave J5 LOOP+ unconnected) |
@@ -144,8 +145,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J4 | 4-20mA_1 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | CH1 loop: LOOP+ / SIG / GND. LCSC holds only a few 1844223: PCBWay global sourcing for J4–J7 |
-| J5 | 4-20mA_2 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | CH2 loop (not read by firmware yet) |
+| J4 | 4-20mA_1 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH1 loop: LOOP+ / SIG / GND. DEGSON 15EDGRC replaces the Phoenix 1844223 (2026-12-05) on a project footprint drawn from the DEGSON drawing (see *Project library parts*) |
+| J5 | 4-20mA_2 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (not read by firmware yet) |
 | D9 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH1 SIG clamp |
 | D10 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH2 SIG clamp |
 | GDT1 | GDT 90V DNF **DNF** | `WellD:GDT_Littelfuse_GTCS23` | GTCS23-900M-R01-2 (Littelfuse) | C3659812 | DNF — fit only for long/buried/aerial cable runs. ⚠️ LCSC stock 0 |
@@ -170,8 +171,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R54 | 22R | `Resistor_SMD:R_0603_1608Metric` | — | generic | CH2 limiter sense |
 | Q8 | BCP53-16 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | BCP53-16,115 (Nexperia) | C85085 | CH1 pass transistor: ≤ ≈0.56 W into a dead short — ≥ 1 cm² collector copper. Never substitute an SOT-89 BCX53 |
 | Q10 | BCP53-16 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | BCP53-16,115 (Nexperia) | C85085 | CH2 pass (as Q8) |
-| Q9 | MMBT3906 | `Package_TO_SOT_SMD:SOT-23` | MMBT3906LT1G (onsemi) | C53444 | CH1 clamp (E on VLOOP, B on the sense node) |
-| Q11 | MMBT3906 | `Package_TO_SOT_SMD:SOT-23` | MMBT3906LT1G (onsemi) | C53444 | CH2 clamp |
+| Q9 | MMBT5401 | `Package_TO_SOT_SMD:SOT-23` | MMBT5401 (CJ) | C8326 | CH1 clamp (E on VLOOP, B on the sense node). Symbol stays `welld:MMBT3906` (same B=1, E=2, C=3 pinout); 150 V V_CEO. Was MMBT3906LT1G — JLCPCB Basic swap, 2026-12-05: bench-check the 27–35 mA limit |
+| Q11 | MMBT5401 | `Package_TO_SOT_SMD:SOT-23` | MMBT5401 (CJ) | C8326 | CH2 clamp (as Q9) |
 | R53 | 15k | `Resistor_SMD:R_0402_1005Metric` | — | generic | CH1 pass base drive (≈1 mA) |
 | R55 | 15k | `Resistor_SMD:R_0402_1005Metric` | — | generic | CH2 pass base drive |
 | D17 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | CH1 LOOP+ surge steering → VLOOP/D11 |
@@ -203,12 +204,12 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | U9 | ADS1115 | `Package_SO:MSOP-10_3x3mm_P0.5mm` | ADS1115IDGSR (TI) | C37593 | 16-bit I²C ADC, address 0x48 (ADDR → GND) |
-| FB1 | 600R@100MHz | `Inductor_SMD:L_0603_1608Metric` | BLM18KG601SN1D (Murata) | C85833 | Ferrite in the +3V3 feed to U9 VDD (0603) |
+| FB1 | 600R@100MHz | `Inductor_SMD:L_0603_1608Metric` | GZ1608D601TF (Sunlord) | C1002 | Ferrite in the +3V3 feed to U9 VDD (0603); 200 mA rating ≫ U9's < 1 mA. Was BLM18KG601SN1D — JLCPCB Basic swap, 2026-12-05 |
 | C23 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD bypass (U9 side of FB1) |
 | C24 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD |
 | R9 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SDA pull-up (GPIO18; ADS1115 + MAX17048) |
 | R10 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SCL pull-up (GPIO19) |
-| R_DRDY | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
+| R61 | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
 
 ## MCU (ESP32-C6-MINI-1)
 
@@ -235,7 +236,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J6 | DS18B20 | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | DS18B20: VCC / DATA / GND |
+| J6 | DS18B20 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
 | D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | 1-Wire DATA clamp (I/O2 unused) |
 | R6 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | 1-Wire pull-up |
 | R28 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | J6 VCC series |
@@ -246,7 +247,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J7 | Spare | `Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal` | MC 1,5/3-G-3,5 (Phoenix 1844223) | C3580576 | Spare: +3V3 / GPIO3 / GND |
+| J7 | Spare | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: +3V3 / GPIO3 / GND |
 | J8 | I2C **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | — | generic | DNF I²C header |
 | J9 | GPIO **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical` | — | generic | DNF GPIO header |
 | J10 | PROG | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 1×6 1.27 mm header | C22438103 | TX / RX / GND / 3V3 / GPIO9 / EN |
@@ -257,13 +258,47 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 TP1–TP15: `TestPoint:TestPoint_Pad_1.0x1.0mm`, bare pads — **footprint only, excluded from the BOM and placement files**. Nets: TP1 VBAT · TP2 VLOOP · TP3 +3V3 · TP4 GND · TP5 LOOP_TERM_CH1 (CH1 shunt top) · TP6 LOOP_TERM_CH2 · TP7 1WIRE · TP8 I2C_SDA · TP9 I2C_SCL · TP10 VSOLAR_IN · TP11 VBAT_RAW · TP12 ADS_DRDY · TP13 FACTORY_RESET (keep reachable with the lid off) · TP14 /CHRG_SOLAR · TP15 /CHRG_USB.
 
-## Sourcing (LCSC stock re-checked 2026-12-01)
+## Sourcing (JLCPCB parts snapshot 2026-12-05)
+
+Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts snapshot (kicad-jlcpcb-tools feed, 830,688 parts, via Konnect `download_jlcpcb_database`): each fitted part's MPN and package matches its row. Stock below is from that snapshot — re-check before ordering.
 
 | Part | Status | Route |
 |------|--------|-------|
 | BT1 Keystone 1042 | Not on LCSC | PCBWay global sourcing, or consign |
-| J4–J7 Phoenix 1844223 | LCSC: 5 in stock, four needed per board | PCBWay global sourcing (J12's 2-pos 1844210 is in stock) |
-| U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: ≈960 | — (the -N4, C5736265, is the −40…+85 °C alternative) |
-| GDT1/GDT2 | LCSC C3659812: 0 | DNF by default — only needed for site-specific fitting |
+| U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: 990 | — (the -N4, C5736265, 2,065, is the −40…+85 °C alternative; the external-antenna -1U-H4, C20627095, has 2,374) |
+| GDT1/GDT2 | LCSC C3659812: not in the snapshot | DNF by default — only needed for site-specific fitting |
+
+Every other fitted part has more than 2,000 in stock; the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L4 (C2044314, 2,857).
+
+### PCBWay turnkey BOM
+
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (7 THT), about $16 of LCSC-priced parts per board before BT1 and PCBWay's sourcing margin (2026-12-05).
+
+### Cost-down for PCBWay (2026-12-05)
+
+| Ref | Was | Now | Saving / reason |
+|-----|-----|-----|-----------------|
+| Q14 (was M_SOLAR) | Vishay SI2319CDS-T1-GE3 (C146287, $1.12) | AO3407A (C15155, $0.095) | ≈$1.03 and one fewer unique part; the SI2319's only second source had gone. Bench-check the CN3791 switching waveform |
+| F2 | Bourns MF-MSMF250/16X-2 (C210838, $1.88, 200 in stock) | LUTE 1812L250/16GR (C19078727, $0.064) | ≈$1.82; same 2.5 A hold / 5 A trip / 16 V / 1812 |
+| J4–J7, J12 | Phoenix Contact 1844223 / 1844210 | DEGSON 15EDGRC-3.5-03P/02P-14-00A(H) (C5160226 / C5160225) | ≈$3–5 per board and no global-sourcing wait. Fit checked against the DEGSON drawing (see the J4 row); field plugs are DEGSON 15EDGKN push-in |
+
+### Designators renumbered (2026-12-05)
+
+Designators without a trailing number were exported by kicad-cli as unannotated (`C_DW?`), which breaks PCBWay's BOM-to-placement matching. They now use plain numbers above the existing maximums (older documents under `history/` keep the old names):
+
+C_DW → C38 · C_NTC → C39 · C_VG → C40 · C_BUCK → C41 · C_COM → C42 · C_BST → C43 · R_CS_DW → R58 · R_PU → R59 · R_COM → R60 · R_DRDY → R61 · R_DRV → R62 · R_HYS → R63 · R_NTC → R64 · R_PROG → R65 · D_SOLAR → D21 · L_SOLAR → L4 · M_SOLAR → Q14 · RT_SOLAR → RT2
+
+### JLCPCB library type and Basic swaps (applied 2026-12-05)
+
+This only matters if the board is assembled at **JLCPCB**, which charges a setup fee (typically ≈$3) for each distinct Extended part. The BOM targets PCBWay, which prices differently. Before the swaps below, of the 34 distinct fitted LCSC parts only AO3400A (C20917), LM393DR2G (C7955) and SS34 (C8678) were **Basic** and TP4056-42-ESOP8 (C16581) **Preferred**; the other 30 were Extended. After them: 33 distinct parts — 5 Basic, 1 Preferred, 27 Extended (32 and 26 since the SI2319CDS cost-down below). No Basic part exists in the snapshot for the TVS diodes, ESD arrays, DW01A/8205A, NTCs, 0.1 % shunts, 0R24 sense resistor, the ICs or the module.
+
+The three accepted swaps below were applied to the schematic on 2026-12-05 (netlist and footprint checks pass) and remove three Extended parts (≈$9 per JLCPCB order) — D6 reuses the SS34 already on the board.
+
+| Refs | Was (Extended) | Basic part | Check |
+|------|----------------|-----------------|-------|
+| D5, Q3, Q5, Q12 | AO3407A (C15155) | ~~AO3401A (AOS, C15127)~~ — **rejected** | Same pinout and 30 V, and fine in normal operation (gates swing ≤ 4.2 V). But its V_GS max is ±12 V (AO3407A ±20 V), and D5 (gate at GND) — like Q3/Q5 when on — sees V_GS = −VBAT: D13 (SMAJ5.0A) clamps cell+ at up to 13.4 V at its rated 8/20 µs surge. Only Q12 (on +3V3) could take it, which still leaves AO3407A on the BOM, so the swap saves no fee |
+| Q9, Q11 | MMBT3906LT1G (C53444) | MMBT5401 (CJ, C8326, 983 k) | Same B=1, E=2, C=3 order. 150 V V_CEO — far more margin than the 40 V MMBT3906 on the 16.7 V VLOOP. The limit current is set by V_BE across R52/R54, so re-check the ≈27–35 mA window against the MMBT5401's V_BE at ≈1 mA on the bench |
+| FB1 | BLM18KG601SN1D (C85833) | GZ1608D601TF (Sunlord, C1002, 1.14 M) | 600 Ω @ 100 MHz, 0603. Rated 200 mA / 450 mΩ vs 1.3 A / 150 mΩ — U9 draws < 1 mA, so the drop is negligible |
+| D6 | MBRS140T3G (C133091, SMB) | SS34 (C8678 — already on the board) | Needs a footprint change `D_SMB` → `D_SMA` (no layout yet, so cheap). 3 A / 40 V; reverse leakage at ≤ 4.2 V of night back-feed is in the µA range at room temperature, comparable to the MBRS140 |
 
 Parts removed over the design's history (IP2326, CN3722 buck stage, AP63203WU, XT30 pack connector, the J3 SMA, …) are listed in `history/design_history.md` and the CHANGELOG.

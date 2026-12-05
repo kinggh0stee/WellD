@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Generate the PCBWay turnkey BOM (pcbway_bom.csv) from the schematic.
+
+Usage:  python3 make_pcbway_bom.py [--kicad-cli PATH] [--db PATH]
+
+1. kicad-cli exports a BOM grouped by Value / Footprint / LCSC, DNP parts excluded.
+2. A line whose schematic LCSC field is set is resolved to manufacturer + MPN
+   through the JLCPCB parts snapshot (Konnect's `download_jlcpcb_database`).
+3. A "generic" line (no LCSC field) takes the part chosen in GENERIC below.
+4. Parts LCSC does not carry come from OFF_LCSC (PCBWay global sourcing).
+
+PCBWay prices and buys by manufacturer part number; the LCSC number is given
+as the distributor part number so they can source from LCSC directly.
+The script refuses to write a BOM with an unresolved line.
+"""
+import argparse
+import csv
+import io
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# (Value, Footprint) -> LCSC for parts the schematic leaves generic.
+# Chosen 2026-12-05 from the JLCPCB snapshot: Samsung MLCCs / UNI-ROYAL 1 %
+# thick film, Basic library where one exists. Voltage ratings cover the worst
+# rail the part sits on (100 nF: 50 V so the VSOLAR-side caps behind the
+# 17 V SMAJ10CA clamp are covered by the same line).
+GENERIC = {
+    ("100nF", "Capacitor_SMD:C_0402_1005Metric"): "C307331",      # CL05B104KB54PNC 50 V X7R
+    ("1nF", "Capacitor_SMD:C_0402_1005Metric"): "C1523",          # 0402B102K500NT 50 V X7R
+    ("10nF", "Capacitor_SMD:C_0402_1005Metric"): "C15195",        # CL05B103KB5NNNC 50 V X7R
+    ("220nF", "Capacitor_SMD:C_0402_1005Metric"): "C16772",       # CL05B224KO5NNNC 16 V X7R
+    ("1uF", "Capacitor_SMD:C_0402_1005Metric"): "C52923",         # CL05A105KA5NQNC 25 V X5R
+    ("4.7uF", "Capacitor_SMD:C_0805_2012Metric"): "C1779",        # CL21A475KAQNNNE 25 V X5R
+    ("10uF", "Capacitor_SMD:C_0805_2012Metric"): "C15850",        # CL21A106KAYNNNE 25 V X5R
+    # C22 sits on the 16.7 V VLOOP rail: a 25 V 0805 10 uF keeps only ~25 % of its
+    # capacitance at 16 V bias, so the "25V" line takes a 50 V part.
+    ("10uF 25V", "Capacitor_SMD:C_0805_2012Metric"): "C440198",   # Murata GRM21BR61H106KE43L 50 V X5R
+    ("10uF 35V", "Capacitor_SMD:C_1206_3216Metric"): "C13585",    # CL31A106KBHNNNE 50 V X5R
+    ("22uF 25V", "Capacitor_SMD:C_1206_3216Metric"): "C12891",    # CL31A226KAHNNNE 25 V X5R
+    ("1k", "Resistor_SMD:R_0402_1005Metric"): "C11702",
+    ("2k", "Resistor_SMD:R_0402_1005Metric"): "C4109",
+    ("4k7", "Resistor_SMD:R_0402_1005Metric"): "C25900",
+    ("4.7k", "Resistor_SMD:R_0402_1005Metric"): "C25900",
+    ("5k1", "Resistor_SMD:R_0402_1005Metric"): "C25905",
+    ("5k6", "Resistor_SMD:R_0402_1005Metric"): "C25908",
+    ("10k", "Resistor_SMD:R_0402_1005Metric"): "C25744",
+    ("15k", "Resistor_SMD:R_0402_1005Metric"): "C25756",
+    ("30k", "Resistor_SMD:R_0402_1005Metric"): "C25776",
+    ("75k", "Resistor_SMD:R_0402_1005Metric"): "C25798",
+    ("100k", "Resistor_SMD:R_0402_1005Metric"): "C25741",
+    ("300k", "Resistor_SMD:R_0402_1005Metric"): "C25774",
+    ("316k", "Resistor_SMD:R_0402_1005Metric"): "C25777",
+    ("330k", "Resistor_SMD:R_0402_1005Metric"): "C25778",
+    ("1.91M", "Resistor_SMD:R_0402_1005Metric"): "C477599",      # Yageo RC0402FR-071M91L
+    ("33R", "Resistor_SMD:R_0402_1005Metric"): "C25105",
+    ("100R", "Resistor_SMD:R_0402_1005Metric"): "C25076",
+    ("120R", "Resistor_SMD:R_0402_1005Metric"): "C25079",
+    ("22R", "Resistor_SMD:R_0603_1608Metric"): "C23345",
+    # Yellow-green (570 nm, Vf ≈ 2 V): a true-green InGaN LED (Vf ≈ 2.9 V)
+    # would barely light from +3V3 through 1 kΩ.
+    ("Green", "LED_SMD:LED_0603_1608Metric"): "C965805",          # XINGLIGHT XL-1608SYGC-06
+    ("LED", "LED_SMD:LED_0603_1608Metric"): "C965805",
+}
+
+# Parts LCSC does not stock: (Value, Footprint) -> (Manufacturer, MPN, note)
+OFF_LCSC = {
+    ("18650 holder", "Battery:BatteryHolder_Keystone_1042_1x18650"):
+        ("Keystone Electronics", "1042", "Not on LCSC - PCBWay global sourcing"),
+}
+
+THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_")
+
+COLUMNS = ["Item", "Designator", "Qty", "Manufacturer", "Manufacturer Part Number",
+           "Description", "Value", "Package/Footprint", "Type", "LCSC Part Number", "Note"]
+
+
+def find_kicad_cli(explicit):
+    for cand in [explicit, shutil.which("kicad-cli"),
+                 r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe",
+                 "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
+                 "/usr/bin/kicad-cli"]:
+        if cand and os.path.exists(cand):
+            return cand
+    sys.exit("kicad-cli not found - pass --kicad-cli")
+
+
+def default_db():
+    base = os.environ.get("APPDATA") or os.path.expanduser("~/.local/share")
+    return os.path.join(base, "konnect", "jlcpcb.db")
+
+
+def export_bom(cli):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "bom.csv")
+        subprocess.run([cli, "sch", "export", "bom", os.path.join(HERE, "welld.kicad_sch"),
+                        "-o", out, "--fields", "Reference,Value,Footprint,LCSC,${QUANTITY}",
+                        "--group-by", "Value,Footprint,LCSC", "--ref-range-delimiter", "",
+                        "--exclude-dnp"], check=True, capture_output=True)
+        with open(out, encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--kicad-cli")
+    ap.add_argument("--db", default=default_db())
+    ap.add_argument("-o", "--output", default=os.path.join(HERE, "pcbway_bom.csv"))
+    args = ap.parse_args()
+
+    db = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
+    rows, errors = [], []
+    for line in export_bom(find_kicad_cli(args.kicad_cli)):
+        value, fp, lcsc = line["Value"], line["Footprint"], line["LCSC"].strip()
+        refs = line["Reference"].replace("?", "")
+        qty = int(line["QUANTITY"])
+        kind = "THT" if fp.startswith(THT_PREFIXES) else "SMD"
+        note = ""
+        if not lcsc and (value, fp) in OFF_LCSC:
+            mfr, mpn, note = OFF_LCSC[(value, fp)]
+            rows.append([refs, qty, mfr, mpn, "", value, fp.split(":")[1], kind, "", note])
+            continue
+        if not lcsc:
+            lcsc = GENERIC.get((value, fp), "")
+            note = "Generic in schematic - specific part chosen for PCBWay"
+            if not lcsc:
+                errors.append(f"{refs}: no part for generic ({value}, {fp})")
+                continue
+        r = db.execute("select Manufacturer, MFR_Part, Description, Stock from components "
+                       "where LCSC=?", (lcsc,)).fetchone()
+        if not r:
+            errors.append(f"{refs}: {lcsc} not in the parts snapshot")
+            continue
+        mfr, mpn, desc, stock = r
+        if stock < qty * 10:
+            note = (note + "; " if note else "") + f"LCSC stock {stock} at snapshot time"
+        rows.append([refs, qty, mfr, mpn, desc[:120], value, fp.split(":")[1], kind, lcsc, note])
+
+    if errors:
+        sys.exit("refusing to write an incomplete BOM:\n  " + "\n  ".join(errors))
+
+    # One line per MPN: the schematic groups by Value text, so parts like J4-J7
+    # ("4-20mA_1", "DS18B20", ...) arrive as separate lines.
+    merged = {}
+    for r in rows:
+        key = (r[2], r[3])
+        if key not in merged:
+            merged[key] = r
+            continue
+        m = merged[key]
+        m[0] = f"{m[0]},{r[0]}"
+        m[1] += r[1]
+        if r[5] not in m[5].split(" / "):
+            m[5] = f"{m[5]} / {r[5]}"
+        if r[9] and r[9] not in m[9]:
+            m[9] = f"{m[9]}; {r[9]}" if m[9] else r[9]
+    rows = list(merged.values())
+    for r in rows:   # re-check stock against the merged quantity
+        if r[8]:
+            stock = db.execute("select Stock from components where LCSC=?", (r[8],)).fetchone()[0]
+            r[9] = "; ".join(n for n in r[9].split("; ") if n and not n.startswith("LCSC stock"))
+            if stock < r[1] * 10:
+                r[9] = (r[9] + "; " if r[9] else "") + f"LCSC stock {stock} at snapshot time"
+    rows.sort(key=lambda r: (r[7] != "SMD", r[0]))
+
+    cost = 0.0
+    for r in rows:
+        if r[8]:
+            cost += r[1] * db.execute("select Price from components where LCSC=?", (r[8],)).fetchone()[0]
+    print(f"LCSC unit-price parts cost per board (excluding off-LCSC parts): ${cost:.2f}")
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(COLUMNS)
+    for i, r in enumerate(rows, 1):
+        w.writerow([i] + r)
+    with open(args.output, "w", encoding="utf-8", newline="") as f:
+        f.write(buf.getvalue())
+    print(f"{args.output}: {len(rows)} lines, {sum(r[1] for r in rows)} parts "
+          f"({sum(r[1] for r in rows if r[7] == 'THT')} THT)")
+
+
+if __name__ == "__main__":
+    main()

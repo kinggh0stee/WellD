@@ -5068,7 +5068,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C210838"
+		(property "LCSC" "C19078727"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5399,7 +5399,7 @@
 				)
 			)
 		)
-		(property "Value" "MBRS140"
+		(property "Value" "SS34"
 			(at 83.82 26.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5409,7 +5409,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMB"
+		(property "Footprint" "Diode_SMD:D_SMA"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5442,7 +5442,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C133091"
+		(property "LCSC" "C8678"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6838,7 +6838,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6871,7 +6871,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3584780"
+		(property "LCSC" "C5160225"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -7586,7 +7586,7 @@
 		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "aaaa0003-b000-4000-8000-000000000001")
-		(property "Reference" "C_BST"
+		(property "Reference" "C43"
 			(at 52 155.0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7660,11 +7660,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_BST")
+					(reference "C43")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/aaaa0003-b000-4000-8000-000000000001"
-					(reference "C_BST")
+					(reference "C43")
 					(unit 1)
 				)
 			)
@@ -7682,7 +7682,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "aaaa0004-b100-4000-8000-000000000001")
-		(property "Reference" "C_BUCK"
+		(property "Reference" "C41"
 			(at 90 103.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7756,11 +7756,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_BUCK")
+					(reference "C41")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/aaaa0004-b100-4000-8000-000000000001"
-					(reference "C_BUCK")
+					(reference "C41")
 					(unit 1)
 				)
 			)
@@ -7874,7 +7874,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6a260520-3b8f-4599-8c29-21a03ba75997")
-		(property "Reference" "D_SOLAR"
+		(property "Reference" "D21"
 			(at 152.4 125 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7948,11 +7948,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "D_SOLAR")
+					(reference "D21")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6a260520-3b8f-4599-8c29-21a03ba75997"
-					(reference "D_SOLAR")
+					(reference "D21")
 					(unit 1)
 				)
 			)
@@ -7970,7 +7970,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "821b399d-12b4-4068-9e55-03cdcb7498d8")
-		(property "Reference" "L_SOLAR"
+		(property "Reference" "L4"
 			(at 167.64 125 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8044,11 +8044,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "L_SOLAR")
+					(reference "L4")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/821b399d-12b4-4068-9e55-03cdcb7498d8"
-					(reference "L_SOLAR")
+					(reference "L4")
 					(unit 1)
 				)
 			)
@@ -8066,7 +8066,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "8f8d68a8-dd25-46cc-b255-bf5f68713a90")
-		(property "Reference" "C_VG"
+		(property "Reference" "C40"
 			(at 182.88 125 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8129,11 +8129,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_VG")
+					(reference "C40")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/8f8d68a8-dd25-46cc-b255-bf5f68713a90"
-					(reference "C_VG")
+					(reference "C40")
 					(unit 1)
 				)
 			)
@@ -9226,7 +9226,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1961a31f-f31f-4ddc-85be-ee33649730df")
-		(property "Reference" "R_PROG"
+		(property "Reference" "R65"
 			(at 182.88 86.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9289,11 +9289,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_PROG")
+					(reference "R65")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/1961a31f-f31f-4ddc-85be-ee33649730df"
-					(reference "R_PROG")
+					(reference "R65")
 					(unit 1)
 				)
 			)
@@ -9311,7 +9311,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f8bb549e-177b-4c15-ad39-e8dce62e4a76")
-		(property "Reference" "R_NTC"
+		(property "Reference" "R64"
 			(at 198.12 86.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9374,11 +9374,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_NTC")
+					(reference "R64")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/f8bb549e-177b-4c15-ad39-e8dce62e4a76"
-					(reference "R_NTC")
+					(reference "R64")
 					(unit 1)
 				)
 			)
@@ -9700,7 +9700,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e0c6dddd-0ee2-43b2-b9fc-62e54636c9b0")
-		(property "Reference" "C_DW"
+		(property "Reference" "C38"
 			(at 252.73 72.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9762,11 +9762,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_DW")
+					(reference "C38")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "C_DW")
+					(reference "C38")
 					(unit 1)
 				)
 			)
@@ -9784,7 +9784,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1f7d844d-da47-4ebf-a420-d0a040c5b13d")
-		(property "Reference" "R_CS_DW"
+		(property "Reference" "R58"
 			(at 260.35 72.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9846,18 +9846,18 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_CS_DW")
+					(reference "R58")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "R_CS_DW")
+					(reference "R58")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "welld:SI2319CDS")
+		(lib_id "welld:AO3407")
 		(at 271.78 40.64 0)
 		(unit 1)
 		(body_style 1)
@@ -9868,7 +9868,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "fe69357f-80a2-4361-9232-b665ee096bc8")
-		(property "Reference" "M_SOLAR"
+		(property "Reference" "Q14"
 			(at 271.78 32.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9878,7 +9878,7 @@
 				)
 			)
 		)
-		(property "Value" "SI2319CDS"
+		(property "Value" "AO3407A"
 			(at 271.78 48.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9921,7 +9921,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C146287"
+		(property "LCSC" "C15155"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -9944,11 +9944,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "M_SOLAR")
+					(reference "Q14")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "M_SOLAR")
+					(reference "Q14")
 					(unit 1)
 				)
 			)
@@ -10061,7 +10061,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b3a4c3b3-6a56-4342-986b-c354235d227e")
-		(property "Reference" "R_DRV"
+		(property "Reference" "R62"
 			(at 267.97 72.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10123,11 +10123,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_DRV")
+					(reference "R62")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "R_DRV")
+					(reference "R62")
 					(unit 1)
 				)
 			)
@@ -10145,7 +10145,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7eaa823a-3bcc-4556-b4af-177d68d8543a")
-		(property "Reference" "C_COM"
+		(property "Reference" "C42"
 			(at 275.59 72.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10207,11 +10207,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_COM")
+					(reference "C42")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "C_COM")
+					(reference "C42")
 					(unit 1)
 				)
 			)
@@ -10229,7 +10229,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a27dccfc-3324-40ca-9efc-1ae864d17ad5")
-		(property "Reference" "R_COM"
+		(property "Reference" "R60"
 			(at 283.21 72.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10291,11 +10291,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_COM")
+					(reference "R60")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "R_COM")
+					(reference "R60")
 					(unit 1)
 				)
 			)
@@ -10426,7 +10426,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7d231d30-c5a0-4ccb-b872-47849d20a27b")
-		(property "Reference" "RT_SOLAR"
+		(property "Reference" "RT2"
 			(at 287.02 52.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10499,11 +10499,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "RT_SOLAR")
+					(reference "RT2")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "RT_SOLAR")
+					(reference "RT2")
 					(unit 1)
 				)
 			)
@@ -10773,7 +10773,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "38c61545-3778-41b6-adfa-609089d81088")
-		(property "Reference" "R_PU"
+		(property "Reference" "R59"
 			(at 267.97 82.17 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10835,11 +10835,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_PU")
+					(reference "R59")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "R_PU")
+					(reference "R59")
 					(unit 1)
 				)
 			)
@@ -10857,7 +10857,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "158e51bf-fb57-4cbe-9b74-98873bce06c4")
-		(property "Reference" "R_HYS"
+		(property "Reference" "R63"
 			(at 275.59 82.17 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10919,11 +10919,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_HYS")
+					(reference "R63")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "R_HYS")
+					(reference "R63")
 					(unit 1)
 				)
 			)
@@ -10941,7 +10941,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a130154a-8f74-435c-97bc-f6d33a31aa72")
-		(property "Reference" "C_NTC"
+		(property "Reference" "C39"
 			(at 283.21 82.17 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11003,11 +11003,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "C_NTC")
+					(reference "C39")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e"
-					(reference "C_NTC")
+					(reference "C39")
 					(unit 1)
 				)
 			)

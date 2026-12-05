@@ -2828,7 +2828,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -2861,7 +2861,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -3012,7 +3012,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -3045,7 +3045,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -4921,7 +4921,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -4954,7 +4954,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5105,7 +5105,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal"
+		(property "Footprint" "WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5138,7 +5138,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3580576"
+		(property "LCSC" "C5160226"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5237,7 +5237,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C85833"
+		(property "LCSC" "C1002"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5562,7 +5562,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "aaaa0005-d0d0-4000-8000-000000000001")
-		(property "Reference" "R_DRDY"
+		(property "Reference" "R61"
 			(at 100 125.0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5636,11 +5636,11 @@
 		(instances
 			(project "welld"
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29"
-					(reference "R_DRDY")
+					(reference "R61")
 					(unit 1)
 				)
 				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/0c45da4f-3a65-5906-aac7-f973a0770f80/aaaa0005-d0d0-4000-8000-000000000001"
-					(reference "R_DRDY")
+					(reference "R61")
 					(unit 1)
 				)
 			)
@@ -5765,7 +5765,7 @@
 				)
 			)
 		)
-		(property "Value" "MMBT3906"
+		(property "Value" "MMBT5401"
 			(at 255.27 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5808,7 +5808,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53444"
+		(property "LCSC" "C8326"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6347,7 +6347,7 @@
 				)
 			)
 		)
-		(property "Value" "MMBT3906"
+		(property "Value" "MMBT5401"
 			(at 255.27 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6390,7 +6390,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53444"
+		(property "LCSC" "C8326"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

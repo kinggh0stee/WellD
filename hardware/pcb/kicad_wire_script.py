@@ -57,21 +57,21 @@ NETS = {
         "GND": [
             "U1.2",                # RT9080 GND (TSOT-23-5: 1=VIN 2=GND 3=EN 4=NC 5=VOUT)
             "U7.2", "U8.2", "U12.3", "U12.9",
-            "RT1.2", "R_PROG.2", "R_COM.2", "RT_SOLAR.2", "R_NT3.2", "U14.4", "U14.5", "C_NTC.2", "Q7.2",
-            "D_SOLAR.2",           # catch Schottky anode
+            "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "U14.5", "C39.2", "Q7.2",
+            "D21.2",           # catch Schottky anode
             "R24.2", "R21.2", "R27.2", "R31.2",
             "R50.2", "R51.2",
-            "C9.2", "C10.2", "C16.2", "C11.2", "C12.2", "C_BUCK.2",
+            "C9.2", "C10.2", "C16.2", "C11.2", "C12.2", "C41.2",
             "C17.2", "C21.2", "C18.2", "C19.2", "C20.2", "C22.2",
             "C27.2", "C28.2", "C29.2",
             "D11.2", "D13.2", "D14.2", "D8.2",
-            "Q4.2", "Q6.6", "Q6.7", "R_CS_DW.2", "J12.2", "J13.A1", "U11.2",
+            "Q4.2", "Q6.6", "Q6.7", "R58.2", "J12.2", "J13.A1", "U11.2",
             "J13.A12", "J13.B1", "J13.B12", "J13.SH",   # USB-C GND + shell (stacked hidden pins)
             "Q13.2", "R56.2",      # charger interlock (design change #24)
         ],
         "+3V3": [
             "U1.5",                # RT9080-33GJ5 VOUT
-            "C_BUCK.1", "C11.1", "C12.1",
+            "C41.1", "C11.1", "C12.1",
             "R25.1", "R38.1", "R22.1",
             "Q12.2",               # interlock P-FET source: no +3V3 (flat cell) = no inhibit
         ],
@@ -86,40 +86,40 @@ NETS = {
         ],
         "VBAT_RAW": ["BT1.1", "D13.1", "D5.3", "R_DW1.1"],
         # --- 1S protection (DW01A + FS8205A) between cell- and system GND ---
-        "BATT_N": ["BT1.2", "Q6.2", "Q6.3", "U13.6", "C_DW.2"],
-        "DW_VCC": ["R_DW1.2", "U13.5", "C_DW.1"],
+        "BATT_N": ["BT1.2", "Q6.2", "Q6.3", "U13.6", "C38.2"],
+        "DW_VCC": ["R_DW1.2", "U13.5", "C38.1"],
         "DW_OD": ["U13.1", "Q6.4"],
         "DW_OC": ["U13.3", "Q6.5"],
-        "DW_CS": ["U13.2", "R_CS_DW.1"],
+        "DW_CS": ["U13.2", "R58.1"],
         "DW_D": ["Q6.1", "Q6.8"],
         "D5_GATE": ["D5.1", "R31.1"],
         # --- MT3608B boost + Q3/Q4 disconnect ---
         "VLOOP_L": ["Q3.3", "L1.1"],
         "Q3_GATE": ["Q3.1", "R29.2", "Q4.3"],
         "VBOOST_EN": ["U8.4", "Q4.1", "R27.1"],
-        "VLOOP_SW": ["U8.1", "L1.2", "D15.2", "C_BST.2"],
-        "MT_BST": ["U8.6", "C_BST.1"],   # pin 6 possibly NC — see report
+        "VLOOP_SW": ["U8.1", "L1.2", "D15.2", "C43.2"],
+        "MT_BST": ["U8.6", "C43.1"],   # pin 6 possibly NC — see report
         "MT_FB": ["U8.3", "R23.2", "R24.1"],
         "VLOOP": ["D15.1", "C20.1", "C22.1", "R23.1", "D11.1"],
         # --- CN3791 solar charger (integrated buck switch, 1S 4.2 V CV) ---
         "VSOLAR_IN": ["J12.1", "D14.1", "D6.2"],
         "VSOLAR": [
             "D6.1", "D8.1", "U7.9", "C17.1", "C21.1", "R20.1",
-            "C_VG.2", "M_SOLAR.2", "R_DRV.1",
-            "R_NT1.1", "R_NT2.1", "R_PU.1", "U14.8", "C_NTC.1",
+            "C40.2", "Q14.2", "R62.1",
+            "R_NT1.1", "R_NT2.1", "R59.1", "U14.8", "C39.1",
         ],
         "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3"],
         # --- solar cold-charge cutoff (LM393, solar-powered, zero night draw) ---
-        "NTC_T": ["R_NT1.2", "RT_SOLAR.1", "U14.3", "R_HYS.2"],
+        "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2"],
         "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2", "U14.6"],
-        "NTC_OUT": ["U14.1", "R_PU.2", "R_HYS.1", "Q7.1"],
-        "CN_VG": ["U7.1", "C_VG.1"],
-        "CN_DRV": ["U7.10", "M_SOLAR.1", "R_DRV.2"],
-        "SOLAR_SW": ["M_SOLAR.3", "D16.2"],
-        "SOLAR_FW": ["D16.1", "D_SOLAR.1", "L_SOLAR.1"],
-        "CN_CS": ["L_SOLAR.2", "R19.1", "U7.8"],
-        "CN_COM": ["U7.5", "C_COM.1"],
-        "COM_RC": ["C_COM.2", "R_COM.1"],
+        "NTC_OUT": ["U14.1", "R59.2", "R63.1", "Q7.1"],
+        "CN_VG": ["U7.1", "C40.1"],
+        "CN_DRV": ["U7.10", "Q14.1", "R62.2"],
+        "SOLAR_SW": ["Q14.3", "D16.2"],
+        "SOLAR_FW": ["D16.1", "D21.1", "L4.1"],
+        "CN_CS": ["L4.2", "R19.1", "U7.8"],
+        "CN_COM": ["U7.5", "C42.1"],
+        "COM_RC": ["C42.2", "R60.1"],
         "/CHRG_SOLAR": ["U7.3", "R25.2", "D7.1", "Q12.1"],
         "D7_A": ["D7.2", "R22.2"],
         # --- USB input + TP4056 linear charger ---
@@ -128,7 +128,7 @@ NETS = {
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
         "CC2": ["J13.B5", "R51.1"],
-        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4", "R_NTC.1",
+        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4", "R64.1",
                  "R57.1"],          # TP4056 CE pull-up
         # --- charger interlock (design change #24): solar charging disables the
         # TP4056. /CHRG_SOLAR low -> Q12 (P-FET from +3V3) on -> CHG_INH high ->
@@ -136,8 +136,8 @@ NETS = {
         # Q12 cannot turn on, so USB charging always works.
         "CHG_INH": ["Q12.3", "Q13.1", "R56.1"],
         "USB_CE": ["U12.8", "Q13.3", "R57.2"],
-        "USB_NTC": ["U12.1", "RT1.1", "R_NTC.2"],
-        "USB_PROG": ["U12.2", "R_PROG.1"],
+        "USB_NTC": ["U12.1", "RT1.1", "R64.2"],
+        "USB_PROG": ["U12.2", "R65.1"],
         "/CHRG_USB": ["U12.7", "R38.2"],
         # --- battery divider high-side switch (rest of chain in sensors) ---
         "Q5_GATE": ["Q5.1", "R16.2"],
@@ -197,7 +197,7 @@ NETS = {
             "U10.1", "U10.4", "U10.6", "U10.9", "C37.2",   # MAX17048 CTG, GND, QSTRT, EP
         ],
         "+3V3": [
-            "FB1.1", "R_DRDY.1", "R6.1", "R28.1",
+            "FB1.1", "R61.1", "R6.1", "R28.1",
             "D1.4", "D12.4",
             "J7.1",
         ],
@@ -208,7 +208,7 @@ NETS = {
         # cell; CELL is not internally connected on the MAX17048 (tied to VBAT
         # as in the datasheet application), C37 = the 0.1 uF VDD bypass.
         "VBAT": ["U10.3", "U10.2", "C37.1"],
-        "ADS_DRDY": ["U9.2", "R_DRDY.2"],
+        "ADS_DRDY": ["U9.2", "R61.2"],
         # Loop current limiters (design change #21): per channel a PNP pass
         # transistor (BCP53-16, SOT-223 1=B 2=C 3=E 4=C tab — Nexperia and
         # onsemi confirmed; SOT-89 BCX53 pinouts vary by vendor) with a 22R
