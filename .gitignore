@@ -22,6 +22,7 @@ hardware/pcb/*.net
 hardware/pcb/pcbway_*.csv
 hardware/pcb/pcbway_*.md
 hardware/pcb/pcbway_production/
+hardware/pcb/footprint_renders/
 
 # Downloaded KiCad libraries
 hardware/pcb/kicad-libs/
