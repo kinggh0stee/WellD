@@ -458,7 +458,6 @@ components/zigbee/       esp-zigbee-lib wrapper, OTA client, BDB commissioning t
 components/welld_core/   pure helpers (rate-of-change, adaptive sleep, ZCL encoding)
 zigbee2mqtt/welld.js     external converter for Zigbee2MQTT
 hardware/pcb/            KiCad 10 project: schematic, BOM, layout rules, check scripts (start at hardware/pcb/README.md)
-hardware/pcb_old/        archived first attempt (reference only)
 hardware/case/           (planned) OpenSCAD enclosure — not created yet; designed after board layout
 test/sensor/             on-device Unity tests (1-Wire, NVS round-trips)
 test/welld_core/         on-device Unity tests (rate, sleep, ZCL helpers)
