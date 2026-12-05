@@ -18,12 +18,10 @@ hardware/pcb/*.bak
 hardware/pcb/*.zip
 hardware/pcb/*.net
 
-# Intermediate build artifact from generate_kicad.py netlist pipeline
-hardware/pcb/welld_netlist.xml
-
 # PCBWay manufacturing exports
 hardware/pcb/pcbway_*.csv
 hardware/pcb/pcbway_*.md
+hardware/pcb/pcbway_production/
 
 # Downloaded KiCad libraries
 hardware/pcb/kicad-libs/
