@@ -141,7 +141,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.2,
+        "min_clearance": 0.15,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
@@ -210,10 +210,13 @@
         }
       ],
       "track_widths": [
+        0.0,
         0.2,
+        0.3,
         0.4,
+        0.5,
         0.8,
-        1.5
+        1.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -243,12 +246,16 @@
       },
       "via_dimensions": [
         {
-          "diameter": 0.8,
-          "drill": 0.4
+          "diameter": 0.0,
+          "drill": 0.0
         },
         {
-          "diameter": 1.0,
-          "drill": 0.6
+          "diameter": 0.6,
+          "drill": 0.3
+        },
+        {
+          "diameter": 0.8,
+          "drill": 0.4
         }
       ],
       "zones_allow_external_fillets": false
@@ -528,11 +535,27 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
+        "track_width": 0.2,
         "tuning_profile": "",
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "clearance": 0.2,
+        "name": "Power",
+        "priority": -1,
+        "track_width": 0.5,
+        "via_diameter": 0.8,
+        "via_drill": 0.4
+      },
+      {
+        "clearance": 0.2,
+        "name": "Loop",
+        "priority": -1,
+        "track_width": 0.4,
+        "via_diameter": 0.8,
+        "via_drill": 0.4
       }
     ],
     "meta": {
@@ -540,7 +563,84 @@
     },
     "net_colors": {},
     "netclass_assignments": {},
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBAT_RAW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/BATT_N"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VUSB"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VUSB_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VSOLAR"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VSOLAR_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/SOLAR_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/SOLAR_FW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/CN_CS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VLOOP"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/VLOOP_SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/power/VLOOP_L"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Loop",
+        "pattern": "/VLOOP_CH2"
+      },
+      {
+        "netclass": "Loop",
+        "pattern": "/sensors/LOOP_PWR_CH1"
+      },
+      {
+        "netclass": "Loop",
+        "pattern": "/sensors/LOOP_PWR_CH2"
+      },
+      {
+        "netclass": "Loop",
+        "pattern": "/sensors/LIM_E_CH1"
+      },
+      {
+        "netclass": "Loop",
+        "pattern": "/sensors/LIM_E_CH2"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

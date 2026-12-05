@@ -1,0 +1,8 @@
+(version 1)
+
+# U9 ADS1115 (VSSOP-10, 0.5 mm pitch): its pads sit 0.15 mm apart, below the
+# 0.2 mm Default clearance. Allow 0.15 mm only between U9's own pads; every
+# other pair keeps its netclass clearance. Board minimum is 0.15 mm to match.
+(rule "U9 fine-pitch pads"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U9') && B.memberOfFootprint('U9')")
+	(constraint clearance (min 0.15mm)))
