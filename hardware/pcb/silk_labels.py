@@ -68,6 +68,9 @@ FIXED = {
     ("SJ5", "ref"): (3.6, 0.0, 1.0, 1.0, 0),
     ("TP13", "ref"): (3.7, 0.0, 1.0, 1.0, 0),
     ("TP13", "value"): (1.5, 1.95, 0.8, 0.7, 0),
+    # C45 (D1's VCC bypass) sits in a 2.7 mm gap between the C4/C6 footprints
+    # below D1; its label goes just under it, before D20's label is placed.
+    ("C45", "ref"): (0.0, 1.35, 0.8, 0.8, 0),
 }
 
 

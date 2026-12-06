@@ -61,7 +61,13 @@ TITLE_BLOCK = {"title": "WellD Well-Level Monitor", "rev": "A", "date": "2026-12
 def build(board):
     old = [g for g in board.Groups() if g.GetName() == GROUP]
     for g in old:
-        for it in list(g.GetItems()):
+        items = list(g.GetItems())
+        # Ungroup first: removing an item that still belongs to a group leaves
+        # the board in a state where FindFootprintByReference() returns an
+        # unusable object (seen on KiCad 10.0.8 when re-running this script).
+        for it in items:
+            g.RemoveItem(it)
+        for it in items:
             board.Remove(it)
         board.Remove(g)
 
