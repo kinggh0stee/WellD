@@ -42,7 +42,7 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 | 4 | TP4056 charges at ≈580 mA (R65 2 kΩ) without thermal fold-back inside the enclosure | ≈0.8 W linear dissipation at mid-charge; the pour size is an estimate |
 | 5 | Sleep current ≈ 27–32 µA at 4.2 V: ESP32-C6 deep sleep ≈7 µA + RT9080 ≈2 µA + MAX17048 hibernate ≈4 µA + CN3791 BAT/CSP ≈9 µA + DW01A ≈3 µA + TP4056 BAT leak < 2 µA + ADS1115/DS18B20 ≈1.5 µA + FS8205A/TVS leakage. Flag anything above ≈37 µA | battery budget |
 | 6 | Charger interlock: with USB plugged in and the panel charging (TP14 low), the TP4056 is off (TP15 high, no USB charge current); cover the panel → USB charging resumes. With the cell below the DW01A cut-off (+3V3 absent), USB charging starts even with the panel connected | design change #24: solar priority, and a flat cell can never lock out USB |
-| 7 | NTC cut-offs: TP4056 stops outside RT1's computed +8…+44 °C window; the LM393 cutoff clamps solar charging below ≈+2 °C (release ≈+4 °C) with zero charge current while clamped | outdoor Li-ion; thresholds are computed |
+| 7 | NTC cut-offs: TP4056 stops outside RT1's computed +8…+44 °C window; the LM2903 cutoff clamps solar charging below ≈+2 °C (release ≈+4 °C) with zero charge current while clamped | outdoor Li-ion; thresholds are computed |
 | 8 | MT3608B EN-low shutdown < 1 µA; VLOOP 15.1–16.7 V (15.88 V nominal) from VBAT 3.2–4.2 V | sleep budget; boost ratio up to ≈5× at a low cell |
 | 9 | CN3791 charge current ≈500 mA at R19 = 0.24 Ω; L4 stays out of saturation | sense formula and Isat margin from the datasheet |
 | 10 | Loop reading vs a calibrator (4 / 12 / 20 mA) within the shunt's 0.1 %; SMAJ5.0A leakage invisible on the shunt | D9/D10 choice |

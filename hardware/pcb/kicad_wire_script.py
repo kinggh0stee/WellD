@@ -109,7 +109,7 @@ NETS = {
             "R_NT1.1", "R_NT2.1", "R59.1", "U14.8", "C39.1",
         ],
         "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3"],
-        # --- solar cold-charge cutoff (LM393, solar-powered, zero night draw) ---
+        # --- solar cold-charge cutoff (LM2903, solar-powered, zero night draw) ---
         "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2"],
         "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2", "U14.6"],
         "NTC_OUT": ["U14.1", "R59.2", "R63.1", "Q7.1"],
@@ -284,7 +284,7 @@ NC_PINS = {
         "U7.4",    # CN3791 /DONE — no spare GPIO (pad available for a TP)
         "U12.6",   # TP4056 /STDBY — unused (only /CHRG is monitored)
         "U13.4",   # DW01A TD (test/delay pin — float per every reference design)
-        "U14.7",   # LM393 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
+        "U14.7",   # LM2903 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
     ],
     "mcu": [
         "U6.9",    # GPIO4 — spare (the charger interlock is in hardware: Q12/Q13 on the power sheet)

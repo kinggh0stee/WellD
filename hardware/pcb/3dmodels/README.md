@@ -1,14 +1,23 @@
 # 3D models
 
-STEP models used by the board that KiCad 10's own 3D library does not ship.
+STEP models for parts whose model KiCad 10's own 3D library lacks or only approximates. Paths are `${KIPRJMOD}/3dmodels/…` so the 3D view works from any clone.
 
-| File | Used by | Source |
-|---|---|---|
-| `ESP32-C6-MINI-1.STEP` | U6 (fitted, shown) | Espressif, [`espressif/kicad-libraries`](https://github.com/espressif/kicad-libraries) `3dmodels/espressif.3dshapes/` |
-| `ESP32-C6-MINI-1U.STEP` | U6 (external-antenna build, hidden) | same |
+| File | Used by | Source | Offset (x, y, z) mm | Rotation z |
+|---|---|---|---|---|
+| `ESP32-C6-MINI-1.STEP` | U6 (shown) | Espressif, [`espressif/kicad-libraries`](https://github.com/espressif/kicad-libraries) | (−6.55, −5.6, 0.5) | 0 |
+| `ESP32-C6-MINI-1U.STEP` | U6 (external-antenna build, hidden) | same | (−6.75, 1.5, −8.45), rot x −90 | 0 |
+| `HRO_TYPE-C-31-M-12.step` | J13 | LCSC/EasyEDA, C165948 | (0, −1.575, 0) | 180 |
+| `Vishay_IFSC1515AH.step` | L1 | LCSC/EasyEDA, C844955 | 0 | 0 |
+| `LUTE_1812L.step` | F2 | LCSC/EasyEDA, C19078727 | 0 | 0 |
+| `Maxim_TDFN-8_2x2mm.step` | U10 | LCSC/EasyEDA, C2682616 | 0 | 90 |
+| `TopPower_ESOP-8.step` | U12 | LCSC/EasyEDA, C16581 | 0 | 0 |
+| `MYOUNG_BH-18650-B1BA002.step` | BT1 | LCSC/EasyEDA, C2988620 | 0 | −90 |
+| `DEGSON_15EDGRC-3.5-02P.step` | J12 | LCSC/EasyEDA, C5160225 | (1.75, −3.35, 0) | 180 |
 
-U6 uses KiCad's `RF_Module:ESP32-C6-MINI-1` footprint, whose pads sit 2.7 mm higher than in Espressif's own footprint, so the model offsets differ from Espressif's: MINI-1 (−6.55, −5.6, 0.5), MINI-1U (−6.75, 1.5, −8.45) rotated −90° about X. Paths are `${KIPRJMOD}/3dmodels/…` so the 3D view works from any clone.
+Every placement was checked in a `kicad-cli pcb render`: IC pin-1 dimples sit at the footprint's pin-1 marker, J13's contacts land on their pads, and J12's body fills its outline. BT1's model puts its locating peg in the footprint's NPTH hole and its moulded "+" at pad 1, which agrees with the footprint. LCSC's own BT1 footprint numbers the pads the other way round, so don't copy pad numbers from it.
 
-Running *Update Footprints from Library* on U6 resets its model to KiCad's missing `ESP32-C6-MINI-1.step`; re-apply these entries afterwards.
+The DEGSON 3-pin header (J4–J7, C5160226) has no LCSC model; those keep KiCad's Phoenix MC 1,5/3-G-3,5 model, whose outline is within 0.11 mm.
 
-For other projects, install **Espressif KiCad Library** from KiCad's Plugin and Content Manager instead: it carries every Espressif module's symbol, footprint and model.
+*Update Footprints from Library* resets a footprint's model to the library's; re-apply these entries afterwards. In KiCad a positive z rotation turns the model clockwise seen from above.
+
+For other projects, install **Espressif KiCad Library** from KiCad's Plugin and Content Manager.

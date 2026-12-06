@@ -103,11 +103,11 @@ These components must land on a specific board edge:
 - C40 (100nF) within **2mm** of VG (1), returned to **VCC** (✅ datasheet-verified)
 - Gate drive DRV (10) → Q14 gate: short, ≤10mm; R62 (300k) gate–source at the FET
 - C42 (220nF) + R60 (120Ω) within **5mm** of COM (5), ground end to quiet analog ground
-- RT2 (revived for the LM393 cutoff): thermistor body thermally coupled to the **cell/carrier**, wired stub or cell-adjacent placement — same rule as RT1; keep the NTC pair away from switching nodes
+- RT2 (revived for the LM2903 cutoff): thermistor body thermally coupled to the **cell/carrier**, wired stub or cell-adjacent placement — same rule as RT1; keep the NTC pair away from switching nodes
 - The heat now lives in Q14/D16/D21, not U7 — the Group D pour under U7 shrinks in importance; give Q14 a modest copper spread instead
 
 ### Group N — Solar cold-charge cutoff (NEW 2026-07-19)
-`U14 (LM393), RT2, R_NT1, R_NT2, R_NT3, R59, R63, C39, Q7`
+`U14 (LM2903), RT2, R_NT1, R_NT2, R_NT3, R59, R63, C39, Q7`
 - Small-signal analog: place near U7's MPPT corner (Q7 drain lands on the MPPT_REF node — keep that trace short)
 - C39 within **2mm** of U14 VCC (8)
 - Divider nodes NTC_T / NTC_REF away from SOLAR_SW/SOLAR_FW switching copper (≥2 mm)
@@ -120,7 +120,7 @@ These components must land on a specific board edge:
 - R58's GND end on the **system** side (P−), R_DW1/C38 referenced to BATT_N — do not mix the two grounds around U13; the DW01A senses the FET-pair drop between them
 - D13 (SMAJ5.0A) within **5mm** of BT1 cell+ tab
 - D5 and R31 between D13 and VBAT rail — R31 within **2mm** of D5 gate
-- RT1 (USB-path TEMP window) and RT2 (solar-path LM393 cutoff) both thermally coupled to the carrier/cell body
+- RT1 (USB-path TEMP window) and RT2 (solar-path LM2903 cutoff) both thermally coupled to the carrier/cell body
 
 ### Group K2 — MAX17048 fuel gauge (design change #24)
 `U10, C37`

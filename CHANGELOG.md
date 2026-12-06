@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Hardware (2026-12-06 — PCB layout)
+- **U14 LM393 → LM2903** (onsemi LM2903DR2G, C57474; same pinout and SOIC-8): U14 is the solar cold-charge cutoff, so it has to work below 0 °C, and the LM393 is only rated 0…+70 °C. The LM2903 is rated −40…+105 °C.
+- **3D models for every fitted part:** LCSC models for J13, L1, F2, U10, U12, BT1 and J12 in `hardware/pcb/3dmodels/` (placements in its README). BT1's model confirms the footprint's polarity.
 - **Layout started** on `hardware/pcb/welld.kicad_pcb`: 100 × 90 mm, four M3 holes, net classes Power (0.5 mm) and Loop (0.4 mm), autorouted locally with Freerouting at full widths, GND pours on both layers (none under L1 or L4). U6 sits 1.5 mm in from the right edge so its pins 28–30 can escape.
 - **BT1 18650 holder: Keystone 1042 → MYOUNG BH-18650-B1BA002** (C2988620, $1.47, in stock at LCSC) on a new project footprint `WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650` drawn from MYOUNG drawing WD-CP-0088: 7.77 × 7.35 mm pads and its own Ø2.40 mm locating hole. The earlier note that it did not fit (82.6 mm pitch) was wrong — the drawing gives 79.26 ± 0.30 mm; the pads stay on the Keystone's 79.38 mm centres. Removes the last part that needed PCBWay global sourcing.
 

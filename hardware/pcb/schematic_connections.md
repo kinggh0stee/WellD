@@ -14,7 +14,7 @@ If the sheets and this document ever disagree, treat it as a bug and reconcile.
 - **power rails** (`GND`, `+3V3`, `+3V3_ADS`, `VBAT`, `VBAT_RAW`, `VLOOP`, `VUSB`, `VUSB_IN`, `VSOLAR`, `VSOLAR_IN`) → **global labels** (`PWR_FLAG` symbols drive ERC on GND / +3V3 / +3V3_ADS / VUSB / VSOLAR);
 - **cross-sheet signals** → **hierarchical labels** + matching sheet pins on `welld.kicad_sch`, joined at the root by stubs + local labels;
 - **sheet-local nets** → local labels;
-- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **LM393 OUT2** (second comparator unused, inputs parked), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **D12 I/O2**;
+- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **LM2903 OUT2** (second comparator unused, inputs parked), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **D12 I/O2**;
 - **stacked pins** (the module's GND pads, the USB-C B-row mirrors) share one stub + label.
 
 **Convention:** connections below are given by **pin name** (as printed on the symbol); the pin numbers are in [Symbol pin-number verification](#symbol-pin-number-verification).
@@ -150,9 +150,9 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | Q6 FS8205A | S2 (6,7) | Protection pair system-GND (P−) side |
 | R58 | pin 2 | DW01A CS sense return |
 | R60 | pin 2 | CN3791 COM compensation network low side |
-| RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM393 cutoff — no longer on a charger TEMP pin) |
+| RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM2903 cutoff — no longer on a charger TEMP pin) |
 | R_NT3 | pin 2 | Cold-cutoff reference divider low side |
-| U14 LM393 | GND (4) + IN2+ (5) | Comparator ground; unused IN2+ parked at GND |
+| U14 LM2903 | GND (4) + IN2+ (5) | Comparator ground; unused IN2+ parked at GND |
 | C39 | pin 2 | U14 supply bypass |
 | Q7 | S | MPPT clamp N-FET source |
 | GDT1, GDT2 | pin 2 | GDT coarse surge stage returns (DNF footprints) |
@@ -306,7 +306,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | Q14 AO3407A | S (source) | Buck high-side P-FET input (external stage back — CN3791 is a controller) |
 | R62 (300k) | pin 1 | Gate–source pull-off (pin 2 → CN_DRV / Q14 gate) |
 | C40 (100nF) | pin 2 | VG bypass returns to **VCC**, not GND (pin 1 → U7 VG (1)) — ✅ verified: "connect 100 nF between VG and VCC" |
-| U14 LM393 | VCC (8) | Cold-cutoff comparator supply — **solar-powered: zero draw at night** (C39 100 nF at pin) |
+| U14 LM2903 | VCC (8) | Cold-cutoff comparator supply — **solar-powered: zero draw at night** (C39 100 nF at pin) |
 | R_NT1, R_NT2, R59 | pin 1 | Cold-cutoff divider tops / OUT1 pull-up |
 | C17 (10µF **35V**), C21 (100nF 50V) | pin 1 | VIN filters |
 | R20 | pin 1 | MPPT divider high side (senses CN3791 VIN node) |
@@ -341,9 +341,9 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 
 **Charge current** (✅ verified): I_CH = 120 mV / R_CS = 120 mV / 0.24 Ω = **500 mA** (design change #24 — the original brief's figure; it was 1.2 A with 0.1 Ω). R19: 0.24 Ω 1 % 1206, RALEC RTT06R240FTP (P ≈ 0.06 W). Switching frequency 300 kHz.
 
-> The CN3791 has no TEMP/NTC pin, so solar charging gets its cold-charge protection from the discrete LM393 cutoff in the next section (added 2026-07-19 — it resolved old blocker #10f).
+> The CN3791 has no TEMP/NTC pin, so solar charging gets its cold-charge protection from the discrete LM2903 cutoff in the next section (added 2026-07-19 — it resolved old blocker #10f).
 
-### Solar cold-charge cutoff (U14 LM393 — NEW 2026-07-19, resolves #10f)
+### Solar cold-charge cutoff (U14 LM2903 — NEW 2026-07-19, resolves #10f)
 
 The CN3791 has no TEMP pin, so cold-charge protection is discrete. **Powered from VSOLAR**: at night the whole circuit is dead (D6 blocks the battery; D16 blocks the FET-body back-feed), so it costs **zero** sleep current; in daylight its ~1 mA is free panel power. Both dividers are ratiometric to VSOLAR, so the temperature threshold is independent of panel voltage (valid for VSOLAR ≳ 3 V — below the CN3791's own 4.5 V UVLO anyway).
 
@@ -351,14 +351,14 @@ Operation: cold → RT2 resistance rises → NTC_T > NTC_REF → OUT1 releases (
 
 | Component | Pin | Connection |
 |-----------|-----|------------|
-| U14 LM393 | VCC (8) / GND (4) | VSOLAR / GND; C39 100 nF at VCC. Industry-universal dual-comparator pinout (OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8) — confirm on the vendor DS at order time |
+| U14 LM2903 | VCC (8) / GND (4) | VSOLAR / GND; C39 100 nF at VCC. Industry-universal dual-comparator pinout (OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8) — confirm on the vendor DS at order time |
 | U14 | IN1+ (3) | NTC_T: VSOLAR → R_NT1 (30 k) → node → RT2 (10 k B3950, thermally coupled to the **cell**) → GND. 30 k ≈ NTC at +2 °C |
 | U14 | IN1− (2) | NTC_REF: VSOLAR → R_NT2 (100 k) → node → R_NT3 (100 k) → GND (0.5·VSOLAR) |
 | U14 | OUT1 (1) | NTC_OUT: R59 (100 k → VSOLAR) pull-up; → Q7 gate; R63 (330 k) positive feedback to NTC_T |
 | U14 | IN2+ (5) / IN2− (6) / OUT2 (7) | Unused half: IN2+ → GND, IN2− → NTC_REF (defined state, in common-mode range), OUT2 **NC** |
 | Q7 AO3400A | G / D / S | NTC_OUT / **MPPT_REF** / GND — clamps the MPPT divider mid-point below the 1.205 V reference when cold. Note: Vgs ≈ VSOLAR (≤10 V worst case) vs the AO3400A ±12 V abs max — acceptable; revisit if a >6 V-nominal panel is ever specified |
 
-Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM393 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (fab checklist row 6).
+Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM2903 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (fab checklist row 6).
 
 ### /CHRG_SOLAR
 
@@ -639,7 +639,7 @@ Wiring above uses **pin names**; footprints connect by pin **number**. `footprin
 | welld:TP4056 (U12) | TEMP=1, PROG=2, GND=3, VCC=4, BAT=5, /STDBY=6, /CHRG=7, CE=8, EPAD=9 | NanJing Top Power datasheet REV 2.4 |
 | welld:DW01A (U13) | OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6 | DW01A-G datasheet |
 | welld:FS8205A (Q6) | D=1 & 8 (common), S1=2 & 3, G1=4, G2=5, S2=6 & 7 (TSSOP-8) | Fortune FS8205A datasheet; the fitted HXY 8205A (C5148694) has the same pin order (its datasheet, 2026-12-01) |
-| welld:LM393 (U14) | OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8 | industry-standard dual comparator (onsemi LM393DR2G) |
+| welld:LM393 (U14) | OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8 | industry-standard dual comparator (onsemi LM2903DR2G) |
 | welld:AO3407 (D5, Q3, Q5, Q12, Q14) | G=1, S=2, D=3 | AOS AO3407A SOT-23 |
 | welld:AO3400A (Q2, Q4, Q7, Q13) | G=1, S=2, D=3 | AOS AO3400A SOT-23 (replaced `Device:Q_NMOS`, whose pins are numbered D/G/S, 2026-11-28) |
 | welld:BCP53 (Q8, Q10) | B=1, C=2, E=3 (tab = 2) | Nexperia BCP53-16,115 / onsemi BCP53-16T1G — check any other vendor's datasheet; never substitute an SOT-89 BCX53 (vendor-dependent pinout) |

@@ -1,7 +1,7 @@
 # WellD PCB — Bill of Materials
 
 **Board:** 2-layer, 1.6 mm FR-4, 1 oz copper; outline set at layout (working target ≈100 × 60 mm, driven by the top-side 18650 carrier).
-**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; parts LCSC does not stock in quantity (BT1) go through PCBWay's global sourcing. Single-sided (top) SMT plus THT connectors.
+**Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; every fitted part is stocked at LCSC (2026-12-06). Single-sided (top) SMT plus THT connectors.
 **Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (168 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
 
 **Fit legend:** **DNF** = footprint placed, part not fitted (schematic DNP flag). *Footprint only* = bare pads with no part (test points, solder jumpers) — excluded from the BOM and placement files.
@@ -94,11 +94,11 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR) |
 | R22 | 1k DNF **DNF** | `Resistor_SMD:R_0402_1005Metric` | — | generic | D7 series resistor — DNF by default (fit for bench debug) |
 
-## Solar cold-charge cutoff (LM393)
+## Solar cold-charge cutoff (LM2903)
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| U14 | LM393 | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | LM393DR2G (onsemi) | C7955 | Solar cold-charge cutoff, powered from VSOLAR (zero draw at night) |
+| U14 | LM2903 | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | LM2903DR2G (onsemi, −40…+105 °C) | C57474 | Solar cold-charge cutoff, powered from VSOLAR (zero draw at night) |
 | RT2 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
 | R_NT1 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Cutoff temperature divider top (≈ NTC at +2 °C) |
 | R_NT2 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
@@ -268,11 +268,21 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 | U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: 990 | — (the -N4, C5736265, 2,065, is the −40…+85 °C alternative; the external-antenna -1U-H4, C20627095, has 2,374) |
 | GDT1/GDT2 | LCSC C3659812: not in the snapshot | DNF by default — only needed for site-specific fitting |
 
-Every other fitted part has more than 2,000 in stock; the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L4 (C2044314, 2,857).
+Every other fitted part has more than 2,000 in stock except R23 (Yageo RC0402FR-071M91L, C477599: 1,579; RALEC RTT021914FTH, C166517, 2,039, is the same 1.91 MΩ 1 % 0402 if it runs out) and the DEGSON headers (C5160226: 1,815, C5160225: 1,408); the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L4 (C2044314, 2,857).
+
+### Part audit (2026-12-06)
+
+Every fitted line was checked for rating against its circuit, operating temperature (an outdoor well head: below 0 °C in winter, hot in a sealed box in summer), manufacturer and 3D model.
+
+- **Changed:** U14 LM393 → **LM2903DR2G** (C57474). U14 is the solar cold-charge cutoff, so it must work below freezing; the LM393 is rated 0…+70 °C, the LM2903 −40…+105 °C with the same pinout.
+- **Temperature:** the MLCCs are X5R/X7R (−55 °C), the ICs −40 °C or lower, and BT1 −25 °C, the same as a Li-ion cell's discharge limit. J13 (USB-C, −30 °C) is used only for service.
+- **Ratings confirmed:** R2/R4 (125 mW) dissipate 122 mW at the 35 mA limiter maximum into a shorted sensor, but VLOOP is on for only ~10–100 ms per wakeup, well inside a thin-film resistor's short-time overload. C20 (25 V) on the 16.7 V VLOOP rail meets the 1.2× rule; C22 is a 50 V part. The SMAJ18A on VLOOP stands off 18 V against 16.7 V.
+- **Clones kept:** U13 DW01A (PUOLOP) and Q6 8205A (HXY) are second-source copies of the Fortune parts, which LCSC does not sell. They are the standard pair in 1S packs, both well stocked.
+- **3D models:** every fitted part has one; see `3dmodels/README.md`.
 
 ### PCBWay turnkey BOM
 
-`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (7 THT), about $16 of LCSC-priced parts per board before BT1 and PCBWay's sourcing margin (2026-12-05).
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (6 THT), about $17.80 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06).
 
 ### Cost-down for PCBWay (2026-12-05)
 

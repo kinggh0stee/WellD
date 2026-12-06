@@ -83,7 +83,7 @@ place("D16", 38, 16, 0)         # SS34 series diode (night back-feed block)
 place("R62", 34, 16, 0)       # 300k gate-source pull-off at Q14
 place("C42", 36, 20, 0)       # COM compensation 220nF (series R60)
 place("R60", 38, 20, 0)       # COM compensation 120R to GND
-place("U14", 44, 22, 0)         # LM393 cold-cutoff comparator (solar-powered)
+place("U14", 44, 22, 0)         # LM2903 cold-cutoff comparator (solar-powered)
 place("RT2", 46, 26, 0)    # cutoff NTC (thermally couple to cell/carrier)
 place("R_NT1", 40, 24, 0)       # temp divider top 30k
 place("R_NT2", 42, 26, 0)       # ref divider top 100k
