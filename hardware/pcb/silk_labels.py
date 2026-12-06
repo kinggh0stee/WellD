@@ -26,6 +26,12 @@ What it does, front-side footprints only:
   4. Hides a label that has no free spot. It stays on the fabrication layer
      and in the assembly drawing; PCBWay places parts from the position
      file, not the silkscreen.
+  5. Then gives test points, buttons and solder jumpers a second label with
+     their value (the net or function name: VBAT, RESET, LED_DIS, ...),
+     placed the same way, and hides the labels of fiducials and of the
+     unconnected mounting holes, which nobody needs to find.
+
+silk_field.py runs this after adding the field texts, so normally run that.
 """
 import math
 import sys
@@ -44,6 +50,25 @@ OWN_TOL = 0.15        # a label may be at most this much nearer another part (mm
 OWN_TOL_LOOSE = 0.6   # fallback before hiding a label (still beside its own part)
 TEXT_H_MIN = 0.8      # last resort before hiding: PCBWay's minimum legible text
 STAGES = ((TEXT_H, OWN_TOL), (TEXT_H, OWN_TOL_LOOSE), (TEXT_H_MIN, OWN_TOL), (TEXT_H_MIN, OWN_TOL_LOOSE))
+VALUE_LABELS = ("TP", "SW", "SJ")  # parts whose value is a net or function name
+# A value label sits next to its part's reference label, which already names
+# the part, so before hiding one it may reach a little further out.
+VALUE_STAGES = STAGES + ((TEXT_H_MIN, 1.2),)
+VALUE_MAX_OFF = 3.5
+
+# Hand-placed labels, for a corner where the search can't find a readable
+# arrangement: (reference, "ref" | "value") -> offset from the part's position
+# (dx, dy), text height, text width, angle; mm and degrees. The UART jumpers
+# and the factory-reset pad sit in a narrow column between the ESP32 and the
+# board edge: references to the right, function names above (TP13's below).
+FIXED = {
+    ("SJ4", "value"): (0.6, -2.2, 1.0, 1.0, 0),
+    ("SJ4", "ref"): (3.6, 0.0, 1.0, 1.0, 0),
+    ("SJ5", "value"): (0.6, -2.25, 1.0, 1.0, 0),
+    ("SJ5", "ref"): (3.6, 0.0, 1.0, 1.0, 0),
+    ("TP13", "ref"): (3.7, 0.0, 1.0, 1.0, 0),
+    ("TP13", "value"): (1.5, 1.95, 0.8, 0.7, 0),
+}
 
 
 def _body(f):
@@ -101,7 +126,11 @@ def tidy(board):
                 art.append((it.GetBoundingBox(), it.GetEffectiveShape(S)))
     for it in board.GetDrawings():
         if it.GetLayer() == S:
-            art.append((it.GetBoundingBox(), it.GetEffectiveShape(S)))
+            if it.GetClass() == "PCB_SHAPE" and it.GetShape() == pcbnew.SHAPE_T_RECT:
+                # a drawn box (the serial-number field) keeps labels out of its inside too
+                art.append((it.GetBoundingBox(), _rect(it.GetBoundingBox())))
+            else:
+                art.append((it.GetBoundingBox(), it.GetEffectiveShape(S)))
     # Physical outline (body and pads, no texts, no keep-out areas): labels
     # avoid sitting on another part, and no other part may be nearer.
     outline = {f.GetReference(): _body(f) for f in fps}
@@ -110,7 +139,8 @@ def tidy(board):
 
     tol = [OWN_TOL]
 
-    def free(ref, box):
+    def clear(box):
+        """No pad, no silkscreen artwork or label, inside the board edge."""
         if box.GetLeft() < edge.GetLeft() + MM(EDGE_CLR) or \
                 box.GetRight() > edge.GetRight() - MM(EDGE_CLR) or \
                 box.GetTop() < edge.GetTop() + MM(EDGE_CLR) or \
@@ -124,7 +154,10 @@ def tidy(board):
             if bb.Intersects(box.GetInflated(MM(SILK_CLR))) and sh.Collide(r_pad, MM(SILK_CLR)):
                 return False
         grown = box.GetInflated(MM(SILK_CLR))
-        if any(grown.Intersects(o) for o in placed):
+        return not any(grown.Intersects(o) for o in placed)
+
+    def free(ref, box):
+        if not clear(box):
             return False
         # A label must read as its own part's: no other part may be nearer to it.
         c = box.GetCenter()
@@ -138,29 +171,28 @@ def tidy(board):
         b = f.GetCourtyard(F).BBox() if f.GetCourtyard(F).OutlineCount() else f.GetBoundingBox(False)
         return b.GetWidth() * b.GetHeight()
 
-    moved = hidden = 0
-    for f in sorted(fps, key=area, reverse=True):
-        ref = f.Reference()
-        if ref.GetLayer() != S:
-            continue
-        ref.SetVisible(True)  # a previous run may have hidden it; reconsider every label
-        ref.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_H), MM(TEXT_H)))
-        ref.SetTextThickness(MM(TEXT_W_STROKE))
-        ref.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
-        ref.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
-        ref.SetKeepUpright(True)
+    def place(f, txt, stages=STAGES, max_off=MAX_OFF):
+        """Put one label (reference or value field) of f in its best free spot;
+        hide it when there is none. Returns True when placed."""
+        txt.SetLayer(S)
+        txt.SetVisible(True)  # a previous run may have hidden it; reconsider every label
+        txt.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_H), MM(TEXT_H)))
+        txt.SetTextThickness(MM(TEXT_W_STROKE))
+        txt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+        txt.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        txt.SetKeepUpright(True)
         name = f.GetReference()
         body = bodies.get(name, f.GetBoundingBox(False))
         cx, cy = body.GetCenter().x, body.GetCenter().y
         best = None
-        for size, tol[0] in STAGES:  # 1.0 mm strict, looser, then 0.8 mm
-            ref.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
+        for size, tol[0] in stages:  # 1.0 mm strict, looser, then 0.8 mm
+            txt.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
             for ang in (0, 90):
-                ref.SetTextAngleDegrees(ang)
-                ref.SetPosition(pcbnew.VECTOR2I(cx, cy))
-                tb = ref.GetBoundingBox()
+                txt.SetTextAngleDegrees(ang)
+                txt.SetPosition(pcbnew.VECTOR2I(cx, cy))
+                tb = txt.GetBoundingBox()
                 hw, hh = tb.GetWidth() / 2, tb.GetHeight() / 2
-                n = int(MAX_OFF / STEP)
+                n = int(max_off / STEP)
                 for k in range(n + 1):
                     off = MM(k * STEP)
                     ring = []
@@ -191,23 +223,68 @@ def tidy(board):
                     break  # horizontal fits: don't try vertical
             if best:
                 break
-        if best:
-            _, ang, x, y, box = best
-            ref.SetTextAngleDegrees(ang)
-            ref.SetPosition(pcbnew.VECTOR2I(int(x), int(y)))
-            placed.append(ref.GetBoundingBox())
+        if not best:
+            txt.SetVisible(False)
+            return False
+        _, ang, x, y, box = best
+        txt.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
+        txt.SetTextAngleDegrees(ang)
+        txt.SetPosition(pcbnew.VECTOR2I(int(x), int(y)))
+        placed.append(txt.GetBoundingBox())
+        return True
+
+    def unwanted(f):
+        """Fiducials and bare mounting holes: their labels help nobody."""
+        name = f.GetReference()
+        return name.startswith("FID") or (
+            name.startswith("H") and not any(p.GetNetname() for p in f.Pads()))
+
+    moved = hidden = 0
+    for (name, kind), (dx, dy, h, w, ang) in FIXED.items():
+        f = board.FindFootprintByReference(name)
+        if f is None:
+            continue
+        txt = f.Reference() if kind == "ref" else f.Value()
+        txt.SetLayer(S)
+        txt.SetVisible(True)
+        txt.SetTextSize(pcbnew.VECTOR2I(MM(w), MM(h)))
+        txt.SetTextThickness(MM(TEXT_W_STROKE))
+        txt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+        txt.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        txt.SetKeepUpright(True)
+        txt.SetTextAngleDegrees(ang)
+        p = f.GetPosition()
+        txt.SetPosition(pcbnew.VECTOR2I(p.x + MM(dx), p.y + MM(dy)))
+        if not clear(txt.GetBoundingBox()):
+            print("warning: hand-placed %s %s touches something" % (name, kind))
+        placed.append(txt.GetBoundingBox())
+        moved += 1
+    for f in sorted(fps, key=area, reverse=True):
+        if f.Reference().GetLayer() != S or (f.GetReference(), "ref") in FIXED:
+            continue
+        if unwanted(f):
+            f.Reference().SetVisible(False)
+            continue
+        if place(f, f.Reference()):
             moved += 1
         else:
-            ref.SetVisible(False)
             hidden += 1
+    # Second pass: what a test point, button or jumper is for.
+    for f in sorted(fps, key=area, reverse=True):
+        if f.GetReference().startswith(VALUE_LABELS) and (f.GetReference(), "value") not in FIXED:
+            if place(f, f.Value(), VALUE_STAGES, VALUE_MAX_OFF):
+                moved += 1
+            else:
+                hidden += 1
     return removed, moved, hidden
 
 
-if __name__ == "__main__" and len(sys.argv) > 1:
-    b = pcbnew.LoadBoard(sys.argv[1])
-    print("removed REF**: %d, placed: %d, hidden: %d" % tidy(b))
-    b.Save(sys.argv[1])
-else:
-    b = pcbnew.GetBoard()
-    print("removed REF**: %d, placed: %d, hidden: %d" % tidy(b))
-    pcbnew.Refresh()
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1].endswith(".kicad_pcb"):
+        b = pcbnew.LoadBoard(sys.argv[1])
+        print("removed REF**: %d, placed: %d, hidden: %d" % tidy(b))
+        b.Save(sys.argv[1])
+    else:  # KiCad's scripting console
+        b = pcbnew.GetBoard()
+        print("removed REF**: %d, placed: %d, hidden: %d" % tidy(b))
+        pcbnew.Refresh()
