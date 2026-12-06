@@ -7,7 +7,10 @@ Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_chec
 - [x] Antenna: ESP32-C6-MINI-1U-H4 + U.FL → SMA bulkhead pigtail to an external antenna (2026-12-06); no RF copper on the board, antenna keep-out kept so the MINI-1 still fits
 - [x] BT1: MYOUNG BH-18650-B1BA002 (LCSC C2988620) on the project footprint from its drawing
 - [x] Sourcing: Q6 → HXY 8205A (in stock, same pinout); L4 back in stock; J4–J7 via PCBWay global sourcing
-- [x] GDT1/GDT2 kept as DNF footprints
+- [x] GDT1/GDT2 **fitted** (design change #25, 2026-12-06): 3-electrode TDK T83-A90X to a new EARTH net, with 10 Ω pulse-proof series resistors R70–R73 so the GDT and the TVS coordinate; H5 M4 earth lug, R74 0 Ω GND–EARTH bond
+- [x] Solar hot-charge cutoff on U14's spare comparator (Q15, trip +44.2 °C) — design change #25
+- [x] Every bulk MLCC X7R (−55…+125 °C)
+- [x] Board: **4 layers** (signal / GND / power / signal), **ENIG**, **conformal coating**, outline free (≈115 × 100 mm), cables on the bottom edge and the antenna end at the top (2026-12-06)
 - [x] Original plan restored (design change #24, 2026-12-02): solar-priority charger interlock (Q12/Q13), USB charge ≈580 mA (R65 2 kΩ), solar charge 500 mA (R19 0.24 Ω), RT9080-33GJ5 LDO (2 µA Iq, 600 mA), MAX17048 fuel gauge (U10)
 
 ## 1. First KiCad 10 session
@@ -27,7 +30,10 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 
 ## 3. Order
 
-- [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, R22, GDT1, GDT2, J8, J9** are absent and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
+- [ ] PCBWay board options: **4 layers, 1.6 mm, FR-4 Tg 170 (high-Tg)**, 1 oz outer / 0.5 oz inner copper, **ENIG** (≥ 2 µin gold), green mask, white silkscreen, **vias tented** (covered with mask on both sides, so the coating seals them and no solder wicks into them), IPC Class 2, electrical test
+- [ ] PCBWay assembly options: **conformal coating** (acrylic or silicone; mask-off list: J4–J7, J10, J12, J13, BT1 contacts, SW1/SW2, every TP pad, H1–H5 and the U.FL socket on U6), and THT assembly for GDT1–GDT3, J4–J7, J10 and J12 (or hand-solder them); BT1 is SMD with two unplated locating pegs
+- [ ] Three global fiducials (FID1–FID3) are on the board for the pick-and-place camera — confirm PCBWay sees them in the CPL
+- [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT3 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
 - [ ] Off-board items: DEGSON field plugs, the 18650 cell, the U.FL → SMA bulkhead pigtail and the 2.4 GHz antenna (BOM → *Not on the board*)
@@ -42,10 +48,10 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 | 4 | TP4056 charges at ≈580 mA (R65 2 kΩ) without thermal fold-back inside the enclosure | ≈0.8 W linear dissipation at mid-charge; the pour size is an estimate |
 | 5 | Sleep current ≈ 27–32 µA at 4.2 V: ESP32-C6 deep sleep ≈7 µA + RT9080 ≈2 µA + MAX17048 hibernate ≈4 µA + CN3791 BAT/CSP ≈9 µA + DW01A ≈3 µA + TP4056 BAT leak < 2 µA + ADS1115/DS18B20 ≈1.5 µA + FS8205A/TVS leakage. Flag anything above ≈37 µA | battery budget |
 | 6 | Charger interlock: with USB plugged in and the panel charging (TP14 low), the TP4056 is off (TP15 high, no USB charge current); cover the panel → USB charging resumes. With the cell below the DW01A cut-off (+3V3 absent), USB charging starts even with the panel connected | design change #24: solar priority, and a flat cell can never lock out USB |
-| 7 | NTC cut-offs: TP4056 stops outside RT1's computed +8…+44 °C window; the LM2903 cutoff clamps solar charging below ≈+2 °C (release ≈+4 °C) with zero charge current while clamped | outdoor Li-ion; thresholds are computed |
+| 7 | NTC cut-offs: TP4056 stops outside RT1's computed +8…+44 °C window; the LM2903 clamps solar charging below ≈+2 °C (release ≈+4 °C) and above ≈+44 °C (release ≈+41.5 °C) with zero charge current while clamped — heat RT2 with a hot-air pencil set low, or swap it for a 4.3 kΩ resistor | outdoor Li-ion; thresholds are computed (#25) |
 | 8 | MT3608B EN-low shutdown < 1 µA; VLOOP 15.1–16.7 V (15.88 V nominal) from VBAT 3.2–4.2 V | sleep budget; boost ratio up to ≈5× at a low cell |
 | 9 | CN3791 charge current ≈500 mA at R19 = 0.24 Ω; L4 stays out of saturation | sense formula and Isat margin from the datasheet |
-| 10 | Loop reading vs a calibrator (4 / 12 / 20 mA) within the shunt's 0.1 %; SMAJ5.0A leakage invisible on the shunt | D9/D10 choice |
+| 10 | Loop reading vs a calibrator (4 / 12 / 20 mA) within the shunt's 0.1 %; SMAJ5.0A and GDT leakage invisible on the shunt; R74 0 Ω bridges GND to H5 (< 0.1 Ω) | D9/D10 choice; earth bond (#25) |
 | 11 | ADS1115 AIN2 reads correctly up to a 4.2 V cell (÷2 divider, ±4.096 V range) | clipping at full charge was a past failure |
 | 12 | Protection trip and recovery: cell isolated below ≈2.4 V and recovers on a charger; over-current trip; a reversed cell is blocked by D5 | DW01A/FS8205A path |
 | 13 | USB console and flashing work with the USB-C plug in **both** orientations | B-row data pins wired 2026-11-28 |

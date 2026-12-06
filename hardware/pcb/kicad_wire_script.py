@@ -57,7 +57,8 @@ NETS = {
         "GND": [
             "U1.2",                # RT9080 GND (TSOT-23-5: 1=VIN 2=GND 3=EN 4=NC 5=VOUT)
             "U7.2", "U8.2", "U12.3", "U12.9",
-            "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "U14.5", "C39.2", "Q7.2",
+            "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "C39.2", "Q7.2",
+            "R68.2", "Q15.2",   # solar hot cutoff (2026-12-06)
             "D21.2",           # catch Schottky anode
             "R24.2", "R21.2", "R27.2", "R31.2",
             "R50.2", "R51.2",
@@ -106,12 +107,17 @@ NETS = {
             "D6.1", "D8.1", "U7.9", "C17.1", "C21.1", "R20.1",
             "C40.2", "Q14.2", "R62.1",
             "R_NT1.1", "R_NT2.1", "R59.1", "U14.8", "C39.1",
+            "R66.1", "R67.1",   # hot-cutoff pull-up / reference top
         ],
-        "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3"],
+        "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3", "Q15.3"],   # Q7 cold clamp, Q15 hot clamp
         # --- solar cold-charge cutoff (LM2903, solar-powered, zero night draw) ---
-        "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2"],
-        "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2", "U14.6"],
+        "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2", "U14.6"],   # IN1+ cold, IN2- hot
+        "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2"],
         "NTC_OUT": ["U14.1", "R59.2", "R63.1", "Q7.1"],
+        # Solar hot-charge cutoff (2026-12-06): comparator B trips at +44.2 C and
+        # releases at +41.5 C (R69 hysteresis); Q15 clamps MPPT_REF like Q7.
+        "NTC_HOT": ["U14.5", "R67.2", "R68.1", "R69.2"],
+        "NTC_HOT_OUT": ["U14.7", "R66.2", "R69.1", "Q15.1"],
         "CN_VG": ["U7.1", "C40.1"],
         "CN_DRV": ["U7.10", "Q14.1", "R62.2"],
         "SOLAR_SW": ["Q14.3", "D16.2"],
@@ -185,13 +191,13 @@ NETS = {
         "GND": [
             "U9.3", "U9.1",        # ADDR -> GND = I2C addr 0x48
             "C23.2", "C24.2",
-            "C3.2", "C4.2", "C5.2", "C6.2", "C7.2", "C8.2",
+            "C3.2", "C4.2", "C5.2", "C6.2", "C8.2",
             "C34.2", "C35.2",
             "D1.1", "D12.1",
             "D9.2", "D10.2",
             "R2.2", "R4.2", "R8.2", "R26.2",
             "Q2.2", "J4.3", "J5.3", "J6.3", "J7.3",
-            "GDT1.2", "GDT2.2",   # GDT coarse surge stage returns (DNF)
+            "R74.1",              # GND-EARTH bond (0R, fitted; remove to float the board)
             "R53.2", "R55.2", "D18.2", "D20.2",   # loop limiters (design change #21)
             "U10.1", "U10.4", "U10.6", "U10.9", "C37.2",   # MAX17048 CTG, GND, QSTRT, EP
         ],
@@ -219,26 +225,40 @@ NETS = {
         "VLOOP": ["R52.1", "Q9.2", "D17.1"],
         "LIM_E_CH1": ["R52.2", "Q8.3", "Q9.1"],
         "LIM_B_CH1": ["Q8.1", "Q9.3", "R53.1"],
-        "LOOP_PWR_CH1": ["J4.1", "Q8.2", "D17.2", "D18.1"],
+        "LOOP_PWR_CH1": ["R70.2", "Q8.2", "D17.2", "D18.1"],
         "LIM_E_CH2": ["R54.2", "Q10.3", "Q11.1"],
         "LIM_B_CH2": ["Q10.1", "Q11.3", "R55.1"],
-        "LOOP_PWR_CH2": ["J5.1", "Q10.2", "D19.2", "D20.1"],
+        "LOOP_PWR_CH2": ["R72.2", "Q10.2", "D19.2", "D20.1"],
         # CH1 4-20 mA chain (LOOP+ via the CH1 limiter above)
-        "LOOP_TERM_CH1": ["J4.2", "D9.1", "R2.1", "C34.1", "R3.1", "GDT1.1"],
+        "LOOP_TERM_CH1": ["R71.2", "D9.1", "R2.1", "C34.1", "R3.1"],
         "ADC_CH0": ["U9.4", "R3.2", "C3.1", "C4.1", "D1.2"],
         # CH2 4-20 mA chain (loop power gated by SJ2 on interfaces sheet, then
         # the CH2 limiter above)
         "VLOOP_CH2": ["R54.1", "Q11.2", "D19.1"],   # D19 after SJ2: open SJ2 still isolates J5
-        "LOOP_TERM_CH2": ["J5.2", "D10.1", "R4.1", "C35.1", "R5.1", "GDT2.1"],
+        "LOOP_TERM_CH2": ["R73.2", "D10.1", "R4.1", "C35.1", "R5.1"],
         "ADC_CH1": ["U9.5", "R5.2", "C5.1", "C6.1", "D1.3"],
+        # Coordinated surge stage (2026-12-06): field terminal -> 3-electrode
+        # GDT to EARTH -> 10R pulse-proof series resistor -> the TVS on the
+        # inner net. The resistor lets the voltage at the terminal rise to the
+        # GDT spark-over while the TVS clamps; without it the TVS takes all.
+        "FIELD_PWR_CH1": ["J4.1", "R70.1", "GDT1.1"],
+        "FIELD_SIG_CH1": ["J4.2", "R71.1", "GDT1.3"],
+        "FIELD_PWR_CH2": ["J5.1", "R72.1", "GDT2.1"],
+        "FIELD_SIG_CH2": ["J5.2", "R73.1", "GDT2.3"],
+        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to the well casing)
         # battery divider (high-side switch Q5/R16 on power sheet)
         "VBAT_SW": ["R7.1"],
         "ADC_CH2": ["U9.6", "R7.2", "R8.1", "C8.1"],
         "Q5_GATE": ["Q2.3"],
         "BATT_DIV_EN": ["Q2.1", "R26.1"],
         # DS18B20
-        "J6_VCC": ["J6.1", "R28.2", "C7.1"],
-        "1WIRE_TERM": ["J6.2", "D12.2", "R6.2", "R32.1"],
+        # DS18B20 probe cable (5 m down the well, 2026-12-06): 3-pole GDT3 to EARTH at
+        # the terminal; VCC fed through R28 (100R pulse-proof) straight from +3V3, whose
+        # bulk caps absorb the pre-sparkover current; DQ through R75 (220R pulse-proof)
+        # so the D12 clamp sees <= 2.7 A before the GDT fires.
+        "FIELD_1W_VCC": ["J6.1", "R28.2", "GDT3.1"],
+        "FIELD_1W_DQ": ["J6.2", "R75.1", "GDT3.3"],
+        "1WIRE_TERM": ["R75.2", "D12.2", "R6.2", "R32.1"],
         "1WIRE": ["R32.2"],
         # spare sensor header
         "GPIO3": ["J7.2"],
@@ -283,7 +303,6 @@ NC_PINS = {
         "U7.4",    # CN3791 /DONE — no spare GPIO (pad available for a TP)
         "U12.6",   # TP4056 /STDBY — unused (only /CHRG is monitored)
         "U13.4",   # DW01A TD (test/delay pin — float per every reference design)
-        "U14.7",   # LM2903 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
         "U8.6",    # MT3608B pin 6 is NC (datasheet); its DNF cap C43 was removed 2026-12-06
     ],
     "mcu": [

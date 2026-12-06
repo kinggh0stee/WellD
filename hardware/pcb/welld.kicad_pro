@@ -800,7 +800,7 @@
       {
         "filename": "welld.kicad_sch",
         "name": "welld",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "58c9365f-ec30-52a7-98fc-0e15b15bee29"
       }
     ],
     "used_designators": "",
@@ -808,8 +808,24 @@
   },
   "sheets": [
     [
-      "d3c6f3d5-f72d-4d62-8461-9360b40b8c71",
-      ""
+      "58c9365f-ec30-52a7-98fc-0e15b15bee29",
+      "welld"
+    ],
+    [
+      "64fba67a-e021-5c3c-b6fb-14c5c55ee35f",
+      "power"
+    ],
+    [
+      "0c45da4f-3a65-5906-aac7-f973a0770f80",
+      "sensors"
+    ],
+    [
+      "2b6726ca-47e0-5ff0-b8ba-45087cce0cf4",
+      "mcu"
+    ],
+    [
+      "605e54e1-9b70-5889-bd12-97a0469e9e42",
+      "interfaces"
     ]
   ],
   "text_variables": {},

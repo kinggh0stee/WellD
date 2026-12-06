@@ -57,16 +57,23 @@ These components must land on a specific board edge:
 - U7 must be **≥15mm from U6** (ESP32 module)
 - U7 and U8 must be **≥8mm apart**
 
+### Group E0 — Field surge stage and earth (design change #25)
+`J4 → GDT1 → R70 (LOOP+) / R71 (SIG) → TVS` (CH2: `J5 → GDT2 → R72 / R73`), `H5` earth lug, `R74` GND–EARTH bond
+- GDT1/GDT2 directly behind their terminal block, pins 1/3 lined up with LOOP+/SIG; the series resistors right after the GDT and **before** any TVS, so the surge path is terminal → GDT → R → TVS in that physical order
+- H5 (M4 lug) at the cable edge between/next to J4–J5; EARTH from both GDT centre pins to H5 as a short, wide (≥ 2 mm) top-layer pour — this is the path that carries the kA, so it must reach H5 directly rather than through the GND plane, and stay clear of every signal
+- R74 next to H5; board GND reaches EARTH only through it (one bond point). ≥ 2 mm creepage between EARTH copper and everything else except R74
+- Nothing but the GDT, R70–R73, the field nets and EARTH between the terminals and the TVS row (no signal or plane-tie vias in that strip)
+
 ### Group E — 4-20mA shunt and protection chain (CH1)
-`J4 → D9 → R2 → C34 → R3 → D1 → C3 (C4 DNP) → U9 AIN0`
-- D9 within **3mm** of J4 SIG terminal
+`J4 → GDT1 → R71 → D9 → R2 → C34 → R3 → D1 → C3 (C4 DNP) → U9 AIN0`
+- D9 within **3mm** of R71 (the inner side of the surge resistor)
 - C34 within **1mm** of R2 pads (across the shunt)
 - TP5 (test point) at the R2/R3 shunt-top node
 - Same grouping for CH2: `J5 → D10 → R4 → C35 → R5 → D1 CH2 → C5 (C6 DNP) → U9 AIN1`
 
 ### Group E2 — Loop current limiters (design change #21, one per channel)
 `VLOOP → R52 → Q8 → J4 LOOP+` (CH2: `VLOOP_CH2 → R54 → Q10 → J5 LOOP+`), clamp Q9/Q11 and base resistor R53/R55 beside them.
-- **D18/D20 (SMAJ18A) within 3 mm of the J4/J5 LOOP+ pin**, short fat return to GND — they are now the only clamp directly on the terminal
+- **D18/D20 (SMAJ18A) within 3 mm of R70/R72** (the inner side of the LOOP+ surge resistor), short fat return to GND
 - **D17/D19 (SS34 steering) with short, ≥ 0.5 mm traces** — surge current flows LOOP+ → D17 → VLOOP → D11 (CH1) and LOOP+ → D19 → VLOOP_CH2 → **SJ2** → VLOOP → D11 (CH2, ≈45 A at 2 kV): place SJ2 next to D19 and D11, keep the whole path short and ≥ 0.5 mm, and D11 close to where they meet VLOOP
 - Q9/Q11 next to R52/R54 (it senses their drop; no other current in that trace)
 - **Q8/Q10 (BCP53, SOT-223) collector tab on ≥ 1 cm² of LOOP_PWR copper** — up to ≈0.55 W into a dead short while VLOOP is on (see the thermal table)
@@ -106,11 +113,11 @@ These components must land on a specific board edge:
 - RT2 (revived for the LM2903 cutoff): thermistor body thermally coupled to the **cell/carrier**, wired stub or cell-adjacent placement — same rule as RT1; keep the NTC pair away from switching nodes
 - The heat now lives in Q14/D16/D21, not U7 — the Group D pour under U7 shrinks in importance; give Q14 a modest copper spread instead
 
-### Group N — Solar cold-charge cutoff (NEW 2026-07-19)
-`U14 (LM2903), RT2, R_NT1, R_NT2, R_NT3, R59, R63, C39, Q7`
-- Small-signal analog: place near U7's MPPT corner (Q7 drain lands on the MPPT_REF node — keep that trace short)
+### Group N — Solar charge-temperature window (cold 2026-07-19, hot #25 2026-12-06)
+`U14 (LM2903), RT2, R_NT1, R_NT2, R_NT3, R59, R63, C39, Q7, R66, R67, R68, R69, Q15`
+- Small-signal analog: place near U7's MPPT corner (Q7 and Q15 drains land on the MPPT_REF node — keep both traces short)
 - C39 within **2mm** of U14 VCC (8)
-- Divider nodes NTC_T / NTC_REF away from SOLAR_SW/SOLAR_FW switching copper (≥2 mm)
+- Divider nodes NTC_T / NTC_REF / NTC_HOT away from SOLAR_SW/SOLAR_FW switching copper (≥2 mm)
 - RT2 body couples to the cell, not to this cluster — expect a routed pair out to the carrier area
 
 ### Group H — Battery carrier + input protection (rewritten 2026-07-19)
@@ -139,11 +146,13 @@ These components must land on a specific board edge:
 - Whole group near U9's analog island; the ADC_CH2 trace (R7/R8 mid → U9 AIN2) short and away from L1/L4
 - C8 (1nF) directly across R8
 
-### Group I — DS18B20 interface
-`J6, D12, R6, R28, R32`
-- D12 within **3mm** of J6 DATA terminal (pin 2)
-- R6 (pull-up) can be anywhere between +3V3 and the 1WIRE net
-- R28 in the VCC line between +3V3 and J6 pin 1
+### Group I — DS18B20 interface (5 m probe cable down the well, #25)
+`J6 → GDT3 → R75 (DQ) / R28 (VCC) → D12, R6, R32`
+- GDT3 directly behind J6, pins 1/3 lined up with J6 VCC (pin 1) / DATA (pin 2); centre pin to EARTH by the same short, wide pour as GDT1/GDT2 (Group E0)
+- R75 right after GDT3 in the DQ line, **before** D12; R28 right after GDT3 in the VCC line (its +3V3 end goes to the rail, not to the field strip)
+- D12 within **3 mm** of R75 pin 2 (the board side), short GND
+- R6 (pull-up) anywhere on 1WIRE_TERM; R32 near the GPIO end
+- Same keep-clear rule as Group E0: only GDT3, R75, R28 and the field nets between J6 and D12
 
 ### Group J — Solar input protection
 `J12, D14, D6, D8, C17, C21`

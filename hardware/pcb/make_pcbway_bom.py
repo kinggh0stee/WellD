@@ -35,14 +35,16 @@ GENERIC = {
     ("1nF", "Capacitor_SMD:C_0402_1005Metric"): "C1523",          # 0402B102K500NT 50 V X7R
     ("10nF", "Capacitor_SMD:C_0402_1005Metric"): "C15195",        # CL05B103KB5NNNC 50 V X7R
     ("220nF", "Capacitor_SMD:C_0402_1005Metric"): "C16772",       # CL05B224KO5NNNC 16 V X7R
-    ("1uF", "Capacitor_SMD:C_0402_1005Metric"): "C52923",         # CL05A105KA5NQNC 25 V X5R
-    ("4.7uF", "Capacitor_SMD:C_0805_2012Metric"): "C1779",        # CL21A475KAQNNNE 25 V X5R
-    ("10uF", "Capacitor_SMD:C_0805_2012Metric"): "C15850",        # CL21A106KAYNNNE 25 V X5R
-    # C22 sits on the 16.7 V VLOOP rail: a 25 V 0805 10 uF keeps only ~25 % of its
-    # capacitance at 16 V bias, so the "25V" line takes a 50 V part.
-    ("10uF 25V", "Capacitor_SMD:C_0805_2012Metric"): "C440198",   # Murata GRM21BR61H106KE43L 50 V X5R
-    ("10uF 35V", "Capacitor_SMD:C_1206_3216Metric"): "C13585",    # CL31A106KBHNNNE 50 V X5R
-    ("22uF 25V", "Capacitor_SMD:C_1206_3216Metric"): "C12891",    # CL31A226KAHNNNE 25 V X5R
+    # 2026-12-06: every bulk MLCC is X7R (-55..+125 C) for an outdoor box in the sun.
+    ("1uF", "Capacitor_SMD:C_0402_1005Metric"): "C53426846",      # CCTC TCC0402X7R105K250AT 25 V X7R
+    ("4.7uF", "Capacitor_SMD:C_0805_2012Metric"): "C163186",      # Taiyo Yuden TMK212AB7475KG-T 25 V X7R
+    ("10uF", "Capacitor_SMD:C_0805_2012Metric"): "C3039694",      # Samsung CL21B106KAYQNNE 25 V X7R
+    # C28/C29 sit on VUSB / VBAT (5 V max).
+    ("10uF 25V", "Capacitor_SMD:C_0805_2012Metric"): "C3039694",  # Samsung CL21B106KAYQNNE 25 V X7R
+    # C17 (VSOLAR, 17 V clamp) and C22 (16.7 V VLOOP): 1206 50 V keeps most of its
+    # capacitance at 16 V bias. AEC-Q200 part.
+    ("10uF 50V", "Capacitor_SMD:C_1206_3216Metric"): "C531431",   # TDK CGA5L1X7R1H106KT0Y0N 50 V X7R
+    ("22uF 25V", "Capacitor_SMD:C_1210_3225Metric"): "C21397",    # Murata GRM32ER71E226KE15L 25 V X7R
     ("1k", "Resistor_SMD:R_0402_1005Metric"): "C11702",
     ("2k", "Resistor_SMD:R_0402_1005Metric"): "C4109",
     ("4k7", "Resistor_SMD:R_0402_1005Metric"): "C25900",
@@ -57,6 +59,7 @@ GENERIC = {
     ("300k", "Resistor_SMD:R_0402_1005Metric"): "C25774",
     ("316k", "Resistor_SMD:R_0402_1005Metric"): "C25777",
     ("330k", "Resistor_SMD:R_0402_1005Metric"): "C25778",
+    ("1M", "Resistor_SMD:R_0402_1005Metric"): "C26083",          # R69 solar hot-cutoff hysteresis
     ("1.91M", "Resistor_SMD:R_0402_1005Metric"): "C477599",      # Yageo RC0402FR-071M91L
     ("33R", "Resistor_SMD:R_0402_1005Metric"): "C25105",
     ("100R", "Resistor_SMD:R_0402_1005Metric"): "C25076",
@@ -74,7 +77,8 @@ OFF_LCSC = {
         ("MYOUNG", "BH-18650-B1BA002", "C2988620"),
 }
 
-THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_")
+THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_",
+                "WellD:GDT_")
 
 COLUMNS = ["Item", "Designator", "Qty", "Manufacturer", "Manufacturer Part Number",
            "Description", "Value", "Package/Footprint", "Type", "LCSC Part Number", "Note"]
@@ -119,6 +123,8 @@ def main():
         value, fp, lcsc = line["Value"], line["Footprint"], line["LCSC"].strip()
         refs = line["Reference"].replace("?", "")
         qty = int(line["QUANTITY"])
+        if fp.startswith("MountingHole:"):
+            continue   # H5 earth lug: plated pad of the bare board, nothing to assemble
         kind = "THT" if fp.startswith(THT_PREFIXES) else "SMD"
         note = ""
         if not lcsc and (value, fp) in OFF_LCSC:

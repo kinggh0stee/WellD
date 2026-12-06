@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-06 — field hardening, design change #25)
+- **Solar hot-charge cutoff:** the spare half of U14 (LM2903) now stops solar charging above ≈+44 °C (releases at ≈+41.5 °C) using the same cell NTC as the cold cutoff; Q15 (AO3400A) clamps the CN3791 MPPT pin in parallel with Q7. Solar charging now runs only inside ≈+2…+44 °C, like the USB path. New: R66–R69, Q15.
+- **Surge protection fitted and coordinated:** GDT1/GDT2 (were unfitted 2-pole tubes sitting directly across the TVS, where they could never fire) become **3-electrode 90 V TDK T83-A90X** (C2760379) from LOOP+ and SIG to a new **EARTH** net, and **10 Ω pulse-proof resistors R70–R73** (Vishay CRCW1206-HP) now sit between each field terminal and its TVS. Costs 0.2 V of loop headroom per resistor; the shunt reading is unchanged.
+- **DS18B20 probe cable protected:** the probe hangs 5 m down the well with the transducer, so J6 gets the same 3-electrode tube (GDT3) to EARTH, a 220 Ω pulse-proof resistor in the data line (R75, keeps the D12 clamp inside its 2.5 A rating until the tube fires) and R28 becomes a 100 Ω pulse-proof 1206 feeding the probe from +3V3. C7 (on the unprotected field node) is removed.
+- **Earth lug:** H5, an M4 plated pad at the cable edge for a bond wire to the well casing; R74 (0 Ω) bonds board GND to EARTH (remove it to float the board).
+- **X7R everywhere:** every bulk MLCC is now X7R (−55…+125 °C); C17/C22 → 10 µF 50 V 1206, C20 → 22 µF 25 V 1210.
+- **Board build:** 4 layers, FR-4 Tg 170, ENIG, tented vias, conformal coating, three fiducials (`fab_checklist.md`).
+
 ### Hardware (2026-12-06 — PCB layout)
 - **Removed C30–C33 and C43.** C30–C33 were four extra 100 nF caps on the module's single 3V3 pin; C13 (100 nF) + C15 (10 µF) is Espressif's reference pair. C43 was an unfitted cap on the MT3608B's NC pin 6, which now carries a no-connect flag.
 - **U6 ESP32-C6-MINI-1-H4 → ESP32-C6-MINI-1U-H4** (C20627095): external 2.4 GHz antenna on the case wall through a U.FL → SMA bulkhead pigtail, for range at a wellhead. Same pads and footprint; the antenna keep-out stays, so the internal-antenna MINI-1 still fits.
