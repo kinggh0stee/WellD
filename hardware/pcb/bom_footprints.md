@@ -13,7 +13,7 @@
 | Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; ship with the device. Keep plug and header the same brand |
 | Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
 | 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
-| External-antenna build only | 1 + 1 | U.FL → SMA-jack bulkhead pigtail (≈100 mm) + 2.4 GHz SMA antenna | With U6 = ESP32-C6-MINI-1U-H4 instead of the MINI-1; the bulkhead goes through the hole planned in the case. The standard build uses the module's own antenna and needs neither |
+| Antenna pigtail + antenna | 1 + 1 | U.FL (IPX) → SMA-jack bulkhead pigtail (≈100–150 mm, 1.13 mm cable) + 2.4 GHz SMA antenna | Plugs into U6's U.FL socket; the bulkhead goes through the case wall. Not needed if a board is built with the internal-antenna MINI-1 |
 
 ## Project library parts (`WellD.pretty`, `welld.kicad_sym`)
 
@@ -215,7 +215,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| U6 | ESP32-C6-MINI-1-H4 | `RF_Module:ESP32-C6-MINI-1` | ESP32-C6-MINI-1-H4 (Espressif) | C6553337 | PCB antenna on the module; KiCad footprint courtyard = antenna keep-out. External-antenna build: ESP32-C6-MINI-1U-H4 (C20627095, U.FL) on the same pads + bulkhead pigtail |
+| U6 | ESP32-C6-MINI-1U-H4 | `RF_Module:ESP32-C6-MINI-1` | ESP32-C6-MINI-1U-H4 (Espressif) | C20627095 | U.FL socket for the external antenna (pigtail off-board); same pads as the MINI-1, footprint courtyard keeps the antenna keep-out. Internal-antenna option: ESP32-C6-MINI-1-H4 (C6553337) |
 | C13 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
 | C30 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
 | C31 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
@@ -265,7 +265,7 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 | Part | Status | Route |
 |------|--------|-------|
 | BT1 MYOUNG BH-18650-B1BA002 | C2988620, 2,170 in stock (2026-12-06) | Single source; the Keystone 1042 lands on the same pad centres if it is ever needed (its locating hole is 0.29 mm off — add it to the footprint first) |
-| U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: 990 | — (the -N4, C5736265, 2,065, is the −40…+85 °C alternative; the external-antenna -1U-H4, C20627095, has 2,374) |
+| U6 ESP32-C6-MINI-1U-H4 | LCSC C20627095: 2,374 | — (the internal-antenna MINI-1-H4, C6553337, has 990) |
 | GDT1/GDT2 | LCSC C3659812: not in the snapshot | DNF by default — only needed for site-specific fitting |
 
 Every other fitted part has more than 2,000 in stock except R23 (Yageo RC0402FR-071M91L, C477599: 1,579; RALEC RTT021914FTH, C166517, 2,039, is the same 1.91 MΩ 1 % 0402 if it runs out) and the DEGSON headers (C5160226: 1,815, C5160225: 1,408); the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L4 (C2044314, 2,857).

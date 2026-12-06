@@ -4,7 +4,7 @@ Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_chec
 
 ## 0. Decisions before layout — settled 2026-12-01
 
-- [x] Antenna: ESP32-C6-MINI-1-H4 with its on-module antenna; J3 removed. External-antenna build = MINI-1U-H4 on the same pads + bulkhead pigtail through the case hole
+- [x] Antenna: ESP32-C6-MINI-1U-H4 + U.FL → SMA bulkhead pigtail to an external antenna (2026-12-06); no RF copper on the board, antenna keep-out kept so the MINI-1 still fits
 - [x] BT1: MYOUNG BH-18650-B1BA002 (LCSC C2988620) on the project footprint from its drawing
 - [x] Sourcing: Q6 → HXY 8205A (in stock, same pinout); L4 back in stock; J4–J7 via PCBWay global sourcing
 - [x] GDT1/GDT2 kept as DNF footprints
@@ -30,7 +30,7 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 - [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, C43, R22, GDT1, GDT2, J8, J9** are absent and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
-- [ ] Off-board items: STF field plugs and the 18650 cell; for an external-antenna build also the bulkhead pigtail and antenna, with U6 ordered as the MINI-1U-H4 (BOM → *Not on the board*)
+- [ ] Off-board items: DEGSON field plugs, the 18650 cell, the U.FL → SMA bulkhead pigtail and the 2.4 GHz antenna (BOM → *Not on the board*)
 
 ## 4. First-article bench checks (before sealing the enclosure)
 
@@ -49,7 +49,7 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 | 11 | ADS1115 AIN2 reads correctly up to a 4.2 V cell (÷2 divider, ±4.096 V range) | clipping at full charge was a past failure |
 | 12 | Protection trip and recovery: cell isolated below ≈2.4 V and recovers on a charger; over-current trip; a reversed cell is blocked by D5 | DW01A/FS8205A path |
 | 13 | USB console and flashing work with the USB-C plug in **both** orientations | B-row data pins wired 2026-11-28 |
-| 14 | Zigbee link quality (EP6 `device_lqi`) at the intended install distance, enclosure **closed** and in place | the on-module antenna sits inside the case — decides whether a site needs the external-antenna build |
+| 14 | Zigbee link quality (EP6 `device_lqi`) at the intended install distance, enclosure **closed** and in place | checks the pigtail, bulkhead and antenna at the real install position |
 | 15 | MAX17048 answers at 0x36 (boot log `battery=… V, … % (MAX17048)`); its VCELL within ±20 mV of a DMM across the cell; SOC plausible after an hour at rest. Lift U10's SDA (or test a board without U10): the log falls back to `battery=… V (divider)` and Z2M's `battery` to the voltage-derived % | fuel gauge (design change #24) and its fallback path |
 
 **Loop current limiters + 16 V loop (design change #21):**

@@ -2041,7 +2041,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-C6-MINI-1-H4"
+		(property "Value" "ESP32-C6-MINI-1U-H4"
 			(at 88.9 69.596 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2084,7 +2084,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6553337"
+		(property "LCSC" "C20627095"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
