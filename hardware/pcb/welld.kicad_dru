@@ -13,3 +13,10 @@
 (rule "SMD single thermal spoke"
 	(condition "A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD'")
 	(constraint min_resolved_spokes 1))
+
+# J8 and J10 header GND pins sit between signal traces on both sides, so the
+# pours reach them with one spoke. These are 0.1" breakout/programming
+# headers carrying no current, so one spoke is enough.
+(rule "Header GND single thermal spoke"
+	(condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J8') || A.memberOfFootprint('J10'))")
+	(constraint min_resolved_spokes 1))

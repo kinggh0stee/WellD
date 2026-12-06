@@ -41119,6 +41119,22 @@
 		(uuid "ff267601-571a-4b99-9572-a2620941799b")
 	)
 	(segment
+		(start 163.03 90.65)
+		(end 164.73 92.35)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "31ac136c-a0d5-4cf0-871f-16d9f67be14d")
+	)
+	(segment
+		(start 164.73 92.35)
+		(end 164.77 93.02)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "a4b1bbd8-81ae-48c1-a135-98997ccc12d6")
+	)
+	(segment
 		(start 181.08 81.2153)
 		(end 181.08 81)
 		(width 0.5)
