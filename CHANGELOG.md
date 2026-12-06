@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Hardware (2026-12-06 — PCB layout)
+- **Removed C30–C33 and C43.** C30–C33 were four extra 100 nF caps on the module's single 3V3 pin; C13 (100 nF) + C15 (10 µF) is Espressif's reference pair. C43 was an unfitted cap on the MT3608B's NC pin 6, which now carries a no-connect flag.
 - **U6 ESP32-C6-MINI-1-H4 → ESP32-C6-MINI-1U-H4** (C20627095): external 2.4 GHz antenna on the case wall through a U.FL → SMA bulkhead pigtail, for range at a wellhead. Same pads and footprint; the antenna keep-out stays, so the internal-antenna MINI-1 still fits.
 - **U14 LM393 → LM2903** (onsemi LM2903DR2G, C57474; same pinout and SOIC-8): U14 is the solar cold-charge cutoff, so it has to work below 0 °C, and the LM393 is only rated 0…+70 °C. The LM2903 is rated −40…+105 °C.
 - **3D models for every fitted part:** LCSC models for J13, L1, F2, U10, U12, BT1 and J12 in `hardware/pcb/3dmodels/` (placements in its README). BT1's model confirms the footprint's polarity.

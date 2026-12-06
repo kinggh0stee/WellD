@@ -136,7 +136,6 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C19 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U8 VIN bypass |
 | C20 | 22uF 25V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | VLOOP output (25 V ≥ 1.2 × 16.7 V) |
 | C22 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VLOOP output |
-| C43 | 100nF DNF **DNF** | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DNF — U8 pin 6 is NC, the cap does nothing; footprint kept |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
 | SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Open: bridge to tie U8 EN to VBAT for bench debug |
 | SJ2 | VLOOP *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm` | — | generic | Bridged: VLOOP → VLOOP_CH2 (open to isolate channel 2 — then leave J5 LOOP+ unconnected) |
@@ -217,10 +216,6 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 |-----|-------|-----------|-----|------|-------|
 | U6 | ESP32-C6-MINI-1U-H4 | `RF_Module:ESP32-C6-MINI-1` | ESP32-C6-MINI-1U-H4 (Espressif) | C20627095 | U.FL socket for the external antenna (pigtail off-board); same pads as the MINI-1, footprint courtyard keeps the antenna keep-out. Internal-antenna option: ESP32-C6-MINI-1-H4 (C6553337) |
 | C13 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
-| C30 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
-| C31 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
-| C32 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
-| C33 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
 | C15 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | Module bulk |
 | R15 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | EN pull-up |
 | C36 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | EN power-on delay (≈10 ms with R15) |

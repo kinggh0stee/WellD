@@ -55,7 +55,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | VSOLAR | ≤10V (Voc) | Solar input after D6 diode = CN3791 VCC node (6 V-nominal panel) |
 | VSOLAR_IN | ≤10V (Voc) | Solar panel raw (J12 terminal, before D6) |
 | VLOOP | 16V ±5% (15.88 V nominal) | Boost output (MT3608B + D15), loop power — feeds the per-channel limiters (#21); 12 V until 2026-11-27 |
-| VLOOP_SW | switching | MT3608B SW node (L1 / D15 anode / C43) |
+| VLOOP_SW | switching | MT3608B SW node (L1 / D15 anode) |
 | VLOOP_L | 3.0–4.2V gated | Q3 drain → L1 input (boost disconnect branch) |
 | +3V3_ADS | 3.3V filtered | ADS1115 VDD (after FB1 ferrite bead) |
 | MT_FB | 0.6V | MT3608B feedback divider mid-point (R23/R24) |
@@ -134,7 +134,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | C19 | pin 2 | MT3608B VIN bypass |
 | C20, C22 | pin 2 | VLOOP output caps |
 | C23, C24 | pin 2 | ADS1115 VDD decoupling (+3V3_ADS side) |
-| C13, C30–C33 | pin 2 | ESP32-C6 VCC3V3 decoupling (5 × 100 nF) |
+| C13 | pin 2 | ESP32-C6 VCC3V3 decoupling (100 nF; with C15 = Espressif's 10 µF + 100 nF reference) |
 | C15 | pin 2 | ESP32-C6 bulk |
 | C36 | pin 2 | ESP32 EN reset-delay cap |
 | C27, C28 | pin 2 | VUSB filters |
@@ -186,7 +186,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | R15 | pin 1 | ESP32 EN pull-up |
 | R22 | pin 1 | Solar-charge LED feed (DNF) |
 | U6 ESP32-C6-MINI-1 | 3V3 (all) | Module supply |
-| C13, C30–C33, C15 | pin 1 | Module decoupling/bulk |
+| C13, C15 | pin 1 | Module decoupling/bulk |
 | J7 | pin 1 | Spare sensor supply |
 | J8, J9, J10 | 3V3 pin | Headers |
 | D1 PRTR5V0U2X | VCC | ADC clamp rail |
@@ -270,7 +270,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | L1 | pin 1 | VLOOP_L | Inductor input |
 | L1 | pin 2 | VLOOP_SW | Switch node |
 | U8 MT3608B | SW | VLOOP_SW | Internal low-side switch |
-| C43 (**DNF**) | pin 1 / pin 2 | U8 pin 6 ↔ VLOOP_SW | Footprint only: U8 pin 6 is NC (MT3608B datasheet), so the cap does nothing — kept unfitted |
+| U8 MT3608B | pin 6 | — (no-connect) | NC per the MT3608B datasheet; the unfitted C43 was removed 2026-12-06 |
 | D15 SS34 | anode | VLOOP_SW | Boost rectifier |
 | D15 SS34 | cathode | VLOOP | |
 | C20 (22µF 25V), C22 (10µF 25V) | pin 1 | VLOOP | Output filter (25 V ≥ 1.2 × 16.7 V) |

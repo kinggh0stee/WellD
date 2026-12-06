@@ -97,8 +97,7 @@ NETS = {
         "VLOOP_L": ["Q3.3", "L1.1"],
         "Q3_GATE": ["Q3.1", "R29.2", "Q4.3"],
         "VBOOST_EN": ["U8.4", "Q4.1", "R27.1"],
-        "VLOOP_SW": ["U8.1", "L1.2", "D15.2", "C43.2"],
-        "MT_BST": ["U8.6", "C43.1"],   # pin 6 possibly NC — see report
+        "VLOOP_SW": ["U8.1", "L1.2", "D15.2"],
         "MT_FB": ["U8.3", "R23.2", "R24.1"],
         "VLOOP": ["D15.1", "C20.1", "C22.1", "R23.1", "D11.1"],
         # --- CN3791 solar charger (integrated buck switch, 1S 4.2 V CV) ---
@@ -148,12 +147,12 @@ NETS = {
         "GND": [
             # module GND pads (official symbol: 1 visible + stacked hidden pins, 49 = EPAD)
             "U6.1", "U6.2", "U6.11", "U6.14", "U6.36", "U6.37", "U6.38", "U6.39", "U6.40", "U6.41", "U6.42", "U6.43", "U6.44", "U6.45", "U6.46", "U6.47", "U6.48", "U6.49", "U6.50", "U6.51", "U6.52", "U6.53",
-            "C13.2", "C30.2", "C31.2", "C32.2", "C33.2", "C15.2",
+            "C13.2", "C15.2",
             "C36.2", "SW1.2", "SW2.2",
         ],
         "+3V3": [
             "U6.3",
-            "C13.1", "C30.1", "C31.1", "C32.1", "C33.1", "C15.1",
+            "C13.1", "C15.1",
             "R12.1", "R13.1", "R15.1",
         ],
         "EN": ["U6.8", "R15.2", "C36.1", "SW1.1"],
@@ -285,6 +284,7 @@ NC_PINS = {
         "U12.6",   # TP4056 /STDBY — unused (only /CHRG is monitored)
         "U13.4",   # DW01A TD (test/delay pin — float per every reference design)
         "U14.7",   # LM2903 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
+        "U8.6",    # MT3608B pin 6 is NC (datasheet); its DNF cap C43 was removed 2026-12-06
     ],
     "mcu": [
         "U6.9",    # GPIO4 — spare (the charger interlock is in hardware: Q12/Q13 on the power sheet)

@@ -26,7 +26,7 @@ These components must land on a specific board edge:
 `Q3 → L1 → U8 SW → D15 → C20/C22` — the SW→D15→C20/C22 loop must be tight.
 - L1 within **3mm** of U8 SW pin
 - D15 (SS34 rectifier) within **3mm** of U8 SW pin; C20/C22 within **3mm** of D15 cathode
-- C43 is **DNF** (U8 pin 6 is NC per the MT3608B datasheet) — keep its footprint next to pin 6 or delete it at layout; it carries no current
+- U8 pin 6 is NC (MT3608B datasheet); its unfitted cap C43 was removed 2026-12-06
 - C19 within **2mm** of U8 IN pin
 - Q3/Q4/R29 (VLOOP disconnect) upstream of L1 — not timing-critical, keep within ~10mm
 - R27 (VBOOST_EN pull-down) anywhere on the GPIO5 net
@@ -72,8 +72,8 @@ These components must land on a specific board edge:
 - **Q8/Q10 (BCP53, SOT-223) collector tab on ≥ 1 cm² of LOOP_PWR copper** — up to ≈0.55 W into a dead short while VLOOP is on (see the thermal table)
 
 ### Group F — ESP32-C6 module decoupling
-`U6, C13, C30–C33, C15, R15, C36`
-- All five 100nF caps (C13, C30–C33) within **2mm** of the module VCC3V3 pads
+`U6, C13, C15, R15, C36`
+- C13 (100 nF) and C15 (10 µF), Espressif's reference pair, as close to the module 3V3 pad (pin 3) as the antenna keep-out allows, C13 nearest (C30–C33 removed 2026-12-06)
 - C15 (10µF bulk) within **5mm** of module
 - R15/C36 (EN reset RC) within **5mm** of the module EN pad, C36 ground via short
 - Antenna rules are in *RF Layout Rules* below — the module sits at a board edge
