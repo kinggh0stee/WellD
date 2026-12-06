@@ -215,12 +215,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/4481f1e4-5681-5af8-bc30-ef7cc6a1866b")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -393,12 +387,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/40fedc03-83a2-42b4-a0ac-ca6386e4fc22")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "1")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -547,12 +535,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/805956bf-43de-4c65-92ea-859d56bee42c")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -709,12 +691,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/ecc743b9-96df-5e77-bd0f-b9d871125bda")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -859,12 +835,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/0680bd0a-f95c-5c4b-ba01-80569c971ad7")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1027,12 +997,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/9b1dbc13-4d9b-510b-9a63-d0a618984478")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(zone_connect 1)
 		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 		(net_tie_pad_groups "1, 2")
@@ -1316,12 +1280,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/998c751a-d428-5ed6-87cb-836cec5d3b90")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(zone_connect 1)
 		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 		(net_tie_pad_groups "1, 2")
@@ -1616,12 +1574,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/ef0ac8b9-2f7d-5de6-ac49-54ffb925d99a")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
-			)
-		)
 		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1883,12 +1835,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6b88bd5e-f8be-5d92-b0fa-fdfd085243d9")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2045,12 +1991,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/75f4acf2-4804-59b9-acb9-891656b1f68f")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "4" "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2075,7 +2015,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -1 -1.51) (xy -1.24 -1.84) (xy -0.76 -1.84)
+				(xy -1 -1.51) (xy -1.24 -1.84) (xy -0.76 -1.84) (xy -1 -1.51)
 			)
 			(stroke
 				(width 0.12)
@@ -2319,12 +2259,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/2f36fb03-3a81-4e4e-8e97-3948a68fb950")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2480,12 +2414,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6eff6794-d97e-5bbf-8953-b5975528d124")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2643,12 +2571,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6a97e027-d1c8-588a-b6be-490e00974784")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2947,12 +2869,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/25b7e4b5-43bd-51b2-8e36-b535ae957f52")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "6" "5" "2" "3" "4")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3326,12 +3242,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/b73ec624-bec6-4de1-a280-3d15850eff50")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3501,12 +3411,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/511ab892-c57e-5c25-bf70-795179fbd722")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3663,12 +3567,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/d94d9a66-742c-4d6b-972d-8d97520b498a")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3839,12 +3737,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/36b1fea4-001d-4bd4-a300-6118079e2033")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4001,12 +3893,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/8a759d57-9b49-5e64-a560-e83d0a3113fc")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4163,12 +4049,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/37252d2a-4697-54e9-bddb-cfaa98f22112")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4325,14 +4205,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/dbd46cd5-2ef9-5138-b757-dd14e9f87605")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "A4" "A9" "B4" "B9" "A7" "B7" "A6" "B6" "A8" "B8" "A5" "B5" "A1"
-					"A12" "B1" "B12" "SH"
-				)
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4781,12 +4653,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/62a70714-5fb9-5783-86a6-ba6c8d0c7794")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4942,12 +4808,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/14e217c4-d9e6-5638-aa1e-628d8e9df946")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5117,12 +4977,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/c61e43f0-7b2b-5f13-9b1b-9802fe7da0fb")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5366,12 +5220,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/73af681e-8e14-58de-8822-3df3f6c45724")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5529,12 +5377,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/317f31df-1848-5529-be08-5f26ac51e510")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5789,12 +5631,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/27d4d43a-b8bb-4b9c-8951-9ad88985d2f6")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5951,12 +5787,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/8725e5bc-a05a-53dd-b607-e2123156cc85")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6114,12 +5944,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6a260520-3b8f-4599-8c29-21a03ba75997")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6406,12 +6230,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/8f8d68a8-dd25-46cc-b255-bf5f68713a90")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6680,12 +6498,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/13c1c990-e188-5543-97ec-33bb4f3ca7bc")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6972,12 +6784,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a27dccfc-3324-40ca-9efc-1ae864d17ad5")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7122,12 +6928,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/1a10d429-adeb-4cfc-99e5-de8682ddd63d")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7311,12 +7111,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/3d1393d1-13f2-4c02-ad0d-b1b989553a23")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7460,12 +7254,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/b3a43193-220a-5278-9e71-26ff65b69617")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7639,12 +7427,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/b3a4c3b3-6a56-4342-986b-c354235d227e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7802,12 +7584,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a96dd495-0946-57d3-972e-afcacfece3ac")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8094,12 +7870,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/a615e2e0-a6f1-5607-accc-0cf4ce691bc6")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8266,12 +8036,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/09c081e1-f66b-4c6d-828b-7ad44d617aeb")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8439,12 +8203,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/5fa5231d-4993-47a1-9d29-428157c96536")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8950,12 +8708,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/5486e87b-1381-44bd-bea8-7bbe46dbeb5b")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "5" "6" "8" "1" "7" "4")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9336,12 +9088,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/9e56f1a7-b936-5a3b-b50e-2c8ae3a51048")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9561,12 +9307,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/07f35dd5-7701-4de7-84f3-42f9d4cbd1ac")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "2" "6" "1" "4" "9" "8" "7" "5")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9946,12 +9686,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/40d042c0-80b6-5a39-98a6-5198edbdc93b")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10108,12 +9842,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/1e9a55b1-65b7-5554-8693-b678ba858cb2")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10258,12 +9986,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/8adeca66-b46c-58ea-be4f-278f849b4408")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10437,12 +10159,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/ab4baae5-2f14-543d-95b0-7ad380a0d672")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10599,12 +10315,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/9c1a2a1d-1962-4ed5-82d6-709ebcb209e1")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "10" "6" "5" "3" "4" "1" "9" "8" "7" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10629,7 +10339,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -2.4 -2.526919) (xy -2.64 -2.856919) (xy -2.16 -2.856919)
+				(xy -2.4 -2.526919) (xy -2.64 -2.856919) (xy -2.16 -2.856919) (xy -2.4 -2.526919)
 			)
 			(stroke
 				(width 0.12)
@@ -10902,12 +10612,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/5a0bedfa-693f-5398-9fbc-dd5495bd822c")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(zone_connect 1)
 		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -11121,12 +10825,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/fa9f6cc6-9a7a-5723-b00e-2cb79d3f8998")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -11295,12 +10993,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/fe69357f-80a2-4361-9232-b665ee096bc8")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -11682,12 +11374,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/9a5c25fb-2f72-4ab5-95ad-040ea08fd88d")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -11974,12 +11660,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/f292b6b0-8ca1-5b91-a002-6e38e160fed6")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "4" "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12004,7 +11684,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -1 -1.51) (xy -1.24 -1.84) (xy -0.76 -1.84)
+				(xy -1 -1.51) (xy -1.24 -1.84) (xy -0.76 -1.84) (xy -1 -1.51)
 			)
 			(stroke
 				(width 0.12)
@@ -12226,12 +11906,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/4129a6b2-2611-5726-a688-44919036792e")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12418,12 +12092,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/6ac18c8f-4599-52ac-a65a-3d6ff48da809")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12580,12 +12248,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/17300d88-0e9d-5af3-b84d-30e1813ca9b6")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12742,12 +12404,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/46ec3349-ff6e-5e8a-bac7-557a645ac091")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12916,12 +12572,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/54cd5f43-836c-464f-8209-04b7427cc9dd")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "4" "8" "1" "2" "3" "9" "5" "7" "6")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13341,12 +12991,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/b5061750-66b8-5da8-99ac-a3128fe10897")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13503,12 +13147,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/158e51bf-fb57-4cbe-9b74-98873bce06c4")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13665,12 +13303,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/07496cca-6951-529f-ae7b-8ed1cda3916a")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13827,12 +13459,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/774a0f87-9333-59d2-91d2-e1a970f82c67")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14002,12 +13628,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/3ed63cd2-35b1-5028-b7d3-34dfe8bc3ad8")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14311,12 +13931,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/b16ffbb1-7a97-50e4-8db8-14a275c0eec3")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14568,12 +14182,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/38c61545-3778-41b6-adfa-609089d81088")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14730,12 +14338,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/6b17f829-9cc5-5cb6-a43e-88230c3ce353")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14891,12 +14493,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/505acda6-4458-5b9e-a652-1a048abfe46f")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15053,12 +14649,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/504e72ab-9c47-58bd-a526-4c6fdf9a2b43")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15212,12 +14802,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/203bd4f5-4590-474d-b1e2-1df4b87fdd99")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15361,12 +14945,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/4d787b79-b348-5ad7-8942-8de1d7d62d6d")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15528,12 +15106,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/94f91907-7a9f-5c25-b7f0-726617481b5f")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15707,12 +15279,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/c235980f-e3c8-58a5-95b7-91c63def1beb")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15869,12 +15435,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/72f9bbc9-5f71-5261-9670-c69bdaf0c149")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16028,12 +15588,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/27e49115-b466-4dbf-a37b-244cb7d798af")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16201,12 +15755,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/53e97c88-f058-47ae-8666-920139f3b7ff")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16600,12 +16148,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/6855a75a-c99f-4dcb-b334-ea015c156cef")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16759,12 +16301,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/cd31df16-0c23-4869-a850-d7c9ff2edf5b")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -16980,12 +16516,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/7a360baf-7ebf-4275-a606-27b65d031eb5")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17284,12 +16814,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/dc0c1bd7-04cd-4e0e-b03e-1ba74b118fd9")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2" "5" "4")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17699,12 +17223,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/d49ad4be-84eb-4f48-8269-adf10dc5f0bd")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18084,12 +17602,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/87c7b90c-7958-5fb5-9dde-c0d4dfaa235c")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18258,12 +17770,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/848b32d2-93cc-4a9f-a377-ec2ee2deb09e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18644,12 +18150,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/1f7d844d-da47-4ebf-a420-d0a040c5b13d")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18794,12 +18294,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/87303134-bb22-5fd0-9e2d-72ce37dd0ed8")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18986,12 +18480,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/2e1cd6b2-7844-407d-98d4-eddb90ded3a5")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19148,12 +18636,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/8831fd34-e9e3-5d9e-9ffd-98feed6b8c0a")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19320,12 +18802,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/2c91b7a1-9c35-431b-b225-0a57a614f05c")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19493,12 +18969,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7512c78a-fe19-5c85-a27c-d8f927ac698a")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19867,12 +19337,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/dfd0b73c-7c08-51fe-97a6-0104c5515e58")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20046,12 +19510,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/263ecec7-a85b-4cdd-b994-07d23ccc6c03")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20208,12 +19666,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7eaa823a-3bcc-4556-b4af-177d68d8543a")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20370,12 +19822,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/10f4acef-d8e5-5941-8d76-8b652cae9c95")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20656,12 +20102,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/93473cca-9b2c-5d28-870d-718d83a1dedd")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20818,12 +20258,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/b72e2bc8-a5ba-51dd-85c2-6b3e5fc393e8")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20993,12 +20427,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/ff145230-0cf7-56ff-883e-6c0a705e5308")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21155,12 +20583,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/2ef73eba-98f0-5668-b0d2-f03a7b9df714")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21305,12 +20727,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/97c24f72-af40-5fc7-be2a-b95f7b614f7a")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21472,12 +20888,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/7fc6ad76-2f8f-5c46-897e-a2ae89aeae56")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21652,12 +21062,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/cbe68adf-f8df-502d-b4e5-55250cce8699")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21956,12 +21360,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/fad55bea-32da-4281-a7c5-6839038a218b")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -22330,12 +21728,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/08d4bc62-bc26-5622-8fae-7553cf57e1a7")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -22509,12 +21901,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/cedfcc6e-ed32-5582-b9f5-566c0a951132")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -22684,12 +22070,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7585f5ca-e64d-4f50-9615-f24b5623bb61")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -22846,12 +22226,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/6368dbd6-e127-5d05-93f4-f243d457232e")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23009,12 +22383,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a583a4fd-7728-5cf3-a545-b7e606e32109")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23301,12 +22669,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/f8bb549e-177b-4c15-ad39-e8dce62e4a76")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23463,12 +22825,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/ecfff79c-808c-51b2-afa3-0714fae96e6a")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6" "7" "8")
-			)
-		)
 		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23774,12 +23130,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/827a38f9-007f-450e-88aa-8785874a6271")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23937,12 +23287,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/821b399d-12b4-4068-9e55-03cdcb7498d8")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24197,12 +23541,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/e0c6dddd-0ee2-43b2-b9fc-62e54636c9b0")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24360,12 +23698,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/500a861a-07fd-4029-8ac3-451d1d9bc011")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24664,12 +23996,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/b8fba754-4d56-4a04-a9a3-2ef94b2d35ce")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25063,12 +24389,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/41de79b8-8e2b-443c-883b-62f08aba08c3")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25237,12 +24557,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7a5a39ea-5818-4032-9b1b-deb142bd2e1b")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "4" "5" "2" "6")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25603,12 +24917,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/3aa0baa5-b0f3-4edd-bbb1-9f326700d0de")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25766,12 +25074,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/f610bc13-9be3-4b0e-89e5-4e9466650a93")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -26058,12 +25360,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/a859cef0-5f43-5743-b803-8abdab943992")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -26220,12 +25516,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/1477eeeb-b6ed-59a8-a57b-11544753c713")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -26392,12 +25682,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/fc603be9-aaa6-45ec-a71c-2e4c02d7f963")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -26554,12 +25838,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/45bf4248-04e7-57b1-9eec-a5758f041ece")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -26846,12 +26124,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/92a0f295-cb0b-5b79-bf1a-5d2dff204e4a")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27022,12 +26294,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7d231d30-c5a0-4ccb-b872-47849d20a27b")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27183,12 +26449,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/f721ef27-6948-5e12-8b92-5518b9997cb8")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27450,12 +26710,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/62bf64b3-8a84-4bfc-9431-77feb01acb7e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "4" "5" "1" "8" "6" "7")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27848,12 +27102,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/612ec188-0353-53c1-b423-4e50bb30ec0b")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28234,12 +27482,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/542de640-3996-57c8-aec2-d46dcac3cbad")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28395,12 +27637,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/62f83781-db70-4a1c-8abc-95ca1e0f140d")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "1")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -28537,12 +27773,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/aa1fc3f0-99aa-5a4d-bc85-73c3aa90cd0f")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28717,12 +27947,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/f46ef1bc-ad7f-4639-b36c-0016416bafdb")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29010,12 +28234,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/09cdff08-638b-4c54-abf0-4c74c49f6c3e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29302,16 +28520,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/283b7a6d-c4d6-5f5b-9a1e-e5c64504da60")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "8" "12" "13" "5" "6" "9" "10" "15" "16" "4" "7" "21" "32" "33"
-					"34" "35" "3" "11" "1" "14" "41" "42" "43" "44" "45" "46" "47" "48"
-					"49" "50" "51" "52" "53" "2" "36" "37" "38" "39" "40" "31" "30" "18"
-					"17" "22" "23" "19" "20" "24" "25" "26" "27" "28" "29"
-				)
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29356,7 +28564,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -7.1 -4) (xy -7.436 -3.76) (xy -7.436 -4.24)
+				(xy -7.1 -4) (xy -7.436 -3.76) (xy -7.436 -4.24) (xy -7.1 -4)
 			)
 			(stroke
 				(width 0.12)
@@ -30113,14 +29321,14 @@
 			(uuid "3e6505a5-500b-4303-85d3-d36eb156bb1d")
 		)
 		(zone
-			(layers "F.Cu" "B.Cu")
+			(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
 			(uuid "25f93f82-8be9-4993-a520-1245c02d07c0")
 			(name "Antenna")
 			(hatch full 0.508)
 			(connect_pads
 				(clearance 0)
 			)
-			(min_thickness 0.25)
+			(min_thickness 0.254)
 			(keepout
 				(tracks not_allowed)
 				(vias not_allowed)
@@ -30133,8 +29341,8 @@
 				(sheetname "")
 			)
 			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
+				(thermal_gap 0.508)
+				(thermal_bridge_width 0.508)
 				(island_removal_mode 0)
 			)
 			(polygon
@@ -30237,12 +29445,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/c6a1ae8a-c217-5c59-b7cc-fa5bb7f7cdfa")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -30515,12 +29717,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/51113e94-1f67-532f-8950-470efa09ad32")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -30677,12 +29873,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/77ec1e02-7131-5e50-ad0b-14189c457ee2")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -30852,12 +30042,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/4f799da8-fc41-426d-b135-fbe6840046ff")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31014,12 +30198,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/1961a31f-f31f-4ddc-85be-ee33649730df")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31188,12 +30366,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/3ac69d24-0c03-558c-ab71-e8baa4746964")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "4" "5" "6" "7" "8" "3" "10" "9" "1")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31606,12 +30778,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/59b492ef-5394-5b67-8368-4b1041d3aee0")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "4" "2" "5" "6" "3")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31971,12 +31137,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/fd0a3d75-2904-560f-bce1-191aa81c90b9")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32215,12 +31375,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/1eb46d8f-19a1-53f7-a846-b72b89bfb2e6")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(zone_connect 1)
 		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 		(net_tie_pad_groups "1, 2")
@@ -32515,12 +31669,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/0872ae9d-a6fa-5563-89b1-e97278e4472e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32677,12 +31825,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/424105ef-df31-49fe-8f99-216baef378d3")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32727,7 +31869,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -3.13 -3.31) (xy -3.37 -3.64) (xy -2.89 -3.64)
+				(xy -3.13 -3.31) (xy -3.37 -3.64) (xy -2.89 -3.64) (xy -3.13 -3.31)
 			)
 			(stroke
 				(width 0.12)
@@ -32973,12 +32115,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a797124e-85b7-4a57-8e6a-c8b823b6a7af")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -33359,12 +32495,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/d7e14510-467e-5783-829c-dc92f1d26627")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -33637,12 +32767,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/ccc9fe68-3bb0-53ed-94aa-2dd36c5b33df")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -33906,12 +33030,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/7de7ecf3-014d-4c3b-a336-4f045b8f9d85")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "1")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -34048,12 +33166,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/c71a4a16-44da-5f09-aa83-b2b60b21d1d3")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1")
-			)
-		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34340,12 +33452,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/55c341cf-e7b8-5c0d-a747-31270a995297")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34502,12 +33608,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/6b64bde1-7d03-51af-8680-95b6189e03a9")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34678,12 +33778,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/dd345a3b-612a-55d4-9a7a-03e66e6326e1")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34852,12 +33946,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/2118abb7-a6c8-4532-ba94-59363826bb21")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -35013,12 +34101,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a7a941f9-97b1-5a85-90e6-fb4dc8a51237")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -35171,12 +34253,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/c9b5edd5-a409-4c01-8ae1-0cc8ad814f0d")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "2" "3" "1")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -35335,12 +34411,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/c3a8808a-c1ee-4de2-96ae-99426d1082fd")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -35496,12 +34566,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/86d0e82c-a3c8-5c7a-b009-8679045d44dd")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -35658,12 +34722,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/af311e91-4d07-42bd-81ce-70e3f620b9b7")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -35708,7 +34766,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -3.13 -3.31) (xy -3.37 -3.64) (xy -2.89 -3.64)
+				(xy -3.13 -3.31) (xy -3.37 -3.64) (xy -2.89 -3.64) (xy -3.13 -3.31)
 			)
 			(stroke
 				(width 0.12)
@@ -35955,12 +35013,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/aaaa0005-d0d0-4000-8000-000000000001")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36130,12 +35182,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/aaaa0004-b100-4000-8000-000000000001")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36292,12 +35338,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/e8d4d42a-e778-5c4f-8d45-ea1b096e248a")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36455,12 +35495,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/7a9f5922-3b3e-5099-ac8f-84673a6f857c")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36736,12 +35770,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/2a36a959-27a0-55ce-9ee2-811dba60018d")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(zone_connect 1)
 		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 		(net_tie_pad_groups "1, 2")
@@ -37036,12 +36064,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/2d91eb9e-7754-5ee0-bbaa-78b8e7cfdeae")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37327,12 +36349,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/a51a9487-bcfd-516e-a69e-a45d8f3a0db6")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37488,12 +36504,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/0e35cef9-fd3f-5115-bf72-53650d2ccebb")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37814,12 +36824,6 @@
 		(path "/605e54e1-9b70-5889-bd12-97a0469e9e42/cc2f3bc0-23d2-5d49-8e65-bf5827c1df04")
 		(sheetname "/interfaces/")
 		(sheetfile "interfaces.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37988,12 +36992,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/b404efa6-c83e-4b6d-adfb-00484ab898b4")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38371,12 +37369,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/59d1fc79-e7e8-44cd-b04c-c9721371650d")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38532,12 +37524,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/ff4108e0-37e0-471c-afda-affbb72bcc8e")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38694,12 +37680,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/173368be-9bab-5b26-bad9-7ab6cf265f6c")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38984,12 +37964,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/d785b451-36e7-4d25-8454-52eca42443e1")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "3" "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -39380,12 +38354,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/c962896f-4ac7-463a-a584-e380fec43314")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -39538,12 +38506,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/9fb2a762-be77-4ede-aa39-8d6c6548fba0")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -39810,12 +38772,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/a130154a-8f74-435c-97bc-f6d33a31aa72")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -39972,12 +38928,6 @@
 		(path "/2b6726ca-47e0-5ff0-b8ba-45087cce0cf4/82e9df95-9d4c-44bc-a2e3-7f842e8e85c4")
 		(sheetname "/mcu/")
 		(sheetfile "mcu.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -40134,12 +39084,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/f2c937ea-3bb9-48d8-bb22-25a7fa2a405d")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -40296,12 +39240,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/430bdda8-381d-5662-82f5-6771d13bcf5a")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -40458,12 +39396,6 @@
 		(path "/64fba67a-e021-5c3c-b6fb-14c5c55ee35f/dcf0bd1c-c753-4252-b849-13e307bc1be0")
 		(sheetname "/power/")
 		(sheetfile "power.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -40633,12 +39565,6 @@
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/f1f5f5ae-4628-4f90-ba1b-22aa3d1c54cf")
 		(sheetname "/sensors/")
 		(sheetfile "sensors.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
-			)
-		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line

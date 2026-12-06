@@ -2,12 +2,14 @@
 
 Three changes that live in the board file and that the Konnect tools cannot make:
 
-1. Antenna keep-out on the inner layers. KiCad's ESP32-C6-MINI-1 footprint
-   keeps tracks, vias and pours out of the antenna region on F.Cu and B.Cu
-   only; on this board the In1 GND and In2 VBAT planes would still run under
-   the antenna, which detunes the internal-antenna MINI-1 (the fitted MINI-1U's
-   antenna is off-board, but the board keeps the MINI-1 as a drop-in option).
-   A board rule area with the same outline on In1.Cu/In2.Cu fixes that.
+1. Antenna keep-out on the inner layers. U6's placed copy had arrived while
+   the board was 2-layer, so its antenna keep-out covered F.Cu and B.Cu only
+   and the In1 GND / In2 VBAT planes ran under the antenna (which detunes the
+   internal-antenna MINI-1; the fitted MINI-1U's antenna is off-board, but the
+   board keeps the MINI-1 as a drop-in option). A board rule area with the
+   same outline on In1.Cu/In2.Cu fixed that. Since U6 was refreshed from the
+   library (2026-12-06) its own keep-out spans every copper layer again, so
+   this rule area is now a harmless duplicate.
 2. Drill/place file origin at the board's bottom-left corner, so the Gerbers,
    drill files and the placement (CPL) file share one origin with positive
    coordinates, which is what PCBWay's assembly import expects.
