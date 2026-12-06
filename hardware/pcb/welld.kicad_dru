@@ -21,3 +21,13 @@
 (rule "Header GND single thermal spoke"
 	(condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J8') || A.memberOfFootprint('J9') || A.memberOfFootprint('J10') || A.memberOfFootprint('J13'))")
 	(constraint min_resolved_spokes 1))
+
+# Cable-side nets (design change #25): between a field terminal and its
+# pulse-proof series resistor the copper can sit several hundred volts away
+# from everything else until the 90 V 3-electrode GDT fires (impulse sparkover
+# about 600 V), and EARTH floats from GND if R74 is removed. 0.5 mm of
+# conformal-coated spacing stands off well over 1 kV of impulse. Same-net
+# pairs are unaffected (clearance only applies between different nets).
+(rule "Cable-side surge clearance"
+	(condition "A.NetName == '/sensors/FIELD_*' || A.NetName == '/sensors/EARTH'")
+	(constraint clearance (min 0.5mm)))
