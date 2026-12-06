@@ -14,9 +14,10 @@
 	(condition "A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD'")
 	(constraint min_resolved_spokes 1))
 
-# J8 and J10 header GND pins sit between signal traces on both sides, so the
-# pours reach them with one spoke. These are 0.1" breakout/programming
-# headers carrying no current, so one spoke is enough.
+# J8, J9 and J10 header GND pins sit between signal traces on both sides, so
+# the pours reach them with one spoke. They are breakout/programming headers
+# carrying no current, and J13's shield tabs carry no current either, so one
+# spoke is enough.
 (rule "Header GND single thermal spoke"
-	(condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J8') || A.memberOfFootprint('J10'))")
+	(condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J8') || A.memberOfFootprint('J9') || A.memberOfFootprint('J10') || A.memberOfFootprint('J13'))")
 	(constraint min_resolved_spokes 1))

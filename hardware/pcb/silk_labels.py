@@ -15,11 +15,13 @@ What it does, front-side footprints only:
   1. Deletes stray user texts reading "REF**" on the silkscreen (left on
      the DEGSON headers by the schematic import; the library footprints
      are correct).
-  2. Sets every reference label to 0.8 mm high, 0.15 mm stroke (PCBWay's
-     minimum legible silkscreen).
+  2. Sets every reference label to 1.0 mm high, 0.15 mm stroke, so it reads
+     easily during diagnosis; a label with no room at 1.0 mm drops to 0.8 mm
+     (PCBWay's minimum) before it is hidden.
   3. Moves each label to the nearest spot around its part where it touches
-     no pad, no silkscreen line, no other label and stays clear of the board
-     edge; spots that sit over another part's body are used only if nothing
+     no pad, no silkscreen line, no other label, stays clear of the board
+     edge and has no other part nearer to it than its own (so it can't be
+     read as a neighbour's); spots that sit over another part's body are used only if nothing
      else fits. Larger parts are placed first.
   4. Hides a label that has no free spot. It stays on the fabrication layer
      and in the assembly drawing; PCBWay places parts from the position
@@ -31,13 +33,40 @@ import sys
 import pcbnew
 
 MM = pcbnew.FromMM
-TEXT_H = 0.8          # mm
+TEXT_H = 1.0          # mm
 TEXT_W_STROKE = 0.15  # mm
 PAD_CLR = 0.15        # silk to exposed copper
 SILK_CLR = 0.1        # silk to silk
 EDGE_CLR = 0.4        # silk to board edge
 STEP = 0.25           # candidate search step, mm
 MAX_OFF = 2.5         # how far from the part's outline to look, mm
+OWN_TOL = 0.15        # a label may be at most this much nearer another part (mm)
+OWN_TOL_LOOSE = 0.6   # fallback before hiding a label (still beside its own part)
+TEXT_H_MIN = 0.8      # last resort before hiding: PCBWay's minimum legible text
+STAGES = ((TEXT_H, OWN_TOL), (TEXT_H, OWN_TOL_LOOSE), (TEXT_H_MIN, OWN_TOL), (TEXT_H_MIN, OWN_TOL_LOOSE))
+
+
+def _body(f):
+    """Pads plus fabrication outline: the part as a person sees it, without
+    keep-out areas (U6's antenna keep-out would claim half the board)."""
+    xs, ys = [], []
+    for p in f.Pads():
+        bb = p.GetBoundingBox()
+        xs += [bb.GetLeft(), bb.GetRight()]; ys += [bb.GetTop(), bb.GetBottom()]
+    for g in f.GraphicalItems():
+        if g.GetLayer() == pcbnew.F_Fab and g.GetClass() == "PCB_SHAPE":
+            bb = g.GetBoundingBox()
+            xs += [bb.GetLeft(), bb.GetRight()]; ys += [bb.GetTop(), bb.GetBottom()]
+    if not xs:
+        return f.GetBoundingBox(False)
+    return pcbnew.BOX2I(pcbnew.VECTOR2I(min(xs), min(ys)), pcbnew.VECTOR2L(max(xs) - min(xs), max(ys) - min(ys)))
+
+
+def _dist(p, box):
+    """Distance from point p to a box (0 inside)."""
+    dx = max(box.GetLeft() - p.x, 0, p.x - box.GetRight())
+    dy = max(box.GetTop() - p.y, 0, p.y - box.GetBottom())
+    return math.hypot(dx, dy)
 
 
 def _rect(box, grow=0.0):
@@ -73,9 +102,13 @@ def tidy(board):
     for it in board.GetDrawings():
         if it.GetLayer() == S:
             art.append((it.GetBoundingBox(), it.GetEffectiveShape(S)))
-    bodies = {f.GetReference(): f.GetCourtyard(F).BBox() for f in fps
-              if f.GetCourtyard(F).OutlineCount()}
+    # Physical outline (body and pads, no texts, no keep-out areas): labels
+    # avoid sitting on another part, and no other part may be nearer.
+    outline = {f.GetReference(): _body(f) for f in fps}
+    bodies = outline
     placed = []  # bounding boxes of labels already placed
+
+    tol = [OWN_TOL]
 
     def free(ref, box):
         if box.GetLeft() < edge.GetLeft() + MM(EDGE_CLR) or \
@@ -91,7 +124,12 @@ def tidy(board):
             if bb.Intersects(box.GetInflated(MM(SILK_CLR))) and sh.Collide(r_pad, MM(SILK_CLR)):
                 return False
         grown = box.GetInflated(MM(SILK_CLR))
-        return not any(grown.Intersects(o) for o in placed)
+        if any(grown.Intersects(o) for o in placed):
+            return False
+        # A label must read as its own part's: no other part may be nearer to it.
+        c = box.GetCenter()
+        own = _dist(c, outline[ref])
+        return all(own <= _dist(c, o) + MM(tol[0]) for r, o in outline.items() if r != ref)
 
     def over_body(ref, box):
         return any(r != ref and b.Intersects(box) for r, b in bodies.items())
@@ -103,8 +141,9 @@ def tidy(board):
     moved = hidden = 0
     for f in sorted(fps, key=area, reverse=True):
         ref = f.Reference()
-        if not ref.IsVisible() or ref.GetLayer() != S:
+        if ref.GetLayer() != S:
             continue
+        ref.SetVisible(True)  # a previous run may have hidden it; reconsider every label
         ref.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_H), MM(TEXT_H)))
         ref.SetTextThickness(MM(TEXT_W_STROKE))
         ref.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
@@ -114,40 +153,44 @@ def tidy(board):
         body = bodies.get(name, f.GetBoundingBox(False))
         cx, cy = body.GetCenter().x, body.GetCenter().y
         best = None
-        for ang in (0, 90):
-            ref.SetTextAngleDegrees(ang)
-            ref.SetPosition(pcbnew.VECTOR2I(cx, cy))
-            tb = ref.GetBoundingBox()
-            hw, hh = tb.GetWidth() / 2, tb.GetHeight() / 2
-            n = int(MAX_OFF / STEP)
-            for k in range(n + 1):
-                off = MM(k * STEP)
-                ring = []
-                # just outside each side of the part's outline, sliding along it
-                for side in ("top", "bottom", "left", "right"):
-                    if side in ("top", "bottom"):
-                        y = body.GetTop() - off - hh if side == "top" else body.GetBottom() + off + hh
-                        span = max(0, (body.GetWidth() // 2) + MM(1))
-                        xs = range(int(cx - span), int(cx + span) + 1, MM(STEP))
-                        ring += [(x, y) for x in xs]
-                    else:
-                        x = body.GetLeft() - off - hw if side == "left" else body.GetRight() + off + hw
-                        span = max(0, (body.GetHeight() // 2) + MM(1))
-                        ys = range(int(cy - span), int(cy + span) + 1, MM(STEP))
-                        ring += [(x, y) for y in ys]
-                for x, y in ring:
-                    box = pcbnew.BOX2I(pcbnew.VECTOR2I(int(x - hw), int(y - hh)),
-                                       pcbnew.VECTOR2L(int(2 * hw), int(2 * hh)))
-                    if not free(name, box):
-                        continue
-                    d = math.hypot(x - cx, y - cy) + (MM(0.5) if ang == 90 else 0)
-                    cost = d + (MM(50) if over_body(name, box) else 0)
-                    if best is None or cost < best[0]:
-                        best = (cost, ang, x, y, box)
-                if best and best[0] < MM(50):
-                    break  # nearest ring with a clean spot wins
-            if best and best[0] < MM(50) and ang == 0:
-                break  # horizontal fits: don't try vertical
+        for size, tol[0] in STAGES:  # 1.0 mm strict, looser, then 0.8 mm
+            ref.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
+            for ang in (0, 90):
+                ref.SetTextAngleDegrees(ang)
+                ref.SetPosition(pcbnew.VECTOR2I(cx, cy))
+                tb = ref.GetBoundingBox()
+                hw, hh = tb.GetWidth() / 2, tb.GetHeight() / 2
+                n = int(MAX_OFF / STEP)
+                for k in range(n + 1):
+                    off = MM(k * STEP)
+                    ring = []
+                    # just outside each side of the part's outline, sliding along it
+                    for side in ("top", "bottom", "left", "right"):
+                        if side in ("top", "bottom"):
+                            y = body.GetTop() - off - hh if side == "top" else body.GetBottom() + off + hh
+                            span = max(0, (body.GetWidth() // 2) + MM(1))
+                            xs = range(int(cx - span), int(cx + span) + 1, MM(STEP))
+                            ring += [(x, y) for x in xs]
+                        else:
+                            x = body.GetLeft() - off - hw if side == "left" else body.GetRight() + off + hw
+                            span = max(0, (body.GetHeight() // 2) + MM(1))
+                            ys = range(int(cy - span), int(cy + span) + 1, MM(STEP))
+                            ring += [(x, y) for y in ys]
+                    for x, y in ring:
+                        box = pcbnew.BOX2I(pcbnew.VECTOR2I(int(x - hw), int(y - hh)),
+                                           pcbnew.VECTOR2L(int(2 * hw), int(2 * hh)))
+                        if not free(name, box):
+                            continue
+                        d = math.hypot(x - cx, y - cy) + (MM(0.5) if ang == 90 else 0)
+                        cost = d + (MM(50) if over_body(name, box) else 0)
+                        if best is None or cost < best[0]:
+                            best = (cost, ang, x, y, box)
+                    if best and best[0] < MM(50):
+                        break  # nearest ring with a clean spot wins
+                if best and best[0] < MM(50) and ang == 0:
+                    break  # horizontal fits: don't try vertical
+            if best:
+                break
         if best:
             _, ang, x, y, box = best
             ref.SetTextAngleDegrees(ang)
