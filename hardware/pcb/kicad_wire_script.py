@@ -69,6 +69,7 @@ NETS = {
             "Q4.2", "Q6.6", "Q6.7", "R58.2", "J12.2", "J13.A1", "U11.2",
             "J13.A12", "J13.B1", "J13.B12", "J13.SH",   # USB-C GND + shell (stacked hidden pins)
             "Q13.2", "R56.2",      # charger interlock (design change #24)
+            "C44.2",               # U11 VBUS bypass (2026-12-06 pre-production review)
         ],
         "+3V3": [
             "U1.5",                # RT9080-33GJ5 VOUT
@@ -128,7 +129,8 @@ NETS = {
         "/CHRG_SOLAR": ["U7.3", "R25.2", "D7.1", "Q12.1"],
         "D7_A": ["D7.2", "R22.2"],
         # --- USB input + TP4056 linear charger ---
-        "VUSB_IN": ["J13.A4", "J13.A9", "J13.B4", "J13.B9", "U11.5", "F2.1"],
+        "VUSB_IN": ["J13.A4", "J13.A9", "J13.B4", "J13.B9", "U11.5", "F2.1",
+                    "C44.1"],      # 100 nF at U11 VBUS (ST DS4260 fig. 17)
         "USB_DP": ["J13.A6", "J13.B6", "U11.3", "U11.4"],   # device side (U11.4) crosses to ESP32 on the mcu sheet
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
@@ -200,10 +202,12 @@ NETS = {
             "R74.1",              # GND-EARTH bond (0R, fitted; remove to float the board)
             "R53.2", "R55.2", "D18.2", "D20.2",   # loop limiters (design change #21)
             "U10.1", "U10.4", "U10.6", "U10.9", "C37.2",   # MAX17048 CTG, GND, QSTRT, EP
+            "C45.2", "C46.2",     # D1 / D12 VCC bypass (2026-12-06 pre-production review)
         ],
         "+3V3": [
             "FB1.1", "R61.1", "R6.1", "R28.1",
             "D1.4", "D12.4",
+            "C45.1", "C46.1",     # 100 nF at the PRTR5V0U2X VCC pins (D1, D12)
             "R76.2",              # J7 spare-terminal supply feed (via R76 100R pulse-proof)
         ],
         "+3V3_ADS": ["FB1.2", "U9.8", "C23.1", "C24.1"],
