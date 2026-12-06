@@ -13,7 +13,7 @@ These components must land on a specific board edge:
 | J13 (USB-C) | Any short edge | Connector body extends off-board; case cutout is on this wall |
 | U6 (ESP32-C6-MINI-1) — antenna end | Any edge | On-module PCB antenna: the antenna end sits flush with (ideally overhangs) Edge.Cuts. KiCad's footprint courtyard already includes the 15 mm keep-out around the antenna |
 | J4, J5, J6, J7, J12 (DEGSON 15EDGRC-3.5 pluggable headers, `WellD:DEGSON_15EDGRC-3.5-0xP` footprints) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
-| BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`Battery:BatteryHolder_Keystone_1042_1x18650`, pads 79.4 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
+| BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`, MYOUNG BH-18650-B1BA002, pads 79.38 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
 | J10 (programming header) | Any edge or interior — but keep accessible | Pogo-pin fixture needs vertical clearance; keep clear of large caps |
 
 > **Keep the antenna edge away from J13** (the USB-C shell) and from the BT1 cell — metal next to the antenna detunes it.

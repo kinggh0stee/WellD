@@ -30,7 +30,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| BT1 | 18650 holder | `Battery:BatteryHolder_Keystone_1042_1x18650` | Keystone 1042 | — | Single generic 18650 (≈3–3.4 Ah). Keystone 1042 is not on LCSC: PCBWay global sourcing (or consign). The LCSC MYOUNG BH-18650-B1BA002 (C2988620) does **not** fit this land (pads 82.6 mm vs 79.4 mm apart) |
+| BT1 | 18650 holder | `WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650` | MYOUNG BH-18650-B1BA002 | C2988620 | Single generic 18650 (≈3–3.4 Ah). SMT, gold-plated phosphor-bronze contacts, −25…+85 °C. Project footprint from MYOUNG drawing WD-CP-0088 (pads 7.77 × 7.35 mm, Ø2.40 mm locating hole beside +); pad pitch kept at the Keystone 1042's 79.38 mm (drawing 79.26 ± 0.30). Replaced the Keystone 1042 on 2026-12-06: in stock at LCSC (2,170) at $1.47, so no global sourcing. Pad 1 = + |
 | U13 | DW01A | `Package_TO_SOT_SMD:SOT-23-6` | DW01A (PUOLOP) | C351410 | 1S protection supervisor: over-discharge 2.40 V (release 3.0), over-charge 4.30 V (release 4.1). R_DW1 + C38 + R58 = datasheet typical application |
 | Q6 | 8205A | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 8205A (HXY) | C5148694 | Dual N-FET in the cell− path, 20 V 6 A. Same TSSOP-8 pinout as the FS8205A it replaces (D=1&8, S1=2&3, G1=4, G2=5, S2=6&7 — HXY datasheet); Fortune FS8205A C14212/C16052 had no stock |
 | R_DW1 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A VCC filter |
@@ -264,7 +264,7 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 
 | Part | Status | Route |
 |------|--------|-------|
-| BT1 Keystone 1042 | Not on LCSC | PCBWay global sourcing, or consign |
+| BT1 MYOUNG BH-18650-B1BA002 | C2988620, 2,170 in stock (2026-12-06) | Single source; the Keystone 1042 lands on the same pad centres if it is ever needed (its locating hole is 0.29 mm off — add it to the footprint first) |
 | U6 ESP32-C6-MINI-1-H4 | LCSC C6553337: 990 | — (the -N4, C5736265, 2,065, is the −40…+85 °C alternative; the external-antenna -1U-H4, C20627095, has 2,374) |
 | GDT1/GDT2 | LCSC C3659812: not in the snapshot | DNF by default — only needed for site-specific fitting |
 

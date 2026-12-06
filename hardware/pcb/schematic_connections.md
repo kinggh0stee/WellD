@@ -242,7 +242,7 @@ A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pai
 
 | Component | Pin | Connection |
 |-----------|-----|------------|
-| BT1 | + (1) / − (2) | VBAT_RAW / BATT_N. 18650 carrier, footprint **`Battery:BatteryHolder_Keystone_1042_1x18650`** (KiCad standard, ✅ confirmed 2026-07-21 — no custom draw) |
+| BT1 | + (1) / − (2) | VBAT_RAW / BATT_N. 18650 carrier, footprint **`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`** (project footprint from the MYOUNG drawing, 2026-12-06; was the Keystone 1042) |
 | U13 DW01A | OD (1) | DW_OD → Q6 G1 (discharge-blocking FET, source at cell−) |
 | U13 DW01A | CS (2) | DW_CS → R58 (1 kΩ) → GND — senses P− relative to cell− across the FET pair |
 | U13 DW01A | OC (3) | DW_OC → Q6 G2 (charge-blocking FET, source at P−) |

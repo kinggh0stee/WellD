@@ -5,7 +5,7 @@ Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_chec
 ## 0. Decisions before layout — settled 2026-12-01
 
 - [x] Antenna: ESP32-C6-MINI-1-H4 with its on-module antenna; J3 removed. External-antenna build = MINI-1U-H4 on the same pads + bulkhead pigtail through the case hole
-- [x] BT1: Keystone 1042 on KiCad's land, PCBWay global sourcing
+- [x] BT1: MYOUNG BH-18650-B1BA002 (LCSC C2988620) on the project footprint from its drawing
 - [x] Sourcing: Q6 → HXY 8205A (in stock, same pinout); L4 back in stock; J4–J7 via PCBWay global sourcing
 - [x] GDT1/GDT2 kept as DNF footprints
 - [x] Original plan restored (design change #24, 2026-12-02): solar-priority charger interlock (Q12/Q13), USB charge ≈580 mA (R65 2 kΩ), solar charge 500 mA (R19 0.24 Ω), RT9080-33GJ5 LDO (2 µA Iq, 600 mA), MAX17048 fuel gauge (U10)

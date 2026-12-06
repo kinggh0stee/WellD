@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-06 — PCB layout)
+- **Layout started** on `hardware/pcb/welld.kicad_pcb`: 100 × 90 mm, four M3 holes, net classes Power (0.5 mm) and Loop (0.4 mm), autorouted locally with Freerouting at full widths, GND pours on both layers (none under L1 or L4). U6 sits 1.5 mm in from the right edge so its pins 28–30 can escape.
+- **BT1 18650 holder: Keystone 1042 → MYOUNG BH-18650-B1BA002** (C2988620, $1.47, in stock at LCSC) on a new project footprint `WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650` drawn from MYOUNG drawing WD-CP-0088: 7.77 × 7.35 mm pads and its own Ø2.40 mm locating hole. The earlier note that it did not fit (82.6 mm pitch) was wrong — the drawing gives 79.26 ± 0.30 mm; the pads stay on the Keystone's 79.38 mm centres. Removes the last part that needed PCBWay global sourcing.
+
 ### Hardware (2026-12-05 — PCBWay sourcing and cost-down)
 - **PCBWay turnkey BOM:** `hardware/pcb/make_pcbway_bom.py` writes `pcbway_bom.csv` from the schematic. It has one line per MPN, gives each LCSC number as the distributor part number, and pins the generic passives to specific Samsung/UNI-ROYAL/Yageo parts rated for their worst-case rail. Currently 62 lines and 140 parts, about $16 of LCSC-priced parts per board.
 - **Q14 (was M_SOLAR) solar buck P-FET: SI2319CDS → AO3407A** (C15155). The board already uses this part four times; pins and pin positions are identical. It saves ≈$1 and removes a single-source part.

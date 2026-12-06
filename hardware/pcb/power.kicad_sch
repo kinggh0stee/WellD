@@ -7189,7 +7189,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Battery:BatteryHolder_Keystone_1042_1x18650"
+		(property "Footprint" "WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -7200,7 +7200,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2204021730_MYOUNG-BH-18650-B1BA002_C2988620.pdf"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -7222,7 +7222,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2988620"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

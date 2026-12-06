@@ -70,8 +70,8 @@ GENERIC = {
 
 # Parts LCSC does not stock: (Value, Footprint) -> (Manufacturer, MPN, note)
 OFF_LCSC = {
-    ("18650 holder", "Battery:BatteryHolder_Keystone_1042_1x18650"):
-        ("Keystone Electronics", "1042", "Not on LCSC - PCBWay global sourcing"),
+    ("18650 holder", "WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650"):
+        ("MYOUNG", "BH-18650-B1BA002", "C2988620"),
 }
 
 THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_")
