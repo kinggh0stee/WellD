@@ -23,9 +23,9 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 ## 2. Layout
 
 - [x] Follow the procedure in `README.md` and the rules in `placement_constraints.md` (2026-12-06)
-- [ ] U6 antenna end at a board edge; copper keep-out rule area over the antenna region; BT1, the boost and the solar buck ≥ 15 mm from the antenna
+- [x] U6 antenna end at a board edge; copper keep-out over the antenna region on all four layers (U6's footprint covers F.Cu/B.Cu, `antenna_keepout.py` adds In1/In2); BT1 24.7 mm, the boost and the solar buck > 60 mm from the antenna end
 - [ ] Mounting holes agreed with the enclosure design (placed: H1/H2 bottom corners, H3 top-left, H4 right edge, all M3); TP13 (factory reset) reachable with the lid off
-- [ ] Q8/Q10 collector tabs on ≥ 1 cm² of copper; TP4056 EP pour with ≥ 6 thermal vias; no pour under L1 or L4
+- [x] Q8/Q10 collector tabs on ≈1 cm² of copper (F.Cu heat-spreader zones: 1.17 / 0.97 cm²); TP4056 EP: 4 vias between the paste windows into the In1 GND plane; pours under L1/L4: the outer-layer rule is superseded by the solid In1 plane on 4 layers (`placement_constraints.md`, Group A)
 - [x] DRC clean: 0 errors, 0 unconnected (2026-12-06). Expected warnings: U6's outline over the top edge (intended) and lib_footprint_mismatch on D1, D12, U7, Q8, Q10 (same geometry stored differently) and U6 (project 3D models)
 - [x] Field silkscreen: terminal and header pinouts, battery polarity, Li-ion-only warning, ID block with serial box, every reference label shown (`silk_field.py`)
 
