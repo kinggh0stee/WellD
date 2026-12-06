@@ -12,9 +12,9 @@ STEP models for parts whose model KiCad 10's own 3D library lacks or only approx
 | `Maxim_TDFN-8_2x2mm.step` | U10 | LCSC/EasyEDA, C2682616 | 0 | 90 |
 | `TopPower_ESOP-8.step` | U12 | LCSC/EasyEDA, C16581 | 0 | 0 |
 | `MYOUNG_BH-18650-B1BA002.step` | BT1 | LCSC/EasyEDA, C2988620 | 0 | −90 |
-| `DEGSON_15EDGRC-3.5-02P.step` | J12 | LCSC/EasyEDA, C5160225 | (1.75, −3.35, 0) | 180 |
+| `DEGSON_15EDGRC-3.5-02P.step` | J12 | LCSC/EasyEDA, C5160225 | (1.75, −3.35, 7.0) | 0 |
 
-Every placement was checked in a `kicad-cli pcb render`: IC pin-1 dimples sit at the footprint's pin-1 marker, J13's contacts land on their pads, and J12's body fills its outline. BT1's model puts its locating peg in the footprint's NPTH hole and its moulded "+" at pad 1, which agrees with the footprint. LCSC's own BT1 footprint numbers the pads the other way round, so don't copy pad numbers from it.
+Every placement was checked in a `kicad-cli pcb render`: IC pin-1 dimples sit at the footprint's pin-1 marker, J13's contacts land on their pads, and J12's body fills its outline. Top-down renders can't show height or which way a connector faces, so J12 was also checked side-on: this STEP is drawn with its body below z = 0 and needs a +7.0 mm z offset, and with rotation 0 its plug opening faces the board edge like J4–J7. BT1's model puts its locating peg in the footprint's NPTH hole and its moulded "+" at pad 1, which agrees with the footprint. LCSC's own BT1 footprint numbers the pads the other way round, so don't copy pad numbers from it.
 
 The DEGSON 3-pin header (J4–J7, C5160226) has no LCSC model; those keep KiCad's Phoenix MC 1,5/3-G-3,5 model, whose outline is within 0.11 mm.
 

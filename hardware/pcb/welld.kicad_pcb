@@ -14303,13 +14303,13 @@
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/3dmodels/DEGSON_15EDGRC-3.5-02P.step"
 			(offset
-				(xyz 1.75 -3.35 0)
+				(xyz 1.75 -3.35 7)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 180)
+				(xyz 0 0 0)
 			)
 		)
 	)
