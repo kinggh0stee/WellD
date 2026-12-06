@@ -204,7 +204,7 @@ NETS = {
         "+3V3": [
             "FB1.1", "R61.1", "R6.1", "R28.1",
             "D1.4", "D12.4",
-            "J7.1",
+            "R76.2",              # J7 spare-terminal supply feed (via R76 100R pulse-proof)
         ],
         "+3V3_ADS": ["FB1.2", "U9.8", "C23.1", "C24.1"],
         "I2C_SDA": ["U9.9", "U10.8"],
@@ -245,7 +245,7 @@ NETS = {
         "FIELD_SIG_CH1": ["J4.2", "R71.1", "GDT1.3"],
         "FIELD_PWR_CH2": ["J5.1", "R72.1", "GDT2.1"],
         "FIELD_SIG_CH2": ["J5.2", "R73.1", "GDT2.3"],
-        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to the well casing)
+        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "GDT4.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to the well casing)
         # battery divider (high-side switch Q5/R16 on power sheet)
         "VBAT_SW": ["R7.1"],
         "ADC_CH2": ["U9.6", "R7.2", "R8.1", "C8.1"],
@@ -260,8 +260,13 @@ NETS = {
         "FIELD_1W_DQ": ["J6.2", "R75.1", "GDT3.3"],
         "1WIRE_TERM": ["R75.2", "D12.2", "R6.2", "R32.1"],
         "1WIRE": ["R32.2"],
-        # spare sensor header
-        "GPIO3": ["J7.2"],
+        # J7 spare terminal (2026-12-06): same protection as the DS18B20 cable -
+        # 3-pole GDT4 to EARTH at the terminal, supply fed through R76 (100R
+        # pulse-proof) from +3V3, signal through R77 (220R pulse-proof) to GPIO3,
+        # clamped by D12's spare IO2 channel on the board side of R77.
+        "FIELD_SPARE_VCC": ["J7.1", "R76.1", "GDT4.1"],
+        "FIELD_SPARE_SIG": ["J7.2", "R77.1", "GDT4.3"],
+        "GPIO3": ["R77.2", "D12.3"],
     },
     # =====================================================================
     "interfaces": {
@@ -310,7 +315,6 @@ NC_PINS = {
     ],
     "sensors": [
         "U9.7",    # ADS1115 AIN3 unused
-        "D12.3",   # PRTR5V0U2X IO2 unused on 1-Wire clamp
         "U10.5",   # MAX17048 ALRT unused (firmware polls SOC/VCELL each wake)
     ],
     "interfaces": [

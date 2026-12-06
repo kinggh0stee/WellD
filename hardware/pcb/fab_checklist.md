@@ -31,9 +31,9 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 ## 3. Order
 
 - [ ] PCBWay board options: **4 layers, 1.6 mm, FR-4 Tg 170 (high-Tg)**, 1 oz outer / 0.5 oz inner copper, **ENIG** (≥ 2 µin gold), green mask, white silkscreen, **vias tented** (covered with mask on both sides, so the coating seals them and no solder wicks into them), IPC Class 2, electrical test
-- [ ] PCBWay assembly options: **conformal coating** (acrylic or silicone; mask-off list: J4–J7, J10, J12, J13, BT1 contacts, SW1/SW2, every TP pad, H1–H5 and the U.FL socket on U6), and THT assembly for GDT1–GDT3, J4–J7, J10 and J12 (or hand-solder them); BT1 is SMD with two unplated locating pegs
+- [ ] PCBWay assembly options: **conformal coating** (acrylic or silicone; mask-off list: J4–J7, J10, J12, J13, BT1 contacts, SW1/SW2, every TP pad, H1–H5 and the U.FL socket on U6), and THT assembly for GDT1–GDT4, J4–J7, J10 and J12 (or hand-solder them); BT1 is SMD with two unplated locating pegs
 - [ ] Three global fiducials (FID1–FID3) are on the board for the pick-and-place camera — confirm PCBWay sees them in the CPL
-- [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT3 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
+- [ ] Export the BOM and placement (CPL) files with DNP parts excluded, then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT4 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
 - [ ] Off-board items: DEGSON field plugs, the 18650 cell, the U.FL → SMA bulkhead pigtail and the 2.4 GHz antenna (BOM → *Not on the board*)

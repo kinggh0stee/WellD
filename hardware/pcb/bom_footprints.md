@@ -157,6 +157,9 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | GDT2 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: as GDT1, CH2 |
 | GDT3 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: J6 DS18B20 cable (VCC, DQ) to EARTH — the probe hangs 5 m down the well |
 | R75 | 220R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206220RFKEAHP (Vishay, pulse-proof) | C2078575 | DQ surge-coordination resistor between J6 and D12 (#25) |
+| GDT4 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: J7 spare terminal (supply, signal) to EARTH |
+| R76 | 100R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206100RFKEAHP (Vishay, pulse-proof) | C844642 | J7 supply feed from +3V3 + surge coordination, as R28 (#25) |
+| R77 | 220R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206220RFKEAHP (Vishay, pulse-proof) | C2078575 | J7 signal surge-coordination resistor between J7 and D12 I/O2 (#25) |
 | R70, R71, R72, R73 | 10R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW120610R0FKEAHP (Vishay, pulse-proof) | C511457 | Surge-coordination series resistors between the J4/J5 terminals and the TVS (#25) |
 | R74 | 0R | `Resistor_SMD:R_1206_3216Metric` | 1206W4F0000T5E (UNI-ROYAL) | C17888 | GND–EARTH bond — remove to float the board (#25) |
 | H5 | EARTH M4 *(not in BOM)* | `MountingHole:MountingHole_4.3mm_M4_Pad_Via` | — | — | Earth lug pad at the cable edge: M4 screw + ring lug, bond to the well casing (#25) |
@@ -242,7 +245,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | J6 | DS18B20 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
-| D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | 1-Wire DATA clamp (I/O2 unused) |
+| D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | I/O1: 1-Wire DATA clamp; I/O2: J7 spare signal (GPIO3) clamp |
 | R6 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | 1-Wire pull-up |
 | R28 | 100R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206100RFKEAHP (Vishay, pulse-proof) | C844642 | J6 VCC feed from +3V3 + probe-cable surge coordination (#25; was 100R 0402) |
 | R32 | 33R | `Resistor_SMD:R_0402_1005Metric` | — | generic | GPIO7 series protection — populate |
@@ -251,7 +254,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| J7 | Spare | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: +3V3 / GPIO3 / GND |
+| J7 | Spare | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | Spare: supply (R76 from +3V3, ≤ 5 mA) / signal (R77 to GPIO3) / GND; GDT4-protected (#25) |
 | J8 | I2C **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | — | generic | DNF I²C header |
 | J9 | GPIO **DNF** | `Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical` | — | generic | DNF GPIO header |
 | J10 | PROG | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 1×6 1.27 mm header | C22438103 | TX / RX / GND / 3V3 / GPIO9 / EN |
@@ -270,10 +273,10 @@ Every LCSC number above was re-checked on 2026-12-05 against the JLCPCB parts sn
 |------|--------|-------|
 | BT1 MYOUNG BH-18650-B1BA002 | C2988620, 2,170 in stock (2026-12-06) | Single source; the Keystone 1042 lands on the same pad centres if it is ever needed (its locating hole is 0.29 mm off — add it to the footprint first) |
 | U6 ESP32-C6-MINI-1U-H4 | LCSC C20627095: 2,374 | — (the internal-antenna MINI-1-H4, C6553337, has 990) |
-| GDT1/GDT2/GDT3 TDK B88069X8300B502 | LCSC C2760379: 4,193 | Littelfuse SL1003A090R (C2936130) and RUILON 3R090TB-8 (C47121) share the 4.4 mm 3-lead layout |
+| GDT1–GDT4 TDK B88069X8300B502 | LCSC C2760379: 4,193 | Littelfuse SL1003A090R (C2936130) and RUILON 3R090TB-8 (C47121) share the 4.4 mm 3-lead layout |
 | R70–R73 Vishay CRCW120610R0FKEAHP | LCSC C511457: 63,981 | — |
-| R75 Vishay CRCW1206220RFKEAHP | LCSC C2078575: 4,253 | CRCW1206220RJNEAHP (C2078708, 5 %) |
-| R28 Vishay CRCW1206100RFKEAHP | LCSC C844642: 67,614 | — |
+| R75/R77 Vishay CRCW1206220RFKEAHP | LCSC C2078575: 4,253 | CRCW1206220RJNEAHP (C2078708, 5 %) |
+| R28/R76 Vishay CRCW1206100RFKEAHP | LCSC C844642: 67,614 | — |
 
 Every other fitted part has more than 2,000 in stock except R23 (Yageo RC0402FR-071M91L, C477599: 1,579; RALEC RTT021914FTH, C166517, 2,039, is the same 1.91 MΩ 1 % 0402 if it runs out) and the DEGSON headers (C5160226: 1,815, C5160225: 1,408); the tightest are L1 (C844955, 2,212), SMAJ10CA (C320526, 2,841) and L4 (C2044314, 2,857).
 

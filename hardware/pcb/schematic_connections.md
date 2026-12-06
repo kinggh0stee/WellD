@@ -14,7 +14,7 @@ If the sheets and this document ever disagree, treat it as a bug and reconcile.
 - **power rails** (`GND`, `+3V3`, `+3V3_ADS`, `VBAT`, `VBAT_RAW`, `VLOOP`, `VUSB`, `VUSB_IN`, `VSOLAR`, `VSOLAR_IN`) → **global labels** (`PWR_FLAG` symbols drive ERC on GND / +3V3 / +3V3_ADS / VUSB / VSOLAR);
 - **cross-sheet signals** → **hierarchical labels** + matching sheet pins on `welld.kicad_sch`, joined at the root by stubs + local labels;
 - **sheet-local nets** → local labels;
-- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **LM2903 OUT2** (second comparator unused, inputs parked), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **D12 I/O2**;
+- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **MT3608B pin 6** (NC), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **MAX17048 ALRT** (the firmware polls);
 - **stacked pins** (the module's GND pads, the USB-C B-row mirrors) share one stub + label.
 
 **Convention:** connections below are given by **pin name** (as printed on the symbol); the pin numbers are in [Symbol pin-number verification](#symbol-pin-number-verification).
@@ -85,7 +85,8 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | LOOP_PWR_CH1/2 | ≈ VLOOP − 0.5 V at 20 mA | Current-limited LOOP+ — limiter output (#21), to J4.1/J5.1 through R70/R72 10 Ω (#25) |
 | FIELD_PWR_CH1/2, FIELD_SIG_CH1/2 | field side | J4/J5 LOOP+ and SIG terminals: GDT1/GDT2 to EARTH, then the 10 Ω surge resistors R70–R73 (#25) |
 | FIELD_1W_VCC, FIELD_1W_DQ | field side | J6 VCC / DATA terminals: GDT3 to EARTH; VCC fed by R28 100 Ω from +3V3, DQ through R75 220 Ω to 1WIRE_TERM (#25) |
-| EARTH | earth | GDT1/GDT2/GDT3 centre electrodes, H5 M4 earth lug (bond to the well casing), R74 0 Ω to GND (#25) |
+| FIELD_SPARE_VCC, FIELD_SPARE_SIG | field side | J7 spare-terminal supply / signal: GDT4 to EARTH; supply fed by R76 100 Ω from +3V3, signal through R77 220 Ω to GPIO3 (#25) |
+| EARTH | earth | GDT1–GDT4 centre electrodes, H5 M4 earth lug (bond to the well casing), R74 0 Ω to GND (#25) |
 | LIM_E_CH1/2, LIM_B_CH1/2 | analog | Limiter sense node (R52/R54 low side = pass emitter = clamp base) and pass-transistor base node (#21) |
 | SHUNT_IN_1/2, SHUNT_OUT_1/2 | analog | Shunt chain intermediate nets (see ADC_CH0/1) |
 | /CHRG_SOLAR | signal | CN3791 /CHRG (open-drain, active-low) → GPIO6, R25 pull-up |
@@ -504,7 +505,7 @@ CH1 path: `J4 SIG → GDT1 (to EARTH) → R71 10 Ω → D9 clamp → R2 shunt (�
 
 CH2 identical: `J5 SIG → GDT2 → R73 10 Ω → D10 → R4 (‖ C35) → R5 1 kΩ → ADC_CH1 (C5 100 nF, C6 DNP, D1 IO2) → U9 AIN1`, TP6 at shunt top; GDT2 and R72 (LOOP+) / R73 (SIG) as GDT1 and R70 / R71.
 
-**Earth (#25):** EARTH = GDT1.2, GDT2.2, GDT3.2, **H5** (plated M4 lug pad at the cable edge — bond it to the well casing with ≥ 4 mm² wire) and **R74 0 Ω** to GND. Board GND is earthed at this one point; remove R74 to float the board (e.g. a transducer whose body is not isolated from its loop). Without an earth wire the GDTs still clamp line-to-line and dump to board GND through R74.
+**Earth (#25):** EARTH = GDT1.2, GDT2.2, GDT3.2, GDT4.2, **H5** (plated M4 lug pad at the cable edge — bond it to the well casing with ≥ 4 mm² wire) and **R74 0 Ω** to GND. Board GND is earthed at this one point; remove R74 to float the board (e.g. a transducer whose body is not isolated from its loop). Without an earth wire the GDTs still clamp line-to-line and dump to board GND through R74.
 
 ### Loop current limiters (design change #21 — one per channel)
 
@@ -553,7 +554,7 @@ Path: `VBAT → Q5 (P-FET) → R7 (100k) → mid (ADC_CH2) → R8 (100k) → GND
 | J6 | DATA (pin 2) | DS18B20 data — FIELD_1W_DQ (5 m probe cable down the well) |
 | GDT3 TDK T83-A90X | 1 / 2 / 3 | FIELD_1W_VCC / **EARTH** / FIELD_1W_DQ — coarse stage for the probe cable (#25) |
 | R75 (220 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_1W_DQ → 1WIRE_TERM. Limits D12 to ≤ 2.7 A (600 V impulse sparkover / 220 Ω) until GDT3 fires; adds ≈ 0.15 V to the DS18B20 low level (0.7 mA pull-up current), far inside the ESP32 V_IL of 0.83 V, and 0.1 µs of RC with the cable (#25) |
-| D12 PRTR5V0U2X | IO1 | Clamp on 1WIRE_TERM, board side of R75 (IO2 = NC) |
+| D12 PRTR5V0U2X | IO1 | Clamp on 1WIRE_TERM, board side of R75 (IO2 clamps the J7 spare signal, GPIO3 — see below) |
 | R6 (4.7k) | pin 2 | Pull-up to +3V3 |
 | R32 (33Ω, **populate**) | pin 1 / pin 2 | Terminal side / GPIO side series resistor |
 | U6 ESP32-C6 | GPIO7 | 1-Wire master |
@@ -606,7 +607,17 @@ GPIO8 strapping: R13 (10k) pull-up to +3V3, no other connection.
 
 ### J7 spare sensor / J9 GPIO header
 
-- J7: pin 1 = +3V3, pin 2 = GPIO3 (spare ADC), pin 3 = GND.
+J7 is a field terminal like J6, so it gets the same coarse/fine surge stage (#25, 2026-12-06): a sensor on it may sit on a cable as long as the probe's.
+
+| Component | Pin | Note |
+|-----------|-----|------|
+| J7 | 1 / 2 / 3 | FIELD_SPARE_VCC / FIELD_SPARE_SIG / GND |
+| GDT4 TDK T83-A90X | 1 / 2 / 3 | FIELD_SPARE_VCC / **EARTH** / FIELD_SPARE_SIG — coarse stage |
+| R76 (100 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_SPARE_VCC ← +3V3. Same role as R28: the +3V3 bulk caps absorb the ≤ 6 A pre-sparkover pulse. **Spare-sensor supply budget: ≤ 5 mA** (0.5 V drop); it is always on, so it also counts against the sleep current |
+| R77 (220 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_SPARE_SIG → GPIO3. Limits the D12 clamp to ≤ 2.7 A until GDT4 fires; 220 Ω is negligible for a digital input and for the ESP32 ADC's sampling |
+| D12 PRTR5V0U2X | IO2 | Clamp on GPIO3, board side of R77 (the spare channel of the 1-Wire clamp) |
+
+- J9 (8-pin, DNF): +3V3, GND, GPIO0, GPIO1, GPIO2, GPIO3, GPIO20, GPIO21. J9's GPIO3 is the board side of R77, so it is protected too.
 - J9 (8-pin, DNF): +3V3, GND, GPIO0, GPIO1, GPIO2, GPIO3, GPIO20, GPIO21.
 
 ### MAX17048 fuel gauge (U10) — design change #24
@@ -675,7 +686,7 @@ Wiring above uses **pin names**; footprints connect by pin **number**. `footprin
 | 3 | `+3V3` | — | module supply |
 | 4, 7, 21, 32–35 | — | — | NC (no-connect pins in the symbol; no marker needed) |
 | 5 | `GPIO2` | 2 | J9 header |
-| 6 | `GPIO3` | 3 | J7 spare / J9 header (ADC1_CH3) |
+| 6 | `GPIO3` | 3 | J7 spare through R77 220 Ω, D12 IO2 clamp / J9 header (ADC1_CH3) |
 | 8 | `EN` | — | R15 pull-up, C36, SW1, J10 |
 | 9 | — | 4 | spare (no-connect marker; the charger interlock is hardware-only) |
 | 10 | `VBOOST_EN` | 5 | MT3608B EN + Q4 |

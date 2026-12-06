@@ -154,6 +154,13 @@ These components must land on a specific board edge:
 - R6 (pull-up) anywhere on 1WIRE_TERM; R32 near the GPIO end
 - Same keep-clear rule as Group E0: only GDT3, R75, R28 and the field nets between J6 and D12
 
+### Group I2 — J7 spare terminal (#25)
+`J7 → GDT4 → R77 (signal) / R76 (supply) → D12 I/O2 → GPIO3`
+- GDT4 directly behind J7, pins 1/3 lined up with J7 supply (pin 1) / signal (pin 2); centre pin on the EARTH bus with GDT1–GDT3
+- R77 right after GDT4 in the signal line, R76 in the supply line (its +3V3 end goes to the rail, not to the field strip)
+- D12 I/O2 on the board side of R77, before the trace continues to the ESP32 (R77's 220 Ω limits the clamp current, so a short stub to D12 is enough)
+- Same keep-clear rule: only GDT4, R76, R77 and the field nets between J7 and the resistors
+
 ### Group J — Solar input protection
 `J12, D14, D6, D8, C17, C21`
 - D14 (SMAJ10CA) within **3mm** of J12 SOLAR+ pin (first TVS at the terminal)

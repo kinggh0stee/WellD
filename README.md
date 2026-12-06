@@ -70,7 +70,8 @@ The board layout has not started; these are the thermal rules it must follow (fu
 | Terminal | Wire | ESD / surge protection |
 |----------|------|------------------------|
 | LOOP+ / LOOP− | 4–20 mA transducer, two-wire | D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 SS34 steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈27–35 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
-| 1W DATA / GND | DS18B20 data + ground | D12 PRTR5V0U2X dual-channel rail clamp (SOT-143B) — 0.5 pF added capacitance, well below the 800 pF 1-Wire add limit |
+| 1W VCC / DATA / GND (J6) | DS18B20 probe (5 m down the well) | GDT3 3-electrode 90 V tube to EARTH at the terminal; R75 220 Ω pulse-proof in DATA, then D12 PRTR5V0U2X rail clamp (SOT-143B, 0.5 pF — well below the 800 pF 1-Wire add limit); VCC fed through R28 100 Ω pulse-proof |
+| SPARE 3V3 / SIG / GND (J7) | Spare sensor on GPIO3 (ADC1_CH3) | Same as J6: GDT4 to EARTH, R77 220 Ω pulse-proof to GPIO3 clamped by D12's second channel, supply through R76 100 Ω pulse-proof (≤ 5 mA budget) |
 | Battery | Single generic 18650 (3.0–4.2 V) in the on-board SMD holder **BT1** (MYOUNG BH-18650-B1BA002, LCSC C2988620) — no cable, no connector (the XT30 was deleted 2026-07-19) | On-board 1S protection **DW01A + FS8205A** in the cell− path (generic bare cells have no PCM): over-discharge ≈2.4 V, over-charge ≈4.3 V, over-current. D13 SMAJ5.0A TVS at the cell+ tab; D5 AO3407A P-ch MOSFET in series on cell+ blocks a **reversed-inserted cell**; R31 10 kΩ gate pull-down holds D5 on |
 | SOLAR+/−      | Solar panel, ≤ **10 V Voc** (6 V-nominal panels — 1S conversion 2026-07-19; the 2S design accepted 12 V panels) | D14 SMAJ10CA bidirectional TVS (400 W, DO-214AC) at the terminal, plus second-stage D8 SMAJ10CA at the CN3791 VIN |
 
