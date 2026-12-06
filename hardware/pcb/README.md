@@ -36,7 +36,7 @@ python3 hardware/pcb/netlist_check.py      # 491 pins / 92 nets / 0 mismatches
 python3 hardware/pcb/footprint_check.py    # 178 symbols — every pin has its pad
 ```
 
-KiCad's own ERC could not be run where these files were generated (no KiCad 10 there): run it on first open (step 1 below).
+KiCad 10.0.8 ERC (2026-12-06): **0 errors**. Warnings left: 26 label/wire ends off the 1.27 mm grid (connectivity verified by `netlist_check.py`), 7 `PWR_FLAG` copies that differ from KiCad 10's own library symbol (cosmetic), and 43 "library 'welld' not found": `welld.kicad_sym` carries a file-format version (20260306) newer than KiCad 10.0.8 reads, so KiCad cannot open the project library. The schematic embeds its own copy of every symbol, so the design, the netlist and the board are unaffected; the library only matters for editing a symbol or *Update Symbols from Library*.
 
 ## Design decisions settled before layout (2026-12-01)
 

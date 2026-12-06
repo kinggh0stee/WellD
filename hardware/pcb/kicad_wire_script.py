@@ -333,6 +333,10 @@ PWR_FLAGS = {
               ("VUSB", 81.28, 205.74), ("VSOLAR", 101.6, 205.74)],
     "sensors": [("+3V3_ADS", 40.64, 205.74)],
 }
+# Added later with Konnect on power.kicad_sch (2026-12-06), with local labels
+# because these nets are sheet-local: #FLG06 on DW_VCC at (121.92, 205.74) and
+# #FLG07 on BATT_N at (142.24, 205.74) -- the DW01A's VCC and GND pins are
+# power inputs that only the (passive) cell drives.
 
 ROOT_UUID = "58c9365f-ec30-52a7-98fc-0e15b15bee29"
 SHEET_UUIDS = {
