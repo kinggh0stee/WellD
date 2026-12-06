@@ -74,6 +74,7 @@ cd zigbee2mqtt && npm test
 | `test/host/` | Host CMake test runner (Unity v2.6.0) |
 | `test/sensor/`, `test/welld_core/` | Standalone ESP-IDF test apps for on-device hardware |
 | `hardware/pcb/` | KiCad 10 project — schematic complete, 4-layer 115 × 116 mm board laid out and DRC-clean; start at `hardware/pcb/README.md`. After schematic edits run `netlist_check.py` and `footprint_check.py` (both must pass); `history/` = superseded 2S-era docs |
+| `docs/` | `installation.md` field installation guide; its pictures in `docs/install/` are rendered from the board by `gen_install_images.py` (re-run with KiCad's Python after any layout change) |
 
 ## Style Conventions
 

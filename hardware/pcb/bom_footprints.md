@@ -10,7 +10,7 @@
 
 | Item | Qty | Part | Notes |
 |------|-----|------|-------|
-| Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; ship with the device. Keep plug and header the same brand |
+| Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; not on the PCBWay BOM — order them separately (installation guide shopping list). Keep plug and header the same brand |
 | Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
 | 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
 | Antenna pigtail + antenna | 1 + 1 | U.FL (IPX) → SMA-jack bulkhead pigtail (≈100–150 mm, 1.13 mm cable) + 2.4 GHz SMA antenna | Plugs into U6's U.FL socket; the bulkhead goes through the case wall. Not needed if a board is built with the internal-antenna MINI-1 |
@@ -46,6 +46,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 |-----|-------|-----------|-----|------|-------|
 | J13 | USB-C | `Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12` | TYPE-C-31-M-12 (HRO) | C165948 | USB-C (power + native-USB console). Both pad rows wired (D± on A6/B6, A7/B7) so either plug orientation works |
 | U11 | USBLC6-2SC6 | `Package_TO_SOT_SMD:SOT-23-6` | USBLC6-2SC6 (ST) | C7519 | VBUS + D± ESD clamp (flow-through: 1/6 and 3/4 are the same line) |
+| C44 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U11 VBUS bypass on its pin (ST DS4260 fig. 17); the next VUSB_IN capacitor sits behind F2 |
 | F2 | PTC 2.5A hold | `Fuse:Fuse_1812_4532Metric` | 1812L250/16GR (LUTE) | C19078727 | 2.5 A hold / 5 A trip, 16 V, same 1812 land (was Bourns MF-MSMF250/16X-2, C210838: $1.88 and 200 in stock — cost-down 2026-12-05); derates to ≈1.75–2 A hold at 60 °C — ample for the 0.58 A linear charge |
 | C27 | 4.7uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VUSB input filter after F2 |
 | U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | ≈580 mA linear charger. EPAD to a GND pour with thermal vias (≈0.8 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm). CE is driven by the solar-priority interlock (Q12/Q13) |
@@ -174,6 +175,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C4 | 10uF DNF **DNF** | `Capacitor_SMD:C_0805_2012Metric` | — | generic | DNF — would make τ ≈ 11 ms (level reads 10–40 % low at the 10 ms warm-up) |
 | C6 | 10uF DNF **DNF** | `Capacitor_SMD:C_0805_2012Metric` | — | generic | DNF — as C4 |
 | D1 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | ADS1115 AIN0/AIN1 rail clamp |
+| C45 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | D1 VCC bypass on its pin: the clamp current a surge pushes into D1 returns to +3V3 here, not through 65 mm of rail |
 
 ## Loop current limiters (design change #21)
 
@@ -246,6 +248,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 |-----|-------|-----------|-----|------|-------|
 | J6 | DS18B20 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | DS18B20: VCC / DATA / GND |
 | D12 | PRTR5V0U2X | `Package_TO_SOT_SMD:SOT-143` | PRTR5V0U2X,215 (Nexperia) | C12333 | I/O1: 1-Wire DATA clamp; I/O2: J7 spare signal (GPIO3) clamp |
+| C46 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | D12 VCC bypass on its pin: takes the surge current R75/R77 pass after GDT3/GDT4 fire |
 | R6 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | 1-Wire pull-up |
 | R28 | 100R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206100RFKEAHP (Vishay, pulse-proof) | C844642 | J6 VCC feed from +3V3 + probe-cable surge coordination (#25; was 100R 0402) |
 | R32 | 33R | `Resistor_SMD:R_0402_1005Metric` | — | generic | GPIO7 series protection — populate |
@@ -292,7 +295,7 @@ Every fitted line was checked for rating against its circuit, operating temperat
 
 ### PCBWay turnkey BOM
 
-`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. After the cost-down below it comes to 62 lines and 140 parts (6 THT), about $17.80 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06).
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. It comes to 67 lines and 155 parts (10 THT: J4–J7, J12, J10 and GDT1–GDT4), about $22.90 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06, after the cost-down below and the #25 surge parts).
 
 ### Cost-down for PCBWay (2026-12-05)
 

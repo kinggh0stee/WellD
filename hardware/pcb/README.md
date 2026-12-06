@@ -22,6 +22,9 @@
 | `fab_prep.py` | PCB-editor scripting-console script, run once before the first fab package: extends U6's antenna keep-out to the inner planes (In1/In2, so the internal-antenna MINI-1 still works as a drop-in), puts the drill/place origin at the board's bottom-left corner and keeps the H5 earth lug out of the position file |
 | `make_fab_outputs.py` | Builds the PCBWay order package in `pcbway_production/` (gitignored): Gerber + drill zip, placement file, turnkey BOM, DRC report; refuses on a DRC error, a missing file or a BOM/placement mismatch |
 | `make_pcbway_bom.py` | Writes the PCBWay turnkey BOM `pcbway_bom.csv` from the schematic (see `bom_footprints.md`) |
+| `3dmodels/make_gdt_step.py` | Writes the simplified TDK T83-A90X gas-tube STEP model (KiCad's library has none) |
+
+Installation pictures for [`docs/installation.md`](../../docs/installation.md) are rendered from this board by `docs/gen_install_images.py`.
 | `3dmodels/` | STEP models for parts KiCad's library lacks (its README lists the placements) |
 | `kicad_place_script.py` | PCB-editor scripting-console script: a rough starting spread of all footprints (used once, for the first layout) |
 | `sim/loop_limiter.cir` | ngspice deck for the loop current limiter (design change #21) |
@@ -32,11 +35,13 @@
 Run both after any schematic edit (they need only Python 3; `footprint_check.py` downloads the KiCad footprints it needs once, or uses a local KiCad install via `--kicad-footprints`):
 
 ```bash
-python3 hardware/pcb/netlist_check.py      # 491 pins / 92 nets / 0 mismatches
-python3 hardware/pcb/footprint_check.py    # 178 symbols — every pin has its pad
+python3 hardware/pcb/netlist_check.py      # 497 pins / 92 nets / 0 mismatches
+python3 hardware/pcb/footprint_check.py    # 181 symbols — every pin has its pad
 ```
 
-KiCad 10.0.8 ERC (2026-12-06): **0 errors**. The only warnings left are 26 label/wire ends off the 1.27 mm grid (connectivity verified by `netlist_check.py`). `welld.kicad_sym` opens in KiCad 10.0.8: until 2026-12-06 its header carried the schematic format number (20260306, written by the May generator script) instead of the symbol-library one (20251024), so KiCad refused to load it.
+KiCad 10.0.8 ERC (2026-12-06): **0 errors, 0 warnings**.
+
+**Reading the schematic.** Every sheet is laid out in labelled functional blocks (a blue heading per block: USB input, solar charger, battery protection, boost, ADC, loop channels, 1-Wire, spare I/O, ...), with no overlapping parts, labels or fields. Rails use global labels (`+3V3`, `GND`, `VBAT` ...), signals that cross sheets use hierarchical labels, and everything else uses local labels on short stubs. The root sheet shows the four sheets with their pin names inside each box and the net labels outside. The re-layout (2026-12-06) changed no connection: the kicad-cli netlist is identical before and after. `welld.kicad_sym` opens in KiCad 10.0.8: until 2026-12-06 its header carried the schematic format number (20260306, written by the May generator script) instead of the symbol-library one (20251024), so KiCad refused to load it.
 
 ## Design decisions settled before layout (2026-12-01)
 
@@ -56,11 +61,11 @@ This is how the current board was made (2026-12-06), kept as the procedure for a
 
 1. **Open and check.** Open `welld.kicad_pro`; let KiCad 10 re-save the sheets. Run **ERC**. Expected, waivable: "input pin not driven" on passive-driven analog inputs (ADS1115 AINx, FB pins) and style warnings on generated label placement. Anything else is a finding — fix it in the schematic, re-run `netlist_check.py` and `footprint_check.py`.
 2. **Board setup** (PCB editor → Board Setup), before importing: **4 layers** (F.Cu signal / In1 solid GND / In2 power / B.Cu signal), 1.6 mm FR-4 **Tg 170**, 1 oz outer / 0.5 oz inner, **ENIG**, vias **tented**. Design rules inside PCBWay's standard process: 0.2 mm track / 0.2 mm clearance for signals, vias 0.3 mm drill / 0.6 mm pad. Net classes: **Power** (VBAT, VBAT_RAW, BATT_N, VUSB, VUSB_IN, VSOLAR, VSOLAR_IN, SOLAR_SW, SOLAR_FW, CN_CS, VLOOP, VLOOP_SW, VLOOP_L, GND) ≥ 0.5 mm; **Loop** (VLOOP_CH2, LOOP_PWR_CH1/2, LIM_E_CH1/2) ≥ 0.4 mm; default 0.2 mm.
-3. **Import.** Tools → Update PCB from Schematic (F8): expect 168 footprints and no errors (no missing footprints, no unmatched pins — that is what `footprint_check.py` guarantees).
-4. **Starting spread.** Tools → Scripting Console, paste `kicad_place_script.py`. Positions are rough starting points around a ≈100 × 60 mm board.
+3. **Import.** Tools → Update PCB from Schematic (F8): expect 188 footprints (176 parts, plus the test points and solder jumpers that only exist on the board) and no errors (no missing footprints, no unmatched pins — that is what `footprint_check.py` guarantees).
+4. **Starting spread.** Tools → Scripting Console, paste `kicad_place_script.py`. Positions are rough starting points around a ≈100 × 60 mm board (the first, 2-layer outline); the current placement was done by hand group by group.
 5. **Place** by the groups in `placement_constraints.md`: U6 with its antenna end at a board edge (ideally overhanging it) and its keep-out courtyard clear, battery carrier band along one long edge, field connectors along the opposite long edge, USB-C on a short edge; the boost hot loop, the solar buck hot loop, the ADS1115 analog island ≥ 20 mm from the boost, the TP4056 thermal pour, the loop limiters with ≥ 1 cm² collector copper, the MAX17048 with its VDD/GND sense routed straight to the cell side.
 6. **Outline.** Draw Edge.Cuts around the finished placement. Add mounting holes (4 × `MountingHole:MountingHole_3.2mm_M3`) where the enclosure can reach them, and three fiducials (`Fiducial:Fiducial_1mm_Mask2mm`, board-only) near the corners.
-7. **Route** power first (short, wide; the hot loops in `placement_constraints.md`), then the Kelvin sense pair to R19, then signals. GND pour on both layers with via stitching; no pour under L1 or L4. Draw a **rule area (keep-out: tracks, vias, pours; all layers)** over U6's antenna and the keep-out region its courtyard marks — the courtyard only stops other parts, not copper.
+7. **Route** power first (short, wide; the hot loops in `placement_constraints.md`), then the Kelvin sense pair to R19, then signals. In1 is a solid GND plane and In2 the VBAT plane (stopping short of the cable band); top and bottom get GND pours stitched to In1 on a ≈5 mm grid, none in the cable band. On 4 layers the old 2-layer rule "no pour under L1/L4" is dropped: the unbroken In1 plane under the inductors is the better return path. Draw a **rule area (keep-out: tracks, vias, pours; all layers)** over U6's antenna and the keep-out region its courtyard marks — the courtyard only stops other parts, not copper.
 8. **Silkscreen.** Tools → Scripting Console: `exec(open(r".../hardware/pcb/silk_field.py").read())`, then save. It (re)builds the field texts in the group `field_silk` and places every label; re-run it after moving parts.
 9. **DRC**, then outputs per `fab_checklist.md` (Gerbers + drill, BOM and placement files with DNP parts excluded).
 

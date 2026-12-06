@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-06 — pre-production review)
+- **Bypass capacitors added:** C44 (100 nF) on the USBLC6-2SC6's VBUS pin, as ST's datasheet shows (the nearest VUSB_IN capacitor was behind F2); C45 / C46 (100 nF) on the VCC pins of the D1 / D12 PRTR5V0U2X clamps, whose nearest +3V3 capacitors were 65–79 mm away — D12 carries surge current through R75 / R77 once the gas tubes fire. Each sits on its pin with a via into the inner GND plane.
+- **3D model for the gas tubes:** `hardware/pcb/3dmodels/make_gdt_step.py` writes a simplified TDK T83-A90X (TDK publishes none), assigned to GDT1–GDT4, so the 3D view and STEP export show their ≈9.2 mm height for the case design.
+- **Schematic re-laid out for readability:** every sheet is grouped into labelled functional blocks with no overlapping parts, labels or fields, and the root sheet's pin names now draw inside the sheet boxes. No connection changed (kicad-cli netlist identical before and after). ERC: 0 errors, 0 warnings.
+- `silk_field.py` can be re-run safely (a second run crashed KiCad's scripting console on 10.0.8).
+
+### Documentation (2026-12-06)
+- **Installation guide** [`docs/installation.md`](docs/installation.md) with pictures rendered from the KiCad board by `docs/gen_install_images.py`: parts to buy, mounting drawing, the 18650 cell, antenna, earth bond, cable wiring per terminal, first power-up, pairing, test points and field diagnostics.
+- README, `hardware/pcb/README.md`, `bom_footprints.md`, `fab_checklist.md` and `schematic_connections.md` brought in line with the finished board: 115 × 116 mm 4-layer outline, the #25 surge parts, the 8205A protection FET, the field plugs, pigtail and antenna as separately ordered items, the factory-reset procedure (TP13 to TP4 while pressing RESET) and the case requirements.
+
 ### Hardware (2026-12-06 — field hardening, design change #25)
 - **Solar hot-charge cutoff:** the spare half of U14 (LM2903) now stops solar charging above ≈+44 °C (releases at ≈+41.5 °C) using the same cell NTC as the cold cutoff; Q15 (AO3400A) clamps the CN3791 MPPT pin in parallel with Q7. Solar charging now runs only inside ≈+2…+44 °C, like the USB path. New: R66–R69, Q15.
 - **Surge protection fitted and coordinated:** GDT1/GDT2 (were unfitted 2-pole tubes sitting directly across the TVS, where they could never fire) become **3-electrode 90 V TDK T83-A90X** (C2760379) from LOOP+ and SIG to a new **EARTH** net, and **10 Ω pulse-proof resistors R70–R73** (Vishay CRCW1206-HP) now sit between each field terminal and its TVS. Costs 0.2 V of loop headroom per resistor; the shunt reading is unchanged.

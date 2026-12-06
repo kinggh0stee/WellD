@@ -14,7 +14,9 @@ Battery-powered well-level monitor for the ESP32-C6. Each wakeup it reads a 4–
 
 ## Hardware — Custom PCB
 
-The current design is a purpose-built custom PCB (outline set at layout — working target ≈100 × 60 mm, sized around the on-board 18650 carrier). Design files, BOM, and assembly guide live in [`hardware/`](hardware/).
+The current design is a purpose-built custom PCB: 115 × 116 mm, 4 layers, ENIG, conformal-coated, assembled by PCBWay. Design files, BOM and fab checklist live in [`hardware/pcb/`](hardware/pcb/).
+
+**Installing one at a well:** see [`docs/installation.md`](docs/installation.md) — parts to buy, mounting, the 18650 cell, antenna, earth bond, cable wiring, first power-up, pairing and field diagnostics, with pictures rendered from the board.
 
 ### Key ICs
 
@@ -27,7 +29,7 @@ The current design is a purpose-built custom PCB (outline set at layout — work
 | MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈27–35 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
 | CN3791 | 1S MPPT solar buck charge **controller** (external AO3407A P-FET stage; 500 mA charge current, fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM2903 charge-temperature window clamps charging below ≈+2 °C and above ≈+44 °C — zero battery draw at night |
 | TP4056 | USB-C linear charger, ≈580 mA (2026-07-19 1S conversion — replaced the IP2326 boost selection, which itself replaced the non-functional TP5100). Charges whenever VBUS is present **unless the solar charger is charging** — a hardware interlock (Q12/Q13) holds its CE low then, so the two chargers never add up; charge-temperature NTC window ≈ +8…+44 °C (computed) |
-| DW01A + FS8205A | On-board 1S battery protection (supervisor + dual N-FET in the cell− path) — added 2026-07-19 with the generic-18650 carrier; a bare cell has no PCM |
+| DW01A + 8205A | On-board 1S battery protection (supervisor U13 + HXY 8205A dual N-FET Q6 in the cell− path) — added 2026-07-19 with the generic-18650 carrier; a bare cell has no PCM |
 
 ### Test points (production / field debug)
 
@@ -39,14 +41,14 @@ All 15 test points are bare 1.0 mm SMD pads (footprint only — not in the BOM o
 | TP2 | VLOOP (16 V boost) | TP10 | VSOLAR_IN |
 | TP3 | +3V3 | TP11 | VBAT_RAW (before D5 reverse-polarity MOSFET) |
 | TP4 | GND | TP12 | ADS1115 DRDY (GPIO22) |
-| TP5 | CH1 shunt top (LOOP_TERM_CH1, J4 SIG) | TP13 | FACTORY_RESET (GPIO23 — short to GND while powering on) |
+| TP5 | CH1 shunt top (LOOP_TERM_CH1, J4 SIG) | TP13 | FACTORY_RESET (GPIO23 — hold to TP4 GND while pressing and releasing RESET) |
 | TP6 | CH2 shunt top (LOOP_TERM_CH2, J5 SIG) | TP14 | /CHRG_SOLAR (CN3791 charge status) |
 | TP7 | 1WIRE | TP15 | /CHRG_USB (TP4056 charge status, with R38 pull-up) |
 | TP8 | I2C SDA | | |
 
 ### Thermal design (layout rules)
 
-The layout follows these thermal rules (full list in `hardware/pcb/placement_constraints.md`). The TP4056 USB charger dissipates ≈0.8 W at mid-charge (580 mA), so its exposed pad sits on a 10 × 10 mm GND pour on both layers with at least six thermal vias. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread rather than a pour under U7. Each loop-limiter pass transistor (Q8/Q10, SOT-223) needs ≥ 1 cm² of collector copper for a shorted cable. The MT3608B / L1 boost island gets a GND via-stitch ring and no pour under L1.
+The layout follows these thermal rules (full list in `hardware/pcb/placement_constraints.md`). The board is 4 layers: In1 is a solid GND plane under everything, In2 the VBAT plane. The TP4056 USB charger dissipates ≈0.8 W at mid-charge (580 mA): its exposed pad has four vias straight into In1 (placed between the paste openings, so they can't wick solder) plus top and bottom GND pours. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread. Each loop-limiter pass transistor (Q8/Q10, SOT-223) has ≥ 1 cm² of collector copper for a shorted cable. The boost and solar hot loops are tight on the top layer over the unbroken In1 plane.
 
 ### GPIO map
 
@@ -69,11 +71,12 @@ The layout follows these thermal rules (full list in `hardware/pcb/placement_con
 
 | Terminal | Wire | ESD / surge protection |
 |----------|------|------------------------|
-| LOOP+ / LOOP− | 4–20 mA transducer, two-wire | D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 SS34 steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈27–35 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
+| +V / SIG / GND (J4, J5) | 4–20 mA transducer, two-wire (+V = supply +, SIG = signal −, GND = shield) | GDT1 / GDT2 3-electrode 90 V tubes from +V and SIG to EARTH at the terminal, then R70–R73 10 Ω pulse-proof series resistors so the tube fires before the TVS is overloaded; D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 SS34 steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈27–35 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
 | 1W VCC / DATA / GND (J6) | DS18B20 probe (5 m down the well) | GDT3 3-electrode 90 V tube to EARTH at the terminal; R75 220 Ω pulse-proof in DATA, then D12 PRTR5V0U2X rail clamp (SOT-143B, 0.5 pF — well below the 800 pF 1-Wire add limit); VCC fed through R28 100 Ω pulse-proof |
 | SPARE 3V3 / SIG / GND (J7) | Spare sensor on GPIO3 (ADC1_CH3) | Same as J6: GDT4 to EARTH, R77 220 Ω pulse-proof to GPIO3 clamped by D12's second channel, supply through R76 100 Ω pulse-proof (≤ 5 mA budget) |
-| Battery | Single generic 18650 (3.0–4.2 V) in the on-board SMD holder **BT1** (MYOUNG BH-18650-B1BA002, LCSC C2988620) — no cable, no connector (the XT30 was deleted 2026-07-19) | On-board 1S protection **DW01A + FS8205A** in the cell− path (generic bare cells have no PCM): over-discharge ≈2.4 V, over-charge ≈4.3 V, over-current. D13 SMAJ5.0A TVS at the cell+ tab; D5 AO3407A P-ch MOSFET in series on cell+ blocks a **reversed-inserted cell**; R31 10 kΩ gate pull-down holds D5 on |
-| SOLAR+/−      | Solar panel, ≤ **10 V Voc** (6 V-nominal panels — 1S conversion 2026-07-19; the 2S design accepted 12 V panels) | D14 SMAJ10CA bidirectional TVS (400 W, DO-214AC) at the terminal, plus second-stage D8 SMAJ10CA at the CN3791 VIN |
+| EARTH (H5) | M4 lug: bond wire (≥ 2.5 mm²) to the well casing or a ground rod | Common return of all four gas tubes; R74 (0 Ω) ties board GND to it — remove R74 to float the board |
+| Battery | Single generic 18650 (3.0–4.2 V) in the on-board SMD holder **BT1** (MYOUNG BH-18650-B1BA002, LCSC C2988620) — no cable, no connector (the XT30 was deleted 2026-07-19) | On-board 1S protection **DW01A + 8205A** in the cell− path (generic bare cells have no PCM): over-discharge ≈2.4 V, over-charge ≈4.3 V, over-current. D13 SMAJ5.0A TVS at the cell+ tab; D5 AO3407A P-ch MOSFET in series on cell+ blocks a **reversed-inserted cell**; R31 10 kΩ gate pull-down holds D5 on |
+| SOLAR+/−      | Solar panel, ≤ **10 V Voc** (6 V-nominal panels — 1S conversion 2026-07-19; the 2S design accepted 12 V panels) | D14 SMAJ10CA bidirectional TVS (400 W, DO-214AC) at the terminal, plus second-stage D8 SMAJ10CA at the CN3791 VIN (keep the panel lead short — no gas tube on this input) |
 
 ### RF / antenna
 
@@ -89,10 +92,10 @@ Connector placement (115 × 116 mm, 4-layer board; every terminal's name and pin
 - **Top edge:** J8 (I²C) and J9 (GPIO) expansion headers; the BT1 18650 holder runs across the middle of the board
 - **Mounting:** four M3 holes — the bottom corners, top-left, and the right edge below the module
 
-- **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (project footprint, Ø1.40 mm drill), wave-soldered; the DEGSON 15EDGKN push-in field plugs ship with the device.
+- **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (project footprint, Ø1.40 mm drill), wave-soldered. The mating DEGSON 15EDGKN-3.5 push-in plugs are **not** on the PCBWay BOM — order them separately (see the installation guide's shopping list).
 - **J10** — 1.27 mm pitch THT vertical programming header (6-pin), wave-soldered.
 - **J8, J9** (expansion headers) — **DNF** (do not populate) on all production boards. Footprints are present on the PCB for future use; no components are installed.
-- **External-antenna build only:** the U.FL → SMA bulkhead pigtail is plugged into the MINI-1U by hand after assembly.
+- **Antenna:** the U.FL → SMA bulkhead pigtail and the antenna are not on the BOM; the pigtail is clipped onto U6's U.FL socket by hand when the board goes into the case.
 
 ### 4–20 mA loop
 
@@ -104,9 +107,9 @@ The ADS1115 measures the voltage across a shunt resistor on the loop return: PGA
 
 10 nF X7R bypass capacitors (C34 / C35) are placed directly across each 100 Ω shunt resistor (R2 / R4) to suppress HF pickup from the loop cable. The RC corner is ~160 kHz, well above the measurement bandwidth.
 
-The loop signal terminals are protected by SMAJ5.0A TVS diodes (D9 / D10, 400 W, DO-214AC/SMA). The 5 V standoff (6.4 V minimum breakdown) keeps the 2.0 V working point far below the knee, so leakage stays negligible; Behind them, R3 / R5 (1 kΩ) and the D1 rail clamp protect the ADS1115 inputs: with the cable shorted, the loop limiter keeps the signal node at ≤ ≈3.5 V; should a limiter fail, D9 holds it at ≈7–8 V while VLOOP is on and 1 kΩ limits the current D1 dumps into +3V3 to ≈3.5 mA (with the earlier 100 Ω it was ≈40 mA, more than the LDO-fed rail can absorb). C3 / C5 (100 nF) form a filter with the shunt and the series resistor (τ = (R2 + R3)·C3 ≈ 110 µs, ≈1.45 kHz) that settles to 0.01 % in about 1 ms; C4 / C6 are DNP footprints (value `10uF DNF`) — fitting them would slow the input to τ ≈ 11 ms. The forward diode of the TVS clamps negative transients. (The earlier SMAJ3.3CA leaked up to 800 µA at its standoff — replaced 2026-07-14.)
+Each loop cable first meets a 3-electrode 90 V gas-discharge tube (GDT1 / GDT2, TDK T83-A90X) that shorts both wires to the EARTH lug in a lightning-induced surge, then 10 Ω pulse-proof resistors (R70–R73) that make the tube fire before the board-side clamps saturate. The loop signal terminals are protected by SMAJ5.0A TVS diodes (D9 / D10, 400 W, DO-214AC/SMA). The 5 V standoff (6.4 V minimum breakdown) keeps the 2.0 V working point far below the knee, so leakage stays negligible; Behind them, R3 / R5 (1 kΩ) and the D1 rail clamp protect the ADS1115 inputs: with the cable shorted, the loop limiter keeps the signal node at ≤ ≈3.5 V; should a limiter fail, D9 holds it at ≈7–8 V while VLOOP is on and 1 kΩ limits the current D1 dumps into +3V3 to ≈3.5 mA (with the earlier 100 Ω it was ≈40 mA, more than the LDO-fed rail can absorb). C3 / C5 (100 nF) form a filter with the shunt and the series resistor (τ = (R2 + R3)·C3 ≈ 110 µs, ≈1.45 kHz) that settles to 0.01 % in about 1 ms; C4 / C6 are DNP footprints (value `10uF DNF`) — fitting them would slow the input to τ ≈ 11 ms. The forward diode of the TVS clamps negative transients. (The earlier SMAJ3.3CA leaked up to 800 µA at its standoff — replaced 2026-07-14.)
 
-The 1W DATA terminal (J6) is protected by D12, a PRTR5V0U2X dual-channel rail clamp in SOT-143B (the same part as D1 at the ADS1115 inputs). D12 clamps the data line to 3V3 + ~0.5 V during an ESD transient in sub-nanosecond response time. The added capacitance per channel is 0.5 pF, which is negligible compared to the 800 pF DS18B20 bus limit and does not affect 1-Wire timing.
+The probe cable (J6) runs 5 m down the well, so it gets the same first stage: GDT3 from VCC and DATA to EARTH, then R75 (220 Ω pulse-proof) in DATA and R28 (100 Ω pulse-proof) in the VCC feed. Behind R75 the DATA line is clamped by D12, a PRTR5V0U2X dual-channel rail clamp in SOT-143B (the same part as D1 at the ADS1115 inputs), with C46 (100 nF) on D12's VCC pin to take the clamped current. D12 clamps the data line to 3V3 + ~0.5 V during an ESD transient in sub-nanosecond response time. The added capacitance per channel is 0.5 pF, which is negligible compared to the 800 pF DS18B20 bus limit and does not affect 1-Wire timing.
 
 ### Battery monitoring
 
@@ -114,7 +117,7 @@ The **MAX17048 fuel gauge** (U10, I²C 0x36) is the primary source: each wakeup 
 
 The fallback battery voltage is read via the gated resistor divider (R7 100 kΩ / R8 100 kΩ) on ADS1115 AIN2. The divider is disconnected on the **high side** by Q5 (AO3407 P-FET) between VBAT and R7; GPIO15 drives the Q2 level-shifter (AO3400A) that pulls Q5's gate low. GPIO15 is pulsed HIGH for 1 ms (a busy-wait, exact at any tick rate) before reading, then LOW immediately after — C8 across R8 is 1 nF so the mid-node settles well inside that 1 ms window. With Q5 off the divider is completely dead: AIN2 rests at 0 V through R8, eliminating sleep leakage into the ADS1115 input ESD diodes. The divider ratio is 2.00 (200/100), mapping 4.2 V full charge to 2.1 V — the firmware reads AIN2 with the ADS1115 **±4.096 V** PGA (±2.048 V would clip right at full charge).
 
-The battery protection chain: **BT1 cell+ (VBAT_RAW) → D13 (SMAJ5.0A TVS, at the cell tab) → D5 (AO3407A reverse-polarity MOSFET) → VBAT system rail**, and on the negative side **cell− → Q6 (FS8205A, switched by the U13 DW01A) → system GND**.
+The battery protection chain: **BT1 cell+ (VBAT_RAW) → D13 (SMAJ5.0A TVS, at the cell tab) → D5 (AO3407A reverse-polarity MOSFET) → VBAT system rail**, and on the negative side **cell− → Q6 (8205A, switched by the U13 DW01A) → system GND**.
 
 D13 is a SMAJ5.0A unidirectional TVS (400 W, DO-214AC/SMA). Its 5 V standoff is above the 4.2 V 1S full-charge voltage so it does not conduct in normal operation; its forward diode clamps negative transients. Cable-induction surges are absorbed before they reach D5 and downstream circuits.
 
@@ -124,9 +127,12 @@ R31 (10 kΩ, 0402) connects D5's gate to GND. R31 holds Vgs = −Vbat so the MOS
 
 ### Enclosure
 
-The enclosure is **not designed yet** — the previous OpenSCAD case was deleted with the old PCB on 2026-05-25, and case work deliberately comes last because it consumes the final board outline and connector / test-point positions (see `hardware/pcb/fab_checklist.md`). Constraints already fixed: **no separate battery bay is needed** — the single 18650 lives in the top-side on-board carrier (BT1), so the case only has to clear ≈19–21 mm above the board. The external footprint follows the final board outline (unconstrained; working target ≈100 × 60 mm) and is sized at layout time. A USB-C slot on the left short wall accommodates the J13 connector (TP4056 charging **and** USB console/programming via the ESP32 native USB). The case dimensions consume the final board layout, so case work stays last.
+The 3D-printed case is designed next (`hardware/case/`, OpenSCAD), around the frozen board. What it has to carry is fixed — see [`docs/installation.md`](docs/installation.md) and the mounting drawing [`docs/install/mounting.png`](docs/install/mounting.png):
 
-The TP13 factory-reset pad must stay reachable with the lid off. (The old case's corner-wing mounting and 127 × 82 mm bolt pattern belonged to the deleted design and will be redone for the new outline.)
+- **Board:** 115 × 116 × 1.6 mm, all parts on top; tallest is the 18650 holder with its cell, ≈21 mm. Four M3 holes (H1 (4, 4), H2 (111, 4), H3 (4, 112), H4 (111, 64) mm from the bottom-left corner).
+- **Openings:** cable glands in the bottom wall for the five pluggable terminals and the earth wire; USB-C (J13) on the left wall at 102 mm up; an SMA bulkhead for the antenna in the top wall, near the U.FL socket at (94.2, 110.4).
+- **No battery bay:** the single 18650 lives in the on-board holder (BT1); the lid has to clear it and let it be swapped.
+- **Reachable with the lid off:** TP13 / TP4 (factory reset), the RESET and BOOT buttons and the J10 PROG header in the top-right corner.
 
 ---
 
@@ -378,7 +384,7 @@ Set `CONFIG_WELLD_ADAPTIVE_SLEEP_ENABLED=n` for a fixed reporting cadence.
 
 ### Factory reset
 
-Hold `CONFIG_WELLD_FACTORY_RESET_GPIO` (default GPIO23) LOW during boot to erase NVS (calibration offset, counters, cached DS18B20 ROM) and the Zigbee network state; the device reboots factory-new and joins again once permit-join is open on the coordinator. On the custom PCB, short the TP13 pad to GND (TP4) while powering on. The internal pull-up is enabled; leaving the pin unconnected causes normal operation. This is the only way the network state is erased — the device never wipes it on its own.
+Hold `CONFIG_WELLD_FACTORY_RESET_GPIO` (default GPIO23) LOW during boot to erase NVS (calibration offset, counters, cached DS18B20 ROM) and the Zigbee network state; the device reboots factory-new and joins again once permit-join is open on the coordinator. On the custom PCB, hold the TP13 pad to TP4 (GND) with tweezers or a wire, press and release RESET (SW1), and keep holding for a second; the USB console shows `factory reset GPIO held LOW — erasing NVS and Zigbee network state`. The internal pull-up is enabled; leaving the pin unconnected causes normal operation. This is the only way the network state is erased — the device never wipes it on its own.
 
 ### I2C bus recovery
 

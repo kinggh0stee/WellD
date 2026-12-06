@@ -126,6 +126,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | RT1 | pin 2 | TP4056 TEMP (pin 1) NTC low side |
 | D21 | anode | CN3791 catch Schottky (cathode → SOLAR_SW) |
 | D1, D12 PRTR5V0U2X | GND | Rail clamps |
+| C44, C45, C46 | pin 2 | U11 VBUS / D1 VCC / D12 VCC bypass (2026-12-06 pre-production review) |
 | R24 | pin 2 | MT3608B FB divider low side |
 | R21 | pin 2 | MPPT divider low side |
 | R26 | pin 2 | Q2 gate pull-down |
@@ -153,7 +154,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | D9, D10, D11, D13 | anode (pin 2) | Unidirectional TVS (SMAJ5.0A, D11 SMAJ18A); pin 1 = cathode on the protected net (D_SMA pad 1 = band) |
 | D8, D14 | pin 2 | Bidirectional SMAJ10CA on the solar input |
 | Q2 | S | AO3400A source |
-| Q6 FS8205A | S2 (6,7) | Protection pair system-GND (P−) side |
+| Q6 8205A | S2 (6,7) | Protection pair system-GND (P−) side |
 | R58 | pin 2 | DW01A CS sense return |
 | R60 | pin 2 | CN3791 COM compensation network low side |
 | RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM2903 cutoff — no longer on a charger TEMP pin) |
@@ -198,6 +199,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | J8, J9, J10 | 3V3 pin | Headers |
 | D1 PRTR5V0U2X | VCC | ADC clamp rail |
 | D12 PRTR5V0U2X | VCC | 1-Wire clamp rail |
+| C45, C46 | pin 1 | 100 nF on the D1 / D12 VCC pins: a clamped surge returns to +3V3 right there (the nearest other +3V3 capacitors are 65–79 mm away) |
 | Q12 AO3407A | S (2) | Charger-interlock P-FET source — no +3V3 (flat cell) means no inhibit (#24) |
 | TP3 | pad | +3V3 test point |
 
@@ -243,7 +245,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | D5 AO3407 | G (gate) | → R31 pin 1 (R31 pin 2 → GND) |
 | TP11 | pad | Before D5 |
 
-### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 FS8205A — new 2026-07-19)
+### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 8205A — new 2026-07-19)
 
 A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pair sits in the cell− path: `BT1 − (BATT_N) → Q6 S1 → [FET1] → DW_D (D1+D2 tied) → [FET2] → Q6 S2 → GND (P−)`. The DW01A is referenced to the cell (GND pin on BATT_N) and cuts the appropriate FET on over-discharge (≈2.40 V), over-charge (≈4.30 V), or over-current (CS threshold across the FET pair).
 
@@ -256,9 +258,9 @@ A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pai
 | U13 DW01A | TD (4) | **NC** (test/delay pin — floats in every reference design) |
 | U13 DW01A | VCC (5) | DW_VCC ← R_DW1 (100 Ω) ← VBAT_RAW; C38 (100 nF) to BATT_N |
 | U13 DW01A | GND (6) | BATT_N (cell−) |
-| Q6 FS8205A | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
-| Q6 FS8205A | S2 (6,7) / G2 (5) | GND / DW_OC |
-| Q6 FS8205A | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
+| Q6 8205A | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
+| Q6 8205A | S2 (6,7) / G2 (5) | GND / DW_OC |
+| Q6 8205A | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
 
 ✅ **Verified 2026-07-19 (blocker #11a/b)**: DW01A pin map (OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6) and thresholds (over-discharge 2.40 V / release 3.0 V; over-charge 4.30 V / release 4.1 V) confirmed against datasheet sources; the 100 Ω/100 nF/1 kΩ network is the documented typical application. FS8205A pin map **corrected** to the real TSSOP-8 layout (D=1&8 internally common, S1=2&3, G1=4, G2=5, S2=6&7; 20 V, ±12 V VGS, ~6 A). The chargers and load all sit on the **system** side (VBAT/GND), so protection trips isolate the cell, exactly as on the pack PCM this replaces.
 
@@ -391,6 +393,7 @@ Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no p
 |-----------|-----|------|
 | J13 USB-C | VBUS (A4/B4/A9/B9) | VUSB_IN. D+ = A6 **and** B6, D− = A7 **and** B7 (both rows wired, so either plug orientation works); SBU A8/B8 NC; shell SH → GND |
 | U11 USBLC6-2SC6 | VBUS | ESD clamp on VUSB_IN |
+| C44 (100nF) | pin 1 | On U11's VBUS pin, as ST DS4260 fig. 17 shows (the next VUSB_IN-side capacitor is behind F2) |
 | U11 | IO1 (1/6) / IO2 (3/4) | J13 D− → IO1 (pin 1); IO1' (pin 6) → **ESP32 GPIO12 (USB D−)**. J13 D+ → IO2 (pin 3); IO2' (pin 4) → **ESP32 GPIO13 (USB D+)**. USB-C now carries data (console/programming), not just power |
 | F2 polyfuse (2.5 A hold) | pin 1 / pin 2 | VUSB_IN → VUSB (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
 | C27 (4.7µF) | pin 1 | VUSB after F2 |
