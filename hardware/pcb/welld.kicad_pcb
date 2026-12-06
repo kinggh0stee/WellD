@@ -9,6 +9,8 @@
 	(paper "A4")
 	(layers
 		(0 "F.Cu" signal)
+		(4 "In1.Cu" signal)
+		(6 "In2.Cu" signal)
 		(2 "B.Cu" signal)
 		(9 "F.Adhes" user "F.Adhesive")
 		(11 "B.Adhes" user "B.Adhesive")
@@ -34,6 +36,67 @@
 		(45 "User.4" user)
 	)
 	(setup
+		(stackup
+			(layer "F.SilkS"
+				(type "Top Silk Screen")
+			)
+			(layer "F.Paste"
+				(type "Top Solder Paste")
+			)
+			(layer "F.Mask"
+				(type "Top Solder Mask")
+				(thickness 0.01)
+			)
+			(layer "F.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 1"
+				(type "prepreg")
+				(thickness 0.1)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "In1.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 2"
+				(type "core")
+				(thickness 1.24)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "In2.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 3"
+				(type "prepreg")
+				(thickness 0.1)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "B.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "B.Mask"
+				(type "Bottom Solder Mask")
+				(thickness 0.01)
+			)
+			(layer "B.Paste"
+				(type "Bottom Solder Paste")
+			)
+			(layer "B.SilkS"
+				(type "Bottom Silk Screen")
+			)
+			(copper_finish "ENIG")
+			(dielectric_constraints no)
+		)
 		(pad_to_mask_clearance 0)
 		(allow_soldermask_bridges_in_footprints no)
 		(tenting
@@ -50,6 +113,7 @@
 		)
 		(capping no)
 		(filling no)
+		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -295,7 +359,7 @@
 				)
 			)
 		)
-		(property "Description" "Gas discharge tube, LOOP_TERM_CH2 to GND, coarse surge stage, DNF - populate per site"
+		(property "Description" "Gas Discharge Tube with 3 Pins"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -306,7 +370,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3659812"
+		(property "LCSC" "C2760379"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -382,6 +446,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/FIELD_PWR_CH2")
+			(pintype "passive")
 			(uuid "ef43911c-2fce-4a8b-beb7-fbec7ab73acb")
 		)
 		(pad "2" thru_hole circle
@@ -391,6 +456,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/EARTH")
+			(pintype "passive")
 			(uuid "af5d82df-4998-4a40-a655-7db9e04558e4")
 		)
 		(pad "3" thru_hole circle
@@ -400,6 +466,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/FIELD_SIG_CH2")
+			(pintype "passive")
 			(uuid "9e156759-43dc-43b6-b7f8-c168c29ef363")
 		)
 		(embedded_fonts no)
@@ -2205,7 +2272,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -2221,6 +2288,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "bdf95575-469e-4b4c-af1b-6211d3febac4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C511457"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d1493f1d-91bd-4eea-b194-9522602333c9")
 			(effects
 				(font
 					(size 1 1)
@@ -4762,6 +4842,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.217391)
 			(net "VLOOP")
+			(pintype "passive")
 			(uuid "06dcc089-9f6e-44df-bb37-e2afdcd84c4d")
 		)
 		(pad "2" smd roundrect
@@ -4770,6 +4851,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.217391)
 			(net "GND")
+			(pintype "passive")
 			(uuid "91d76d2a-4ee0-4ea4-96d6-5b651f05b9dc")
 		)
 		(embedded_fonts no)
@@ -7182,7 +7264,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -7198,6 +7280,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "3466642b-c9b1-4ad5-9760-cbd21b4dfd20")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C2078575"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "767ee768-c8ed-4d63-813f-6f9b07fcc4a0")
 			(effects
 				(font
 					(size 1 1)
@@ -8124,7 +8219,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 -90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8140,6 +8235,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "e05c378d-372f-4652-99ae-4988985797bb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C17888"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9f8d2057-18eb-4e28-95a5-2b47cf1ccf39")
 			(effects
 				(font
 					(size 1 1)
@@ -8694,7 +8802,7 @@
 				)
 			)
 		)
-		(attr smd exclude_from_bom)
+		(attr smd board_only exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -14666,6 +14774,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.217391)
 			(net "VLOOP")
+			(pintype "passive")
 			(uuid "73061a49-f3b4-4b16-989e-aedd4c5a2a1e")
 		)
 		(pad "2" smd roundrect
@@ -14674,6 +14783,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.217391)
 			(net "GND")
+			(pintype "passive")
 			(uuid "2cc63622-57e1-4b38-9750-2ca038ecbd7c")
 		)
 		(embedded_fonts no)
@@ -15052,7 +15162,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -15868,7 +15978,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -16599,7 +16709,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Mounting Hole with connection"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16632,7 +16742,6 @@
 				(pins "1")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -17527,7 +17636,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "N-MOSFET 30 V 5.7 A, SOT-23 (AOS AO3400A: 1=G, 2=S, 3=D)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17543,6 +17652,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "4e099225-18bd-4d16-b433-a1c25319e54f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C20917"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "35ed34d7-a9eb-45ab-9ea2-f85bf49b469c")
 			(effects
 				(font
 					(size 1 1)
@@ -27880,7 +28002,7 @@
 				)
 			)
 		)
-		(property "Description" "Gas discharge tube, LOOP_TERM_CH1 to GND, coarse surge stage, DNF - populate per site"
+		(property "Description" "Gas Discharge Tube with 3 Pins"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27891,7 +28013,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3659812"
+		(property "LCSC" "C2760379"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -27967,6 +28089,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/FIELD_PWR_CH1")
+			(pintype "passive")
 			(uuid "bfd7c30f-b5b7-4b1a-820e-df73396e0eec")
 		)
 		(pad "2" thru_hole circle
@@ -27976,6 +28099,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/EARTH")
+			(pintype "passive")
 			(uuid "10f5db19-93fb-4d96-9db5-a6964b3c4d07")
 		)
 		(pad "3" thru_hole circle
@@ -27985,6 +28109,7 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/sensors/FIELD_SIG_CH1")
+			(pintype "passive")
 			(uuid "a6bcd7a8-1aed-412c-9a65-afa379c8d365")
 		)
 		(embedded_fonts no)
@@ -28795,7 +28920,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6553337"
+		(property "LCSC" "C20627095"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -33388,7 +33513,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Gas Discharge Tube with 3 Pins"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33396,6 +33521,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2760379"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "eeace20f-cdb1-4689-9340-46b3aab88864")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -33707,7 +33845,7 @@
 				)
 			)
 		)
-		(attr smd exclude_from_bom)
+		(attr smd board_only exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -34292,7 +34430,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -34308,6 +34446,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "0fd728c8-97b8-4c6b-9d86-22623c16545e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C511457"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b67138ff-07af-4e17-a60f-e8e0977644d6")
 			(effects
 				(font
 					(size 1 1)
@@ -34613,7 +34764,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -34629,6 +34780,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "ce47cb13-7959-48b4-bdab-b44982974cca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C511457"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "208f8ead-635a-48fd-b75b-8b92975ac30b")
 			(effects
 				(font
 					(size 1 1)
@@ -36615,6 +36779,19 @@
 				)
 			)
 		)
+		(property "LCSC" "C844642"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a12a5757-5369-46b3-b54f-82d92f667e2e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "R_*")
 		(path "/0c45da4f-3a65-5906-aac7-f973a0770f80/a51a9487-bcfd-516e-a69e-a45d8f3a0db6")
 		(sheetname "/sensors/")
@@ -36686,6 +36863,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.222222)
 			(net "+3V3")
+			(pintype "passive")
 			(uuid "068b51f2-a4d8-4176-ae42-72f64ee34db9")
 		)
 		(pad "2" smd roundrect
@@ -36694,6 +36872,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.222222)
 			(net "/sensors/FIELD_1W_VCC")
+			(pintype "passive")
 			(uuid "6f539c4d-c0ff-40b6-937f-530af3456aa3")
 		)
 		(embedded_fonts no)
@@ -36975,7 +37154,7 @@
 				)
 			)
 		)
-		(attr smd exclude_from_bom)
+		(attr smd board_only exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -37618,7 +37797,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -38614,7 +38793,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -38630,6 +38809,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "9eacc5d7-0c73-4ee1-aeb9-8ed1f1af348c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C511457"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "dffa2f39-ece9-4803-8583-1aa34e11bdd9")
 			(effects
 				(font
 					(size 1 1)
@@ -38772,7 +38964,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
