@@ -1,6 +1,6 @@
 # Path to fabrication — ordered checklist
 
-Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_check.py`: 467 pins / 83 nets / 0 mismatches; `footprint_check.py`: 168 symbols, every pin has its pad), and the pre-layout decisions are settled. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
+Updated 2026-12-06. The schematic is machine-checked (`netlist_check.py`: 491 pins / 92 nets / 0 mismatches; `footprint_check.py`: 178 symbols, every pin has its pad) and the board is laid out: 4 layers, 115 × 116 mm, fully routed, KiCad DRC 0 errors / 0 unconnected. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
 
 ## 0. Decisions before layout — settled 2026-12-01
 
@@ -10,23 +10,24 @@ Updated 2026-12-02. The schematic is complete and machine-checked (`netlist_chec
 - [x] GDT1/GDT2 **fitted** (design change #25, 2026-12-06): 3-electrode TDK T83-A90X to a new EARTH net, with 10 Ω pulse-proof series resistors R70–R73 so the GDT and the TVS coordinate; H5 M4 earth lug, R74 0 Ω GND–EARTH bond
 - [x] Solar hot-charge cutoff on U14's spare comparator (Q15, trip +44.2 °C) — design change #25
 - [x] Every bulk MLCC X7R (−55…+125 °C)
-- [x] Board: **4 layers** (signal / GND / power / signal), **ENIG**, **conformal coating**, outline free (≈115 × 100 mm), cables on the bottom edge and the antenna end at the top (2026-12-06)
+- [x] Board: **4 layers** (signal / GND / power / signal), **ENIG**, **conformal coating**, 115 × 116 mm outline, cables on the bottom edge and the antenna end at the top (2026-12-06)
 - [x] Original plan restored (design change #24, 2026-12-02): solar-priority charger interlock (Q12/Q13), USB charge ≈580 mA (R65 2 kΩ), solar charge 500 mA (R19 0.24 Ω), RT9080-33GJ5 LDO (2 µA Iq, 600 mA), MAX17048 fuel gauge (U10)
 
 ## 1. First KiCad 10 session
 
 - [ ] Open `welld.kicad_pro`, let KiCad re-save the sheets, run ERC; only the waivable categories listed in the README should remain
-- [ ] Re-run `netlist_check.py` and `footprint_check.py` after the re-save — both must still pass
+- [x] Re-run `netlist_check.py` and `footprint_check.py` after the re-save — both must still pass (2026-12-06)
 
 Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif symbol for U6 on KiCad's MINI-1 footprint (antenna keep-out in its courtyard); J3 removed; USB-C B-row pins wired; AO3400A pin numbers; U1 SOT-89; footprints that did not exist in KiCad 10 replaced; SJ2–SJ5 bridged variants; LCSC fields corrected; DNF flags on C4, C6, C43, R22, GDT1, GDT2, J8, J9; test pads and solder jumpers out of the BOM.
 
 ## 2. Layout
 
-- [ ] Follow the procedure in `README.md` and the rules in `placement_constraints.md`
+- [x] Follow the procedure in `README.md` and the rules in `placement_constraints.md` (2026-12-06)
 - [ ] U6 antenna end at a board edge; copper keep-out rule area over the antenna region; BT1, the boost and the solar buck ≥ 15 mm from the antenna
-- [ ] Mounting holes agreed with the enclosure design; TP13 (factory reset) reachable with the lid off
+- [ ] Mounting holes agreed with the enclosure design (placed: H1/H2 bottom corners, H3 top-left, H4 right edge, all M3); TP13 (factory reset) reachable with the lid off
 - [ ] Q8/Q10 collector tabs on ≥ 1 cm² of copper; TP4056 EP pour with ≥ 6 thermal vias; no pour under L1 or L4
-- [ ] DRC clean
+- [x] DRC clean: 0 errors, 0 unconnected (2026-12-06). Expected warnings: U6's outline over the top edge (intended) and lib_footprint_mismatch on D1, D12, U7, Q8, Q10 (same geometry stored differently) and U6 (project 3D models)
+- [x] Field silkscreen: terminal and header pinouts, battery polarity, Li-ion-only warning, ID block with serial box, every reference label shown (`silk_field.py`)
 
 ## 3. Order
 

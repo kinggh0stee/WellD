@@ -20,7 +20,7 @@ The current design is a purpose-built custom PCB (outline set at layout — work
 
 | IC | Role |
 |----|------|
-| ESP32-C6-MINI-1-H4 | MCU + Zigbee radio (module with its own PCB antenna) |
+| ESP32-C6-MINI-1U-H4 | MCU + Zigbee radio (U.FL antenna port → external antenna on the case) |
 | ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2, the fallback battery reading) |
 | MAX17048 (0x36) | Fuel gauge — cell voltage (±7.5 mV) and ModelGauge state of charge over I²C, no sense resistor, ≈4 µA in hibernate. The firmware's primary battery source (EP2 voltage, EP8 state of charge); the AIN2 divider takes over when it has no valid reading |
 | RT9080-33GJ5 | 3.3 V LDO in TSOT-23-5 (2 µA Iq, 600 mA, ≈0.5 Ω in dropout) — sized for the module's ≈305 mA full-power 802.15.4 TX peak, which the earlier HT7333-A (250 mA) could not supply. In dropout (a low cell during TX) the rail follows the battery minus ≈0.16 V; the ESP32-C6 runs down to 3.0 V |
@@ -46,7 +46,7 @@ All 15 test points are bare 1.0 mm SMD pads (footprint only — not in the BOM o
 
 ### Thermal design (layout rules)
 
-The board layout has not started; these are the thermal rules it must follow (full list in `hardware/pcb/placement_constraints.md`). The TP4056 USB charger dissipates ≈0.8 W at mid-charge (580 mA), so its exposed pad sits on a 10 × 10 mm GND pour on both layers with at least six thermal vias. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread rather than a pour under U7. Each loop-limiter pass transistor (Q8/Q10, SOT-223) needs ≥ 1 cm² of collector copper for a shorted cable. The MT3608B / L1 boost island gets a GND via-stitch ring and no pour under L1.
+The layout follows these thermal rules (full list in `hardware/pcb/placement_constraints.md`). The TP4056 USB charger dissipates ≈0.8 W at mid-charge (580 mA), so its exposed pad sits on a 10 × 10 mm GND pour on both layers with at least six thermal vias. The CN3791 is only a controller: the solar buck's heat is in its external P-FET and Schottky diodes, which get copper spread rather than a pour under U7. Each loop-limiter pass transistor (Q8/Q10, SOT-223) needs ≥ 1 cm² of collector copper for a shorted cable. The MT3608B / L1 boost island gets a GND via-stitch ring and no pour under L1.
 
 ### GPIO map
 
@@ -77,15 +77,17 @@ The board layout has not started; these are the thermal rules it must follow (fu
 
 ### RF / antenna
 
-The board uses the **ESP32-C6-MINI-1-H4** module's own PCB antenna: no RF trace or connector on the board. The layout puts the module's antenna end at a board edge with Espressif's 15 mm copper keep-out around it, and the enclosure is plastic over that corner. For sites that need more range, the case gets a hole for an external antenna: build that board with the **ESP32-C6-MINI-1U-H4** (same pads, U.FL port instead of the PCB antenna) and run a U.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna through the hole. Firmware is identical for both modules.
+The board uses the **ESP32-C6-MINI-1U-H4**: no RF trace or connector on the board — the module's own U.FL (IPX) socket takes a U.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna on the case wall, for range at a wellhead (metal casing, pits, distance). The module sits in the top-right corner, opposite the cable edge, and the board keeps Espressif's copper keep-out at that end, so the internal-antenna **ESP32-C6-MINI-1-H4** (same pads) still fits for a site that doesn't need the external antenna. Firmware is identical for both modules.
 
 ### Assembly notes (PCBWay)
 
-Planned connector placement (the layout has not started):
+Connector placement (115 × 116 mm, 4-layer board; every terminal's name and pinout is printed beside it):
 
-- **Bottom edge (left to right):** J12 (solar, 2-pos), J4 (loop ch1, 3-pos), J5 (loop ch2, 3-pos), J6 (DS18B20, 3-pos), J7 (spare sensor, 3-pos), J10 (programming header, 6-pin 1.27 mm pitch)
-- **Left edge:** J13 (USB-C — charging **and** console/programming, SMD; D± wired to the ESP32 native USB pins). The BT1 18650 carrier occupies its own top-side band along one long edge (board size is unconstrained, so the outline grows to fit)
-- **Antenna:** U6's antenna end at a free board edge, away from the battery carrier and USB-C
+- **Bottom edge (left to right):** J12 (solar, 2-pos), J7 (spare sensor, 3-pos), J6 (DS18B20, 3-pos), H5 (M4 earth lug), J4 (loop ch1, 3-pos), J5 (loop ch2, 3-pos) — each behind its gas-discharge tube and series resistors, so the cable glands go in the bottom of the case
+- **Left edge:** J13 (USB-C — charging **and** console/programming, SMD; D± wired to the ESP32 native USB pins)
+- **Top-right corner:** U6, with J10 (programming header, 6-pin 1.27 mm pitch), RESET/BOOT buttons and the UART jumpers beside it; the antenna pigtail leaves from here
+- **Top edge:** J8 (I²C) and J9 (GPIO) expansion headers; the BT1 18650 holder runs across the middle of the board
+- **Mounting:** four M3 holes — the bottom corners, top-left, and the right edge below the module
 
 - **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (project footprint, Ø1.40 mm drill), wave-soldered; the DEGSON 15EDGKN push-in field plugs ship with the device.
 - **J10** — 1.27 mm pitch THT vertical programming header (6-pin), wave-soldered.

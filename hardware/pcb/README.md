@@ -1,6 +1,6 @@
 # WellD PCB — KiCad 10 project
 
-**Status (2026-12-02): the schematic is complete and machine-checked, the pre-layout decisions are settled (below), and PCB layout has not started** — there is no `welld.kicad_pcb` yet; KiCad creates it the first time the PCB editor is opened from the project.
+**Status (2026-12-06): layout done and DRC-clean.** `welld.kicad_pcb` is a 4-layer 115 × 116 mm board, fully routed (KiCad DRC: 0 errors, 0 unconnected), with a field-readable silkscreen. What still stands between it and boards on the bench — fab outputs, a final design review, the order — is in `fab_checklist.md`.
 
 ## Files
 
@@ -16,7 +16,12 @@
 | `kicad_wire_script.py` | Regenerates the stub + label wiring from its net table (`python3 kicad_wire_script.py [sheet ...]`) |
 | `netlist_check.py` | Re-extracts connectivity from the sheet geometry and diffs it against that table |
 | `footprint_check.py` | Checks every symbol's pin numbers against its footprint's pads (KiCad 10.0.0 library + `WellD.pretty`) |
-| `kicad_place_script.py` | PCB-editor scripting-console script: a rough starting spread of all footprints |
+| `welld.kicad_pcb`, `welld.kicad_dru` | The board (4 layers, 115 × 116 mm) and its custom design rules (0.5 mm surge clearance on the cable-side nets, one-spoke ground for J8/J10) |
+| `silk_field.py` | PCB-editor scripting-console script: the field silkscreen (terminal and header pinouts, battery polarity, cell warning, ID block), then `silk_labels.py` |
+| `silk_labels.py` | Places every reference label (1.0 mm, 0.8 mm where tight) and the function name of each test point, button and solder jumper |
+| `make_pcbway_bom.py` | Writes the PCBWay turnkey BOM `pcbway_bom.csv` from the schematic (see `bom_footprints.md`) |
+| `3dmodels/` | STEP models for parts KiCad's library lacks (its README lists the placements) |
+| `kicad_place_script.py` | PCB-editor scripting-console script: a rough starting spread of all footprints (used once, for the first layout) |
 | `sim/loop_limiter.cir` | ngspice deck for the loop current limiter (design change #21) |
 | `history/` | Superseded documents (2S design, early reviews, the old KiCad guide) — decision record only |
 
@@ -25,8 +30,8 @@
 Run both after any schematic edit (they need only Python 3; `footprint_check.py` downloads the KiCad footprints it needs once, or uses a local KiCad install via `--kicad-footprints`):
 
 ```bash
-python3 hardware/pcb/netlist_check.py      # 467 pins / 83 nets / 0 mismatches
-python3 hardware/pcb/footprint_check.py    # 168 symbols — every pin has its pad
+python3 hardware/pcb/netlist_check.py      # 491 pins / 92 nets / 0 mismatches
+python3 hardware/pcb/footprint_check.py    # 178 symbols — every pin has its pad
 ```
 
 KiCad's own ERC could not be run where these files were generated (no KiCad 10 there): run it on first open (step 1 below).
@@ -45,13 +50,16 @@ Known firmware gap, not a layout blocker: channel 2 (J5, AIN1) is fully wired bu
 
 ## Layout procedure (KiCad 10)
 
+This is how the current board was made (2026-12-06), kept as the procedure for a re-layout. The result: cables along the bottom edge (J12 solar, J7 spare, J6 probe, H5 earth lug, J4/J5 loops, each behind its gas tube and series resistors), the 18650 holder across the middle, U6 in the top-right corner with the PROG header and buttons beside it, USB-C on the left edge, I²C/GPIO headers along the top; M3 holes H1/H2 at the bottom corners, H3 top-left, H4 on the right edge below the antenna.
+
 1. **Open and check.** Open `welld.kicad_pro`; let KiCad 10 re-save the sheets. Run **ERC**. Expected, waivable: "input pin not driven" on passive-driven analog inputs (ADS1115 AINx, FB pins) and style warnings on generated label placement. Anything else is a finding — fix it in the schematic, re-run `netlist_check.py` and `footprint_check.py`.
 2. **Board setup** (PCB editor → Board Setup), before importing: **4 layers** (F.Cu signal / In1 solid GND / In2 power / B.Cu signal), 1.6 mm FR-4 **Tg 170**, 1 oz outer / 0.5 oz inner, **ENIG**, vias **tented**. Design rules inside PCBWay's standard process: 0.2 mm track / 0.2 mm clearance for signals, vias 0.3 mm drill / 0.6 mm pad. Net classes: **Power** (VBAT, VBAT_RAW, BATT_N, VUSB, VUSB_IN, VSOLAR, VSOLAR_IN, SOLAR_SW, SOLAR_FW, CN_CS, VLOOP, VLOOP_SW, VLOOP_L, GND) ≥ 0.5 mm; **Loop** (VLOOP_CH2, LOOP_PWR_CH1/2, LIM_E_CH1/2) ≥ 0.4 mm; default 0.2 mm.
 3. **Import.** Tools → Update PCB from Schematic (F8): expect 168 footprints and no errors (no missing footprints, no unmatched pins — that is what `footprint_check.py` guarantees).
 4. **Starting spread.** Tools → Scripting Console, paste `kicad_place_script.py`. Positions are rough starting points around a ≈100 × 60 mm board.
 5. **Place** by the groups in `placement_constraints.md`: U6 with its antenna end at a board edge (ideally overhanging it) and its keep-out courtyard clear, battery carrier band along one long edge, field connectors along the opposite long edge, USB-C on a short edge; the boost hot loop, the solar buck hot loop, the ADS1115 analog island ≥ 20 mm from the boost, the TP4056 thermal pour, the loop limiters with ≥ 1 cm² collector copper, the MAX17048 with its VDD/GND sense routed straight to the cell side.
-6. **Outline.** Draw Edge.Cuts around the finished placement. Add mounting holes (e.g. 4 × `MountingHole:MountingHole_3.2mm_M3`) at positions agreed with the enclosure, and fiducials if the assembler asks for them.
+6. **Outline.** Draw Edge.Cuts around the finished placement. Add mounting holes (4 × `MountingHole:MountingHole_3.2mm_M3`) where the enclosure can reach them, and three fiducials (`Fiducial:Fiducial_1mm_Mask2mm`, board-only) near the corners.
 7. **Route** power first (short, wide; the hot loops in `placement_constraints.md`), then the Kelvin sense pair to R19, then signals. GND pour on both layers with via stitching; no pour under L1 or L4. Draw a **rule area (keep-out: tracks, vias, pours; all layers)** over U6's antenna and the keep-out region its courtyard marks — the courtyard only stops other parts, not copper.
-8. **DRC**, then outputs per `fab_checklist.md` (Gerbers + drill, BOM and placement files with DNP parts excluded).
+8. **Silkscreen.** Tools → Scripting Console: `exec(open(r".../hardware/pcb/silk_field.py").read())`, then save. It (re)builds the field texts in the group `field_silk` and places every label; re-run it after moving parts.
+9. **DRC**, then outputs per `fab_checklist.md` (Gerbers + drill, BOM and placement files with DNP parts excluded).
 
 Re-run `netlist_check.py` and `footprint_check.py` after KiCad first re-saves the sheets (to confirm nothing moved) and after any schematic edit during layout.
