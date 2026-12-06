@@ -6,3 +6,10 @@
 (rule "U9 fine-pitch pads"
 	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U9') && B.memberOfFootprint('U9')")
 	(constraint clearance (min 0.15mm)))
+
+# Small SMD pads (0402, SOT-23, the module's GND pads) cannot always take two
+# thermal spokes from the GND pours; one spoke is enough. Through-hole pads
+# keep the default two.
+(rule "SMD single thermal spoke"
+	(condition "A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD'")
+	(constraint min_resolved_spokes 1))
