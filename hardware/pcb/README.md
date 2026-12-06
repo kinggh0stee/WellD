@@ -19,7 +19,8 @@
 | `welld.kicad_pcb`, `welld.kicad_dru` | The board (4 layers, 115 × 116 mm) and its custom design rules (0.5 mm surge clearance on the cable-side nets, one-spoke ground for J8/J10) |
 | `silk_field.py` | PCB-editor scripting-console script: the field silkscreen (terminal and header pinouts, battery polarity, cell warning, ID block), then `silk_labels.py` |
 | `silk_labels.py` | Places every reference label (1.0 mm, 0.8 mm where tight) and the function name of each test point, button and solder jumper |
-| `antenna_keepout.py` | PCB-editor scripting-console script: extends U6's antenna keep-out to the inner planes (In1/In2), so the internal-antenna MINI-1 still works as a drop-in |
+| `fab_prep.py` | PCB-editor scripting-console script, run once before the first fab package: extends U6's antenna keep-out to the inner planes (In1/In2, so the internal-antenna MINI-1 still works as a drop-in), puts the drill/place origin at the board's bottom-left corner and keeps the H5 earth lug out of the position file |
+| `make_fab_outputs.py` | Builds the PCBWay order package in `pcbway_production/` (gitignored): Gerber + drill zip, placement file, turnkey BOM, DRC report; refuses on a DRC error, a missing file or a BOM/placement mismatch |
 | `make_pcbway_bom.py` | Writes the PCBWay turnkey BOM `pcbway_bom.csv` from the schematic (see `bom_footprints.md`) |
 | `3dmodels/` | STEP models for parts KiCad's library lacks (its README lists the placements) |
 | `kicad_place_script.py` | PCB-editor scripting-console script: a rough starting spread of all footprints (used once, for the first layout) |
