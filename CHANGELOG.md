@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (firmware 1.5.0)
+- **Settings from Zigbee2MQTT.** The transducer range, the level offset and the report interval (and loop 2's range and offset) can be set from Zigbee2MQTT or Home Assistant as `transducer_range` (m), `level_offset` (cm) and `report_interval` (s) instead of rebuilding the firmware. They travel in a new cluster 0xFC10 on endpoint 1; the device checks each value against the Kconfig range, saves it to NVS after its send (never on a flat battery) and uses it from then on — the interval from that sleep, the range and offset from the next reading. The Kconfig values become the defaults. A new J4 range or offset restarts the rate of change, so it skips one report instead of showing a false jump. The device reports the settings in use every wakeup, so Zigbee2MQTT shows what it actually uses.
+- **Status LED (D4) patterns.** `CONFIG_WELLD_STATUS_LED_ENABLED` (default on): a 20 ms heartbeat at every wakeup, 3 short flashes when a report fails, 2 long flashes when the device is not on a network (factory-new and joining failed), 5 fast flashes after a factory reset. About 1.3 mA while lit, well under 0.1 mAh a day.
+- **Spare terminal J7 as a contact input.** `CONFIG_WELLD_SPARE_INPUT_ENABLED` (default off) reads a dry contact on J7 every wakeup — a float switch as an independent water alarm, a pump-running relay — and reports it on endpoint 10; the converter publishes `spare_input`. The pull resistor is on for ~4 ms per wakeup only.
+- RTC event `SETTINGS` (0x0F) when settings written over Zigbee are saved.
+
+### Changed (firmware 1.5.0)
+- While awake the device polls its parent every second (was 3 s), so a setting written in reply to its first report arrives within the finish window.
+- **Upgrading to 1.5.0:** update the external converter first, then OTA. The settings start at the values the device already uses, so nothing changes until you set one. The status LED now flashes every wakeup; open SJ3 or set `CONFIG_WELLD_STATUS_LED_ENABLED=n` to keep it dark. With `CONFIG_WELLD_SPARE_INPUT_ENABLED`, re-interview the device once (new endpoint 10).
+
+### Added (tools and integration, 2026-12-07)
+- **Release workflow** (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` that matches `PROJECT_VER` builds the firmware and attaches the unsigned app image, its Zigbee OTA file, the bootloader / partition table and `SHA256SUMS` to a GitHub Release, with the version's changelog section as notes. Uses the `gh` CLI only, like the rest of CI.
+- **`tools/sign_ota.py`** signs a released image with your Secure Boot V2 key on your own machine and packs the matching `.ota.zigbee` file; the key never leaves it. The CI build steps moved into `tools/ci_build.sh`, shared by both workflows.
+- **Home Assistant alerts blueprint** (`homeassistant/blueprints/automation/welld_alerts.yaml`): low water, fast level drop, level-sensor fault, low battery and a silent device, each once when it starts.
+- **Case test-fit print** (`part="testfit"`, `hardware/case/stl/welld_case_testfit.stl`): the four standoffs and one hole of each gland size in about an hour of printing, to check hole spacing, shrinkage, inserts and gland threads before the full base.
+
+### Fixed (documentation, 2026-12-07)
+- **Loop current limit re-simulated with the fitted MMBT5401 clamp** (`hardware/pcb/sim/loop_limiter.cir` modelled the 2N3906): the limit is ≈24–32 mA over −20…+70 °C (≈29 mA at 25 °C), not 27–35 mA, and a 20 mA loop still drops only 0.50 V across the limiter. The >21 mA short detection is unaffected; above ≈65 °C the limit falls below the firmware's 25 mA early-cut threshold, so a hot short is held at the limit (≤ 0.4 W) for the warm-up and still reported. Corrected in the netlist notes, BOM, fab checklist, README, CLAUDE.md, TROUBLESHOOTING.md and the firmware comments.
+
 ### Added (enclosure, 2026-12-07)
 - **3D-printed case** (`hardware/case/`): a sealed ASA enclosure designed in OpenSCAD, with print-ready STLs, print settings, a hardware list and assembly steps. Six cable glands in the bottom wall, an M20 split gland in the left wall for a USB-C cable that stays plugged into J13, an ePTFE breather vent, the antenna's SMA bulkhead on top, a silicone-cord lid seal with hard stops, a captive M4 nut under the earth lug and four ears for screws or hose clamps. A fit check renders it against the board's own 3D export; it is clean.
 

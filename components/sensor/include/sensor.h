@@ -90,6 +90,12 @@ void sensor_set_offset_cm(int offset_cm);
    call re-reads NVS. Lets a test verify NVS round-trip without rebooting. */
 void sensor_offset_cache_reset(void);
 
+/* Water column at 20 mA for loop ch (0 = loop 1 / J4, 1 = loop 2 / J5), in
+   cm, for this wakeup's sensor_read_levels(). <= 0 (the default) uses the
+   build-time CONFIG_WELLD_SENSOR_MAX_DEPTH_CM / CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM;
+   main.c sets the value written over Zigbee (WELLD_SETTING_MAX_DEPTH*_CM). */
+void sensor_set_max_depth_cm(int ch, int max_depth_cm);
+
 /* Initialise the shared I2C bus, register the ADS1115 (0x48) and probe for
  * the optional MAX17048 fuel gauge (0x36 — absent is not an error).
  * Also configures VLOOP and BATT_DIV_EN GPIO outputs and drives them LOW.

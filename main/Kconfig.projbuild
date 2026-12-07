@@ -115,4 +115,59 @@ menu "WellD Configuration"
             coordinator to join again. Internal pull-up is enabled; leave
             unconnected for normal operation.
 
+    config WELLD_STATUS_LED_ENABLED
+        bool "Status LED (D4)"
+        default y
+        help
+            Blink the PCB's status LED (D4, through R14 1 kOhm) so the device
+            can be checked on site without a laptop:
+              - one 20 ms flash at every wakeup (a heartbeat);
+              - 3 short flashes: the report did not get through (coordinator
+                or parent unreachable — the reading is kept and re-sent);
+              - 2 long flashes: not on a network (factory-new and joining
+                failed — open permit-join on the coordinator);
+              - 5 fast flashes: factory reset done, rebooting.
+            About 1.3 mA while lit: the heartbeat costs well under 0.1 mAh a
+            day. Open solder jumper SJ3 to disconnect the LED in hardware.
+
+    config WELLD_STATUS_LED_GPIO
+        int "Status LED GPIO"
+        depends on WELLD_STATUS_LED_ENABLED
+        range 0 30
+        default 14
+        help
+            GPIO14 on the WellD PCB (GPIO14 -> R14 -> D4 -> SJ3 -> GND,
+            active high).
+
+    config WELLD_SPARE_INPUT_ENABLED
+        bool "Spare terminal J7 as a contact input"
+        default n
+        help
+            Read a dry contact on the spare field terminal J7 every wakeup
+            and report it on endpoint 10 (Zigbee2MQTT: spare_input, true =
+            active). Use it for a float switch as an independent low- or
+            high-water alarm, a pump-running relay contact, or a door switch.
+            Wire the contact between J7 SIG and J7 GND (or, with
+            WELLD_SPARE_INPUT_ACTIVE_LOW off, between J7 3V3 and J7 SIG). The
+            input is surge-protected like the probe terminal (GDT4, R77,
+            D12). It is read with the internal pull resistor for ~4 ms per
+            wakeup only, so a closed contact draws nothing while asleep.
+
+    config WELLD_SPARE_INPUT_GPIO
+        int "Spare input GPIO"
+        depends on WELLD_SPARE_INPUT_ENABLED
+        range 0 30
+        default 3
+        help
+            GPIO3 on the WellD PCB (J7 SIG through R77 220 Ohm).
+
+    config WELLD_SPARE_INPUT_ACTIVE_LOW
+        bool "Spare input is a contact to GND"
+        depends on WELLD_SPARE_INPUT_ENABLED
+        default y
+        help
+            On: internal pull-up, a contact from J7 SIG to J7 GND is active
+            when closed. Off: internal pull-down, a contact (or a 3.3 V
+            logic output) from J7 3V3 to J7 SIG is active when closed/high.
+
 endmenu

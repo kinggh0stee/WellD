@@ -104,6 +104,14 @@ function convertSolar(presentValue) {
     return value >= 0.5;
 }
 
+/* Endpoint 10: contact on the spare terminal J7 (firmware >= 1.5.0 built with
+   CONFIG_WELLD_SPARE_INPUT_ENABLED), 0/1 → boolean, true = active. */
+function convertSpare(presentValue) {
+    const value = finitePresentValue(presentValue);
+    if (value === undefined) return undefined;
+    return value >= 0.5;
+}
+
 /* Endpoint 8: battery state of charge (%) from the MAX17048 fuel gauge
    (firmware >= 1.3.0). Negative = unknown (no gauge fitted, or no valid gauge
    reading this wakeup) and is not published — the EP2 voltage-derived
@@ -174,6 +182,11 @@ function convertAnalogInput(msg) {
         if (solar === undefined) return undefined;
         return {solar_charging: solar};
     }
+    if (ep === 10) {
+        const spare = convertSpare(msg.data.presentValue);
+        if (spare === undefined) return undefined;
+        return {spare_input: spare};
+    }
     if (ep === 8) {
         const soc = convertSoc(msg.data.presentValue);
         if (soc === undefined) {
@@ -186,7 +199,145 @@ function convertAnalogInput(msg) {
     return undefined;
 }
 
+/* Settings over Zigbee (firmware >= 1.5.0) ----------------------------------
+   Writable attributes of the device's cluster 0xFC10 on endpoint 1; the
+   attribute ID matches welld_setting_t in the firmware's welld_core.h and the
+   ranges its Kconfig ranges. The device reports the values in effect every
+   wakeup. A write only reaches a sleeping device while it is awake, so
+   welld.js keeps a requested value pending and sends it when the device's
+   next report arrives; the device saves it and reports it from the next
+   wakeup on, which settles the pending entry. */
+const SETTINGS_CLUSTER_ID = 0xFC10;
+const ZCL_UINT16 = 0x21;
+const ZCL_INT16  = 0x29;
+
+/* key → attribute ID, ZCL type, device range (device units) and unit scale
+   (published value × scale = device value). */
+const SETTINGS = {
+    transducer_range:   {id: 0, type: ZCL_UINT16, min: 10,   max: 50000, scale: 100},  /* m → cm */
+    level_offset:       {id: 1, type: ZCL_INT16,  min: -600, max: 600,   scale: 1},    /* cm */
+    report_interval:    {id: 2, type: ZCL_UINT16, min: 30,   max: 3600,  scale: 1},    /* s */
+    transducer_range_2: {id: 3, type: ZCL_UINT16, min: 10,   max: 50000, scale: 100},  /* m → cm */
+    level_offset_2:     {id: 4, type: ZCL_INT16,  min: -600, max: 600,   scale: 1},    /* cm */
+};
+const SETTING_KEYS = Object.keys(SETTINGS);
+
+/* After this long without the device confirming a sent value, send it again
+   (one wakeup is at least 30 s; a cycle's reports arrive within seconds). */
+const SETTING_RETRY_MS = 20000;
+/* Give up on a setting the device refused this many times (e.g. loop 2's
+   settings on a device built without loop 2). */
+const SETTING_MAX_FAILS = 3;
+
+/* Device value for a requested setting, or throws with a message for the
+   user. Accepts numbers and numeric strings. */
+function encodeSetting(key, value) {
+    const def = SETTINGS[key];
+    if (!def) throw new Error(`unknown setting '${key}'`);
+    const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+    if (typeof n !== 'number' || !Number.isFinite(n)) {
+        throw new Error(`${key} must be a number`);
+    }
+    const dev = Math.round(n * def.scale);
+    if (dev < def.min || dev > def.max) {
+        throw new Error(`${key} must be between ${def.min / def.scale} and ${def.max / def.scale}`);
+    }
+    return {id: def.id, type: def.type, value: dev};
+}
+
+/* Published value for a device value of setting `key`. */
+function decodeSetting(key, deviceValue) {
+    const def = SETTINGS[key];
+    if (!def || typeof deviceValue !== 'number' || !Number.isFinite(deviceValue)) return undefined;
+    return def.scale === 1 ? deviceValue : parseFloat((deviceValue / def.scale).toFixed(2));
+}
+
+/* A report (or read response) of cluster 0xFC10: herdsman names unknown
+   attributes by their numeric ID, so data looks like {0: 600, 2: 300}. */
+function convertSettingsReport(data) {
+    if (!data || typeof data !== 'object') return undefined;
+    const out = {};
+    for (const key of SETTING_KEYS) {
+        const id = SETTINGS[key].id;
+        if (!Object.prototype.hasOwnProperty.call(data, id)) continue;
+        const v = decodeSetting(key, data[id]);
+        if (v !== undefined) out[key] = v;
+    }
+    return Object.keys(out).length ? out : undefined;
+}
+
+/* Pending writes, per device: pending is a Map owned by the caller
+   (deviceKey → Map(key → entry)). */
+function queueSetting(pending, deviceKey, key, value) {
+    const enc = encodeSetting(key, value);
+    if (!pending.has(deviceKey)) pending.set(deviceKey, new Map());
+    pending.get(deviceKey).set(key, {...enc, state: 'pending', lastTry: -Infinity, fails: 0});
+    return enc;
+}
+
+/* Settings to write now (the device just reported, so it is awake): every
+   entry not yet written whose last attempt is older than SETTING_RETRY_MS.
+   Marks them as being sent at `now`. */
+function settingsToWrite(pending, deviceKey, now) {
+    const forDevice = pending.get(deviceKey);
+    if (!forDevice) return [];
+    const out = [];
+    for (const [key, e] of forDevice) {
+        if (e.state === 'written' && now - e.lastTry < SETTING_RETRY_MS * 3) continue;
+        if (now - e.lastTry < SETTING_RETRY_MS) continue;
+        e.state = 'sending';
+        e.lastTry = now;
+        out.push({key, id: e.id, value: e.value, attr: {[e.id]: {value: e.value, type: e.type}}});
+    }
+    return out;
+}
+
+/* Outcome of one write: accepted (wait for the device to report it) or
+   refused / timed out (retry next wakeup, up to SETTING_MAX_FAILS refusals).
+   `value` is the device value that was sent: a result for a request that has
+   since been replaced is ignored. Returns true when the entry was dropped. */
+function settingWriteResult(pending, deviceKey, key, ok, value) {
+    const forDevice = pending.get(deviceKey);
+    const e = forDevice && forDevice.get(key);
+    if (!e || (value !== undefined && e.value !== value)) return false;
+    if (ok) {
+        e.state = 'written';
+        return false;
+    }
+    e.state = 'pending';
+    e.fails += 1;
+    if (e.fails >= SETTING_MAX_FAILS) {
+        forDevice.delete(key);
+        return true;
+    }
+    return false;
+}
+
+/* The device reported its settings: drop every pending entry it now uses. */
+function settleSettings(pending, deviceKey, data) {
+    const forDevice = pending.get(deviceKey);
+    if (!forDevice || !data) return;
+    for (const [key, e] of forDevice) {
+        if (Object.prototype.hasOwnProperty.call(data, e.id) && data[e.id] === e.value) {
+            forDevice.delete(key);
+        }
+    }
+    if (forDevice.size === 0) pending.delete(deviceKey);
+}
+
 module.exports = {
+    SETTINGS,
+    SETTING_KEYS,
+    SETTINGS_CLUSTER_ID,
+    SETTING_RETRY_MS,
+    SETTING_MAX_FAILS,
+    encodeSetting,
+    decodeSetting,
+    convertSettingsReport,
+    queueSetting,
+    settingsToWrite,
+    settingWriteResult,
+    settleSettings,
     convertLevel,
     convertBattery,
     convertRate,
@@ -194,6 +345,7 @@ module.exports = {
     convertLqi,
     convertSolar,
     convertSoc,
+    convertSpare,
     convertAnalogInput,
     GAUGE_SOC_FRESH_MS,
     DEFAULT_BATTERY_FULL_MV,

@@ -9,11 +9,144 @@ const {
     convertLqi,
     convertSolar,
     convertSoc,
+    convertSpare,
     convertAnalogInput,
     GAUGE_SOC_FRESH_MS,
     DEFAULT_BATTERY_FULL_MV,
     DEFAULT_BATTERY_EMPTY_MV,
+    SETTINGS,
+    SETTING_KEYS,
+    SETTINGS_CLUSTER_ID,
+    SETTING_RETRY_MS,
+    SETTING_MAX_FAILS,
+    encodeSetting,
+    decodeSetting,
+    convertSettingsReport,
+    queueSetting,
+    settingsToWrite,
+    settingWriteResult,
+    settleSettings,
 } = require('../lib/welld_convert');
+
+/* Spare input J7 (EP10, firmware >= 1.5.0) -------------------------------- */
+
+test('spare input: 1 = active, 0 = inactive', () => {
+    assert.equal(convertSpare(1), true);
+    assert.equal(convertSpare(0), false);
+    assert.equal(convertSpare(NaN), undefined);
+    assert.equal(convertSpare('1'), undefined);
+    assert.deepEqual(convertAnalogInput({data: {presentValue: 1}, endpoint: {ID: 10}}), {spare_input: true});
+    assert.deepEqual(convertAnalogInput({data: {presentValue: 0}, endpoint: {ID: 10}}), {spare_input: false});
+    assert.equal(convertAnalogInput({data: {presentValue: 1}, endpoint: {ID: 11}}), undefined);
+});
+
+/* Settings over Zigbee (firmware >= 1.5.0) -------------------------------- */
+
+test('settings cluster and attribute IDs match the firmware', () => {
+    assert.equal(SETTINGS_CLUSTER_ID, 0xFC10);
+    assert.deepEqual(SETTING_KEYS.map((k) => SETTINGS[k].id), [0, 1, 2, 3, 4]);
+    assert.equal(SETTINGS.transducer_range.type, 0x21);   /* uint16 */
+    assert.equal(SETTINGS.level_offset.type, 0x29);       /* int16 */
+});
+
+test('encodeSetting converts units and checks the firmware ranges', () => {
+    assert.deepEqual(encodeSetting('transducer_range', 5), {id: 0, type: 0x21, value: 500});
+    assert.deepEqual(encodeSetting('transducer_range', '2.5'), {id: 0, type: 0x21, value: 250});
+    assert.deepEqual(encodeSetting('level_offset', -35), {id: 1, type: 0x29, value: -35});
+    assert.deepEqual(encodeSetting('report_interval', 600), {id: 2, type: 0x21, value: 600});
+    assert.equal(encodeSetting('transducer_range', 0.1).value, 10);
+    assert.equal(encodeSetting('transducer_range', 500).value, 50000);
+    assert.throws(() => encodeSetting('transducer_range', 0.05), /between 0.1 and 500/);
+    assert.throws(() => encodeSetting('transducer_range', 501), /between/);
+    assert.throws(() => encodeSetting('level_offset', 601), /between -600 and 600/);
+    assert.throws(() => encodeSetting('report_interval', 29), /between 30 and 3600/);
+    assert.throws(() => encodeSetting('report_interval', 'abc'), /must be a number/);
+    assert.throws(() => encodeSetting('report_interval', null), /must be a number/);
+    assert.throws(() => encodeSetting('nope', 1), /unknown setting/);
+});
+
+test('decodeSetting scales back to published units', () => {
+    assert.equal(decodeSetting('transducer_range', 600), 6);
+    assert.equal(decodeSetting('transducer_range_2', 1234), 12.34);
+    assert.equal(decodeSetting('level_offset_2', -12), -12);
+    assert.equal(decodeSetting('report_interval', NaN), undefined);
+    assert.equal(decodeSetting('nope', 1), undefined);
+});
+
+test('settings report is keyed by attribute ID', () => {
+    assert.deepEqual(convertSettingsReport({0: 600, 1: -20, 2: 300}),
+        {transducer_range: 6, level_offset: -20, report_interval: 300});
+    assert.deepEqual(convertSettingsReport({'3': 250, '4': 5}),
+        {transducer_range_2: 2.5, level_offset_2: 5});
+    assert.equal(convertSettingsReport({}), undefined);
+    assert.equal(convertSettingsReport(null), undefined);
+    assert.equal(convertSettingsReport({0: 'x'}), undefined);
+});
+
+test('a queued setting is written once per wakeup until the device reports it', () => {
+    const pending = new Map();
+    queueSetting(pending, 'dev', 'transducer_range', 4);
+    const t0 = 1000000;
+    const w = settingsToWrite(pending, 'dev', t0);
+    assert.equal(w.length, 1);
+    assert.deepEqual(w[0], {key: 'transducer_range', id: 0, value: 400, attr: {0: {value: 400, type: 0x21}}});
+    /* further reports in the same wakeup do not send it again */
+    assert.equal(settingsToWrite(pending, 'dev', t0 + 500).length, 0);
+    settingWriteResult(pending, 'dev', 'transducer_range', true);
+    /* accepted: not resent while the device catches up */
+    assert.equal(settingsToWrite(pending, 'dev', t0 + SETTING_RETRY_MS + 1).length, 0);
+    /* the settings report of the same wakeup still shows the old value */
+    settleSettings(pending, 'dev', {0: 600});
+    assert.equal(pending.get('dev').size, 1);
+    /* next wakeup: the device uses the new value */
+    settleSettings(pending, 'dev', {0: 400, 1: 0, 2: 300});
+    assert.equal(pending.has('dev'), false);
+});
+
+test('an accepted setting the device never reports is sent again', () => {
+    const pending = new Map();
+    queueSetting(pending, 'dev', 'report_interval', 120);
+    settingsToWrite(pending, 'dev', 0);
+    settingWriteResult(pending, 'dev', 'report_interval', true);
+    assert.equal(settingsToWrite(pending, 'dev', SETTING_RETRY_MS * 3 + 1).length, 1);
+});
+
+test('a refused setting is retried, then dropped', () => {
+    const pending = new Map();
+    queueSetting(pending, 'dev', 'level_offset_2', 10);
+    let t = 0;
+    for (let i = 1; i < SETTING_MAX_FAILS; i++) {
+        assert.equal(settingsToWrite(pending, 'dev', t).length, 1);
+        assert.equal(settingWriteResult(pending, 'dev', 'level_offset_2', false), false);
+        t += SETTING_RETRY_MS + 1;
+    }
+    assert.equal(settingsToWrite(pending, 'dev', t).length, 1);
+    assert.equal(settingWriteResult(pending, 'dev', 'level_offset_2', false), true);
+    assert.equal(settingsToWrite(pending, 'dev', t + SETTING_RETRY_MS + 1).length, 0);
+});
+
+test('the result of a write that was superseded by a new request is ignored', () => {
+    const pending = new Map();
+    queueSetting(pending, 'dev', 'report_interval', 120);
+    const [w] = settingsToWrite(pending, 'dev', 0);
+    queueSetting(pending, 'dev', 'report_interval', 900);   /* while the first is in flight */
+    settingWriteResult(pending, 'dev', 'report_interval', true, w.value);
+    assert.equal(settingsToWrite(pending, 'dev', 1).length, 1);   /* 900 still goes out */
+});
+
+test('a new request replaces the pending one and devices stay separate', () => {
+    const pending = new Map();
+    queueSetting(pending, 'a', 'report_interval', 120);
+    queueSetting(pending, 'a', 'report_interval', 900);
+    queueSetting(pending, 'b', 'level_offset', -5);
+    const wa = settingsToWrite(pending, 'a', 0);
+    assert.equal(wa.length, 1);
+    assert.equal(wa[0].attr[2].value, 900);
+    assert.equal(settingsToWrite(pending, 'b', 0)[0].attr[1].value, -5);
+    assert.deepEqual(settingsToWrite(pending, 'c', 0), []);
+    assert.throws(() => queueSetting(pending, 'a', 'report_interval', 10), /between/);
+    assert.equal(pending.get('a').get('report_interval').value, 900);
+});
 
 /* convertLevel ------------------------------------------------------------ */
 

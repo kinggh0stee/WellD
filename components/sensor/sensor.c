@@ -37,6 +37,8 @@ static void delay_at_least_ms(uint32_t ms)
 /* INT32_MIN is used as a sentinel meaning "not yet loaded from NVS".
    Avoids an NVS read on every call after the first wakeup. */
 static int s_offset_cm = INT32_MIN;
+/* Runtime full-scale override per loop (see sensor_set_max_depth_cm()). */
+static int s_max_depth_cm[2] = {0, 0};
 
 /* I²C bus and device handles — initialised by sensor_i2c_init(). */
 static i2c_master_bus_handle_t  s_i2c_bus = NULL;
@@ -532,8 +534,11 @@ float sensor_apply_level_offset(float column_m)
 #define VLOOP_RAIL_SETTLE_MS  10
 /* Loop current at or above this during a long warm-up = cable shorted to
  * the signal wire (see sensor_read_levels()): above NAMUR alarm currents
- * (<= ~23 mA) and below the PCB limiter's hot minimum (~27 mA, design
- * change #21). Valid for shunts up to ~115 ohm: above that 25 mA would sit
+ * (<= ~23 mA) and below the PCB limiter's current up to ~65 C (~24-32 mA
+ * over -20..+85 C with the MMBT5401 clamp, design change #21). Hotter, the
+ * limit can sit below it: the short is then not cut early, the limiter holds
+ * <= ~0.4 W for the warm-up, and the final > 21 mA check still reports it.
+ * Valid for shunts up to ~115 ohm: above that 25 mA would sit
  * above the ADS1115 input ceiling (~2.9-3.3 V) and a short could be missed
  * here — the final > 21 mA check still reports it. */
 #define LOOP_DEAD_SHORT_UA    25000
@@ -611,9 +616,17 @@ static int loop_read_mv(int ch)
 #endif
 }
 
-/* Depth at 20 mA for loop ch (0 = loop 1, 1 = loop 2), in cm. */
+void sensor_set_max_depth_cm(int ch, int max_depth_cm)
+{
+    if (ch < 0 || ch > 1) return;
+    s_max_depth_cm[ch] = max_depth_cm;
+}
+
+/* Depth at 20 mA for loop ch (0 = loop 1, 1 = loop 2), in cm: the value set
+ * over Zigbee, else the build-time one. */
 static int loop_max_depth_cm(int ch)
 {
+    if (ch >= 0 && ch <= 1 && s_max_depth_cm[ch] > 0) return s_max_depth_cm[ch];
 #if CONFIG_WELLD_LOOP2_ENABLED
     if (ch == 1) return CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM;
 #else
@@ -648,8 +661,8 @@ void sensor_read_levels(float *level_m, float *level2_m)
     {
         /* Long transducer warm-up: once the rail is up, check each loop for a
          * cable shorted to the signal wire before waiting out the rest. The
-         * WellD PCB limits each LOOP+ to ~27-35 mA (design change #21), but
-         * its pass transistor then dissipates ~0.4-0.55 W for as long as
+         * WellD PCB limits each LOOP+ to ~24-32 mA (design change #21), but
+         * its pass transistor then dissipates ~0.35-0.5 W for as long as
          * VLOOP stays on — and a dev-board loop supply (or a failed limiter)
          * may have no limit at all. A cable shorted to GND bypasses the shunt
          * (reads 0 mA) and cannot be caught here; the limiter covers it. Both
