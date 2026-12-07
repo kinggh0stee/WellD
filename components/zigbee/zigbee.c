@@ -362,6 +362,8 @@ static void settings_note_write(uint8_t ep_id, uint16_t attr_id, const void *val
     ESP_LOGI(TAG, "setting %u written by the coordinator: %ld", (unsigned)attr_id, (long)v);
 }
 
+/* The SDK's custom-cluster hook types take non-const pointers. */
+// cppcheck-suppress constParameterCallback
 static ezb_zcl_status_t settings_check_value(uint16_t attr_id, uint8_t ep_id, void *value)
 {
     if (ep_id != EP_LEVEL || value == NULL || !setting_present(attr_id)) {
@@ -371,6 +373,7 @@ static ezb_zcl_status_t settings_check_value(uint16_t attr_id, uint8_t ep_id, vo
                ? EZB_ZCL_STATUS_SUCCESS : EZB_ZCL_STATUS_INVALID_VALUE;
 }
 
+// cppcheck-suppress constParameterCallback
 static void settings_write_attr(uint8_t ep_id, uint16_t attr_id, void *new_value, uint16_t manuf_code)
 {
     (void)manuf_code;

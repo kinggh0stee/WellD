@@ -602,9 +602,9 @@ void app_main(void)
 
     /* Contact on the spare terminal J7 (-1 when not enabled). */
     int spare_input = read_spare_input();
-    if (spare_input >= 0) {
-        ESP_LOGI(TAG, "spare input J7: %s", spare_input ? "active" : "inactive");
-    }
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+    ESP_LOGI(TAG, "spare input J7: %s", spare_input ? "active" : "inactive");
+#endif
 
 
     /* Consecutive failed send attempts before this wakeup — reported on EP5
@@ -809,9 +809,10 @@ void app_main(void)
     /* Coordinator-outage backoff (see FAIL_BACKOFF_THRESHOLD). */
     {
         uint32_t fails_now   = sent ? 0 : fail_count + 1;
-        uint32_t backoff_sec = normal_sleep_sec;
 #ifdef CONFIG_WELLD_SLEEP_MAX_SEC
-        backoff_sec = CONFIG_WELLD_SLEEP_MAX_SEC;
+        uint32_t backoff_sec = CONFIG_WELLD_SLEEP_MAX_SEC;
+#else
+        uint32_t backoff_sec = normal_sleep_sec;
 #endif
         uint32_t backed_off = welld_fail_backoff_sleep_sec(fails_now, FAIL_BACKOFF_THRESHOLD,
                                                            sleep_sec, backoff_sec);
