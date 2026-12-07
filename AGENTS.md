@@ -37,6 +37,7 @@ cd zigbee2mqtt && npm test
 - **Sensor reads must precede `zigbee_send()`** — the ADC is sensitive to 802.15.4 RF interference.
 - **Battery source:** the MAX17048 fuel gauge (I²C 0x36, optional — probed at init, read-only) when `welld_gauge_reading_valid()` accepts its VCELL/SOC; otherwise the ADS1115 AIN2 divider, with the state of charge reported as unknown (−1). Voltage → EP2, state of charge → EP8 (sent just before EP2; the converter lets a valid EP8 own `battery`).
 - **GPIO5 (VLOOP) HIGH for `CONFIG_WELLD_VLOOP_SETTLE_MS` (default/minimum 10 ms) before a 4–20 mA read, LOW immediately after.** (16 V rail settles through the Q3 load-disconnect P-FET into C20/C22; raise it for slow-starting transducers.)
+- **Two 4–20 mA loops, one VLOOP window:** `sensor_read_levels()` reads loop 1 (J4, AIN0 → EP1 `water_level`) and, only with `CONFIG_WELLD_LOOP2_ENABLED` (default off), loop 2 (J5, AIN1 → EP9 `water_level_2`, own range/offset `CONFIG_WELLD_SENSOR2_*`, no temperature compensation or rate). Both are in the RTC store-and-forward buffer.
 - **Power-control outputs (GPIO5 VLOOP, GPIO15 BATT_DIV_EN) are driven LOW before `esp_sleep_config_gpio_isolate()`**; in deep sleep the pads float and the R27/R26 pull-downs hold the switches off. Every exit path goes through `enter_deep_sleep()`.
 - **Minimum delays/timeouts must be tick-rate independent** — `CONFIG_FREERTOS_HZ=100`, so `pdMS_TO_TICKS(1) == 0`. Use `esp_rom_delay_us()` or `ticks_at_least_ms()` (sensor.c).
 - **Zigbee network state lives in the `zb_storage` NVS partition** (`WELLD_ZB_STORAGE_PARTITION`). app_main initialises it; esp-zigbee-lib `abort()`s if it can't open it.
@@ -73,7 +74,9 @@ cd zigbee2mqtt && npm test
 | `zigbee2mqtt/` | External converter (`welld.js`) and its Node tests |
 | `test/host/` | Host CMake test runner (Unity v2.6.0) |
 | `test/sensor/`, `test/welld_core/` | Standalone ESP-IDF test apps for on-device hardware |
-| `hardware/pcb/` | KiCad 10 project — schematic complete, layout not started; start at `hardware/pcb/README.md`. After schematic edits run `netlist_check.py` and `footprint_check.py` (both must pass); `history/` = superseded 2S-era docs |
+| `hardware/pcb/` | KiCad 10 project — schematic complete, 4-layer 115 × 116 mm board laid out and DRC-clean; start at `hardware/pcb/README.md`. After schematic edits run `netlist_check.py` and `footprint_check.py` (both must pass); `history/` = superseded 2S-era docs |
+| `hardware/case/` | OpenSCAD enclosure (`welld_case.scad`) and print-ready STLs; start at `hardware/case/README.md`. After a layout change re-export `board.stl` and run `part="fitcheck"`: an empty result is the pass |
+| `docs/` | `installation.md` field installation guide; its pictures in `docs/install/` are rendered from the board by `gen_install_images.py` (re-run with KiCad's Python after any layout change) |
 
 ## Style Conventions
 

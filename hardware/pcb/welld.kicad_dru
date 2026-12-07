@@ -1,0 +1,33 @@
+(version 1)
+
+# U9 ADS1115 (VSSOP-10, 0.5 mm pitch): its pads sit 0.15 mm apart, below the
+# 0.2 mm Default clearance. Allow 0.15 mm only between U9's own pads; every
+# other pair keeps its netclass clearance. Board minimum is 0.15 mm to match.
+(rule "U9 fine-pitch pads"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U9') && B.memberOfFootprint('U9')")
+	(constraint clearance (min 0.15mm)))
+
+# Small SMD pads (0402, SOT-23, the module's GND pads) cannot always take two
+# thermal spokes from the GND pours; one spoke is enough. Through-hole pads
+# keep the default two.
+(rule "SMD single thermal spoke"
+	(condition "A.Pad_Type == 'SMD' || B.Pad_Type == 'SMD'")
+	(constraint min_resolved_spokes 1))
+
+# J8, J9 and J10 header GND pins sit between signal traces on both sides, so
+# the pours reach them with one spoke. They are breakout/programming headers
+# carrying no current, and J13's shield tabs carry no current either, so one
+# spoke is enough.
+(rule "Header GND single thermal spoke"
+	(condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J8') || A.memberOfFootprint('J9') || A.memberOfFootprint('J10') || A.memberOfFootprint('J13'))")
+	(constraint min_resolved_spokes 1))
+
+# Cable-side nets (design change #25): between a field terminal and its
+# pulse-proof series resistor the copper can sit several hundred volts away
+# from everything else until the 90 V 3-electrode GDT fires (impulse sparkover
+# about 600 V), and EARTH floats from GND if R74 is removed. 0.5 mm of
+# conformal-coated spacing stands off well over 1 kV of impulse. Same-net
+# pairs are unaffected (clearance only applies between different nets).
+(rule "Cable-side surge clearance"
+	(condition "A.NetName == '/sensors/FIELD_*' || A.NetName == '/sensors/EARTH'")
+	(constraint clearance (min 0.5mm)))

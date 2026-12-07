@@ -14,7 +14,7 @@ If the sheets and this document ever disagree, treat it as a bug and reconcile.
 - **power rails** (`GND`, `+3V3`, `+3V3_ADS`, `VBAT`, `VBAT_RAW`, `VLOOP`, `VUSB`, `VUSB_IN`, `VSOLAR`, `VSOLAR_IN`) → **global labels** (`PWR_FLAG` symbols drive ERC on GND / +3V3 / +3V3_ADS / VUSB / VSOLAR);
 - **cross-sheet signals** → **hierarchical labels** + matching sheet pins on `welld.kicad_sch`, joined at the root by stubs + local labels;
 - **sheet-local nets** → local labels;
-- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **LM393 OUT2** (second comparator unused, inputs parked), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **D12 I/O2**;
+- **unused pins** → explicit `(no_connect)` markers, 7 of them: **DW01A TD**, **CN3791 /DONE** (no spare GPIO), **TP4056 /STDBY** (only /CHRG is monitored), **MT3608B pin 6** (NC), **ESP32 GPIO4** (spare), **ADS1115 AIN3**, **MAX17048 ALRT** (the firmware polls);
 - **stacked pins** (the module's GND pads, the USB-C B-row mirrors) share one stub + label.
 
 **Convention:** connections below are given by **pin name** (as printed on the symbol); the pin numbers are in [Symbol pin-number verification](#symbol-pin-number-verification).
@@ -34,6 +34,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | 22 | **Pre-layout data pass (2026-11-28)** — no net or value change. U6: custom ESP32-C6-MINI-1U symbol replaced by Espressif's official `ESP32-C6-MINI-1/U` (copied into `welld.kicad_sym` as `ESP32-C6-MINI-1U`; footprint vendored as `WellD:ESP32-C6-MINI-1U`); mcu sheet wiring regenerated. J13: B-row pads wired (B6/B7 data, A9/B4/B9 VBUS, A12/B1/B12 GND, shell SH → GND) as hidden pins stacked on the A-row pins; SBU A8/B8 are no-connect pins. Q2/Q4/Q7: `welld:AO3400A` (G=1, S=2, D=3). U1 HT7333-A: SOT-89-3 (GND=1, VIN=2 = tab, VOUT=3). Footprints fixed to names that exist in KiCad 10 (L4 `L_Bourns_SRN6045TA`, U12 `SOIC-8-1EP_..._EP2.41x3.3mm`); J4–J7/J12 → Phoenix MC 1,5 G headers; SW1/SW2 → C&K KSC6xxJ; SJ2–SJ5 → bridged variants; GDT1/GDT2 → drawn `WellD:GDT_Littelfuse_GTCS23`. LCSC numbers re-verified against LCSC's catalogue. Machine checks: `netlist_check.py` 447 pins / 81 nets / 0 mismatches; `footprint_check.py` 163 symbols, every pin has its pad. **Electrical gate** (inline): no net or value changed, so companion passives, ratings, charger setpoints and pull-ups carry over from #21; the re-mapped pins were checked separately — every U6 GPIO net against the firmware's Kconfig GPIO defaults (8/8 match) and U1 VIN/VOUT against the HT73xx-A SOT-89 pin table. | The custom U6 symbol's pin numbers did not match the module's pads (3V3 would have landed on a GND pad); with only the A-row USB-C pads wired, USB data worked in one plug orientation only; `Device:Q_NMOS` numbers its pins D/G/S, which match no SOT-23 pad; LCSC only stocks the genuine Holtek HT7333-A in SOT-89; two footprint names did not exist; several LCSC fields pointed at unrelated parts (pin headers, a 10 kV diode). |
 | 23 | **On-module antenna + sourcing (2026-12-01, user decision)** — U6 becomes the **ESP32-C6-MINI-1-H4** (PCB antenna) on KiCad's `RF_Module:ESP32-C6-MINI-1` footprint, whose courtyard carries the 15 mm antenna keep-out; the MINI-1U fits the same pads for an external-antenna build (bulkhead pigtail through the case). **J3 (SMA edge connector) deleted** — one GND pin and one no-connect fewer. Q6 FS8205A → **HXY 8205A** (same TSSOP-8 pinout, in stock). Netlist re-verified: 445 pins / 81 nets / 7 no-connect markers / 0 mismatches; `footprint_check.py`: 162 symbols OK. | The drawn RF path could not work: the pigtail's SMA plug would have occupied J3, the only port for the antenna. The user chose the on-module antenna, with a hole in the case for an external antenna where needed. The Fortune FS8205A had no stock at LCSC. |
 | 24 | **Original-plan restoration (2026-12-02, user decision)** — five items of the first design brought back. **(1) Charger interlock:** solar charging disables the USB charger — /CHRG_SOLAR low turns on Q12 (AO3407A, source on +3V3), which drives CHG_INH high (R56 100 k pull-down) and turns on Q13 (AO3400A), pulling TP4056 CE (new net USB_CE, R57 10 k pull-up to VUSB) low. Done in hardware rather than on GPIO4 as first planned: the firmware sleeps > 99 % of the time, and with a flat cell (+3V3 absent) Q12 cannot turn on, so USB charging always works. **(2) USB charge current:** R65 1.2 k → **2 k** (≈580 mA, datasheet table). **(3) Solar charge current:** R19 0.1 Ω → **0.24 Ω** (I_CH = 120 mV / 0.24 Ω = **500 mA**). **(4) 3.3 V LDO:** HT7333-A → **RT9080-33GJ5** (TSOT-23-5, 2 µA Iq, **600 mA** — the 802.15.4 TX peak is up to ≈305 mA at full power, beyond both the HT7333-A's 250 mA and the TPS7A0533's 200 mA from the original brief); EN tied to VIN. **(5) Fuel gauge:** **U10 MAX17048** (TDFN-8 2×2) on the shared I²C bus (0x36), VDD/CELL on VBAT with C37 100 nF, CTG/QSTRT/EP to GND, ALRT unused; the firmware reads its VCELL and SOC (EP8) and keeps the AIN2 divider as the fallback. Netlist: 467 pins / 83 nets / 8 no-connect markers / 0 mismatches; `footprint_check.py`: 168 symbols OK. | The user asked to restore the original plan's charger interlock, charge currents, ultra-low-Iq regulator and fuel gauge after the 2026-12-01 review found them dropped. The 500/580 mA currents also halve the TP4056's dissipation and remove the ≈2.2 A worst-case co-charge. |
+| 25 | **Field-hardening pass (2026-12-06, user decision)** — **(1) Solar hot-charge cutoff:** the spare LM2903 half (U14 B) now stops solar charging above **+44.2 °C** (releases at +41.5 °C): IN2− = NTC_T (the same cell NTC as the cold cutoff), IN2+ = NTC_HOT (R67 100 k / R68 15 k from VSOLAR, R69 1 M hysteresis from OUT2), OUT2 = NTC_HOT_OUT (R66 100 k pull-up) → **Q15 AO3400A** clamps MPPT_REF in parallel with Q7 — solar now charges only inside +2…+44 °C, matching the USB path's +8…+44 °C. **(2) Coordinated surge stage, fitted:** GDT1/GDT2 become **3-electrode 90 V TDK T83-A90X** (10 kA 8/20 µs, LCSC C2760379) from both field lines to a new **EARTH** net, and a **10 Ω pulse-proof series resistor** (Vishay CRCW1206-HP, R70–R73) now sits between each field terminal and its TVS — before this the 2-pole DNF GDTs sat directly across the TVS and could never reach spark-over. **(3) Earth terminal:** H5 = plated M4 lug pad (bond to the well casing), bonded to GND through **R74 0 Ω** (remove it to float the board). **(4)** every bulk MLCC is X7R (C17/C22 → 10 µF 50 V 1206, C20 → 22 µF 25 V 1210). | Outdoor longevity: a hot box in the sun must not charge the cell above 45 °C; induced lightning surges on the well cable are the main way the board gets damaged; X5R parts are only rated to +85 °C **(3) DS18B20 probe cable (5 m down the well):** GDT3 (same TDK tube) from J6 VCC/DQ to EARTH; R28 becomes a 100 Ω pulse-proof 1206 fed straight from +3V3 (C7 removed — it sat on the unprotected field node); new **R75 220 Ω** pulse-proof in DQ so D12 (2.5 A 8/20 µs) sees ≤ 2.7 A before the tube fires. |
 
 ---
 
@@ -55,7 +56,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | VSOLAR | ≤10V (Voc) | Solar input after D6 diode = CN3791 VCC node (6 V-nominal panel) |
 | VSOLAR_IN | ≤10V (Voc) | Solar panel raw (J12 terminal, before D6) |
 | VLOOP | 16V ±5% (15.88 V nominal) | Boost output (MT3608B + D15), loop power — feeds the per-channel limiters (#21); 12 V until 2026-11-27 |
-| VLOOP_SW | switching | MT3608B SW node (L1 / D15 anode / C43) |
+| VLOOP_SW | switching | MT3608B SW node (L1 / D15 anode) |
 | VLOOP_L | 3.0–4.2V gated | Q3 drain → L1 input (boost disconnect branch) |
 | +3V3_ADS | 3.3V filtered | ADS1115 VDD (after FB1 ferrite bead) |
 | MT_FB | 0.6V | MT3608B feedback divider mid-point (R23/R24) |
@@ -67,8 +68,10 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | CN_VG | analog | U7 VG (1) gate-driver regulator — C40 100 nF to **VCC** (✅ datasheet-verified) |
 | CN_COM / COM_RC | analog | U7 COM (5) loop compensation: 220 nF + 120 Ω series to GND (✅ datasheet values) |
 | NTC_T | 0–0.5·VSOLAR | Cold-cutoff temperature node: R_NT1 (30 k) / RT2 (10 k B3950) divider → U14 IN1+ (ratiometric — threshold independent of panel voltage) |
-| NTC_REF | 0.5·VSOLAR | Cold-cutoff reference node: R_NT2/R_NT3 (100 k/100 k) → U14 IN1− (also parks unused IN2−) |
+| NTC_REF | 0.5·VSOLAR | Cold-cutoff reference node: R_NT2/R_NT3 (100 k/100 k) → U14 IN1− |
 | NTC_OUT | 0/VSOLAR | U14 OUT1 (o.c., R59 100 k) → Q7 gate; R63 330 k back to NTC_T gives ≈2 °C hysteresis |
+| NTC_HOT | ≈0.13·VSOLAR | Hot-cutoff reference: R67 100 k / R68 15 k from VSOLAR → U14 IN2+; R69 1 M from NTC_HOT_OUT (≈2.7 °C hysteresis) (#25) |
+| NTC_HOT_OUT | 0/VSOLAR | U14 OUT2 (o.c., R66 100 k pull-up) → Q15 gate — high (Q15 on) above +44.2 °C (#25) |
 | ADS_DRDY | signal | ADS1115 ALERT/RDY open-drain → GPIO22 (R61 pull-up); moved off GPIO12 = USB D− |
 | I2C_SDA | signal | I²C SDA → **GPIO18** (R9 pull-up) — moved off GPIO10 (not bonded on MINI-1, 2026-07-21) |
 | I2C_SCL | signal | I²C SCL → **GPIO19** (R10 pull-up) — moved off GPIO11 |
@@ -78,8 +81,12 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | VBAT_SW | 3.0–4.2V gated | Q5 drain → R7 top (battery divider, gated) |
 | Q3_GATE / Q5_GATE | analog | P-FET gate nodes (level-shifted from GPIO5 / GPIO15) |
 | 1WIRE | signal | DS18B20 data → GPIO7 (R6 pull-up) |
-| LOOP_TERM_CH1/2 | signal | 4-20mA SIG inputs from J4/J5 |
-| LOOP_PWR_CH1/2 | ≈ VLOOP − 0.5 V at 20 mA | Current-limited LOOP+ (J4.1 / J5.1) — limiter output (#21) |
+| LOOP_TERM_CH1/2 | signal | 4-20mA SIG inputs (shunt top) — from J4.2/J5.2 through R71/R73 10 Ω (#25) |
+| LOOP_PWR_CH1/2 | ≈ VLOOP − 0.5 V at 20 mA | Current-limited LOOP+ — limiter output (#21), to J4.1/J5.1 through R70/R72 10 Ω (#25) |
+| FIELD_PWR_CH1/2, FIELD_SIG_CH1/2 | field side | J4/J5 LOOP+ and SIG terminals: GDT1/GDT2 to EARTH, then the 10 Ω surge resistors R70–R73 (#25) |
+| FIELD_1W_VCC, FIELD_1W_DQ | field side | J6 VCC / DATA terminals: GDT3 to EARTH; VCC fed by R28 100 Ω from +3V3, DQ through R75 220 Ω to 1WIRE_TERM (#25) |
+| FIELD_SPARE_VCC, FIELD_SPARE_SIG | field side | J7 spare-terminal supply / signal: GDT4 to EARTH; supply fed by R76 100 Ω from +3V3, signal through R77 220 Ω to GPIO3 (#25) |
+| EARTH | earth | GDT1–GDT4 centre electrodes, H5 M4 earth lug (bond to the well casing), R74 0 Ω to GND (#25) |
 | LIM_E_CH1/2, LIM_B_CH1/2 | analog | Limiter sense node (R52/R54 low side = pass emitter = clamp base) and pass-transistor base node (#21) |
 | SHUNT_IN_1/2, SHUNT_OUT_1/2 | analog | Shunt chain intermediate nets (see ADC_CH0/1) |
 | /CHRG_SOLAR | signal | CN3791 /CHRG (open-drain, active-low) → GPIO6, R25 pull-up |
@@ -119,6 +126,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | RT1 | pin 2 | TP4056 TEMP (pin 1) NTC low side |
 | D21 | anode | CN3791 catch Schottky (cathode → SOLAR_SW) |
 | D1, D12 PRTR5V0U2X | GND | Rail clamps |
+| C44, C45, C46 | pin 2 | U11 VBUS / D1 VCC / D12 VCC bypass (2026-12-06 pre-production review) |
 | R24 | pin 2 | MT3608B FB divider low side |
 | R21 | pin 2 | MPPT divider low side |
 | R26 | pin 2 | Q2 gate pull-down |
@@ -134,28 +142,28 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | C19 | pin 2 | MT3608B VIN bypass |
 | C20, C22 | pin 2 | VLOOP output caps |
 | C23, C24 | pin 2 | ADS1115 VDD decoupling (+3V3_ADS side) |
-| C13, C30–C33 | pin 2 | ESP32-C6 VCC3V3 decoupling (5 × 100 nF) |
+| C13 | pin 2 | ESP32-C6 VCC3V3 decoupling (100 nF; with C15 = Espressif's 10 µF + 100 nF reference) |
 | C15 | pin 2 | ESP32-C6 bulk |
 | C36 | pin 2 | ESP32 EN reset-delay cap |
 | C27, C28 | pin 2 | VUSB filters |
 | C29 | pin 2 | TP4056 BAT-side bypass |
 | C3–C6, C34, C35 | pin 2 | 4-20mA filter/bypass caps |
-| C7 | pin 2 | J6 VCC bypass |
 | R2, R4 | pin 2 (shunt low side) | 4-20mA shunt return |
 | R53, R55 | pin 2 | Loop-limiter base drive (#21) |
 | D18, D20 SMAJ18A | anode (pin 2) | LOOP+ terminal clamps (#21) |
 | D9, D10, D11, D13 | anode (pin 2) | Unidirectional TVS (SMAJ5.0A, D11 SMAJ18A); pin 1 = cathode on the protected net (D_SMA pad 1 = band) |
 | D8, D14 | pin 2 | Bidirectional SMAJ10CA on the solar input |
 | Q2 | S | AO3400A source |
-| Q6 FS8205A | S2 (6,7) | Protection pair system-GND (P−) side |
+| Q6 8205A | S2 (6,7) | Protection pair system-GND (P−) side |
 | R58 | pin 2 | DW01A CS sense return |
 | R60 | pin 2 | CN3791 COM compensation network low side |
-| RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM393 cutoff — no longer on a charger TEMP pin) |
+| RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM2903 cutoff — no longer on a charger TEMP pin) |
 | R_NT3 | pin 2 | Cold-cutoff reference divider low side |
-| U14 LM393 | GND (4) + IN2+ (5) | Comparator ground; unused IN2+ parked at GND |
+| U14 LM2903 | GND (4) + IN2+ (5) | Comparator ground; unused IN2+ parked at GND |
 | C39 | pin 2 | U14 supply bypass |
 | Q7 | S | MPPT clamp N-FET source |
-| GDT1, GDT2 | pin 2 | GDT coarse surge stage returns (DNF footprints) |
+| R74 (0 Ω 1206) | pin 1 | GND–EARTH bond (fitted; pin 2 on EARTH) — remove to float the board (#25) |
+| R68, Q15 | pin 2 / S | Hot-cutoff reference low side / hot MPPT clamp source (#25) |
 | SW1 | pin 2 | Reset to GND |
 | SW2 | pin 2 | Boot to GND |
 | D4 | cathode via SJ3 | Status LED return |
@@ -181,16 +189,17 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | R25 | pin 1 | /CHRG_SOLAR pull-up |
 | R38 | pin 1 | /CHRG_USB pull-up (to TP15) |
 | R6 | pin 1 | 1-Wire pull-up |
-| R28 | pin 1 | Feed to J6 VCC (100 Ω series) |
+| R28 (100 Ω 1206 pulse-proof) | pin 1 | Feed to J6 VCC (FIELD_1W_VCC) — also the probe cable's surge-coordination resistor (#25) |
 | R12, R13 | pin 1 | BOOT / GPIO8 strapping pull-ups |
 | R15 | pin 1 | ESP32 EN pull-up |
 | R22 | pin 1 | Solar-charge LED feed (DNF) |
 | U6 ESP32-C6-MINI-1 | 3V3 (all) | Module supply |
-| C13, C30–C33, C15 | pin 1 | Module decoupling/bulk |
+| C13, C15 | pin 1 | Module decoupling/bulk |
 | J7 | pin 1 | Spare sensor supply |
 | J8, J9, J10 | 3V3 pin | Headers |
 | D1 PRTR5V0U2X | VCC | ADC clamp rail |
 | D12 PRTR5V0U2X | VCC | 1-Wire clamp rail |
+| C45, C46 | pin 1 | 100 nF on the D1 / D12 VCC pins: a clamped surge returns to +3V3 right there (the nearest other +3V3 capacitors are 65–79 mm away) |
 | Q12 AO3407A | S (2) | Charger-interlock P-FET source — no +3V3 (flat cell) means no inhibit (#24) |
 | TP3 | pad | +3V3 test point |
 
@@ -236,22 +245,22 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | D5 AO3407 | G (gate) | → R31 pin 1 (R31 pin 2 → GND) |
 | TP11 | pad | Before D5 |
 
-### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 FS8205A — new 2026-07-19)
+### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 8205A — new 2026-07-19)
 
 A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pair sits in the cell− path: `BT1 − (BATT_N) → Q6 S1 → [FET1] → DW_D (D1+D2 tied) → [FET2] → Q6 S2 → GND (P−)`. The DW01A is referenced to the cell (GND pin on BATT_N) and cuts the appropriate FET on over-discharge (≈2.40 V), over-charge (≈4.30 V), or over-current (CS threshold across the FET pair).
 
 | Component | Pin | Connection |
 |-----------|-----|------------|
-| BT1 | + (1) / − (2) | VBAT_RAW / BATT_N. 18650 carrier, footprint **`Battery:BatteryHolder_Keystone_1042_1x18650`** (KiCad standard, ✅ confirmed 2026-07-21 — no custom draw) |
+| BT1 | + (1) / − (2) | VBAT_RAW / BATT_N. 18650 carrier, footprint **`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`** (project footprint from the MYOUNG drawing, 2026-12-06; was the Keystone 1042) |
 | U13 DW01A | OD (1) | DW_OD → Q6 G1 (discharge-blocking FET, source at cell−) |
 | U13 DW01A | CS (2) | DW_CS → R58 (1 kΩ) → GND — senses P− relative to cell− across the FET pair |
 | U13 DW01A | OC (3) | DW_OC → Q6 G2 (charge-blocking FET, source at P−) |
 | U13 DW01A | TD (4) | **NC** (test/delay pin — floats in every reference design) |
 | U13 DW01A | VCC (5) | DW_VCC ← R_DW1 (100 Ω) ← VBAT_RAW; C38 (100 nF) to BATT_N |
 | U13 DW01A | GND (6) | BATT_N (cell−) |
-| Q6 FS8205A | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
-| Q6 FS8205A | S2 (6,7) / G2 (5) | GND / DW_OC |
-| Q6 FS8205A | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
+| Q6 8205A | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
+| Q6 8205A | S2 (6,7) / G2 (5) | GND / DW_OC |
+| Q6 8205A | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
 
 ✅ **Verified 2026-07-19 (blocker #11a/b)**: DW01A pin map (OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6) and thresholds (over-discharge 2.40 V / release 3.0 V; over-charge 4.30 V / release 4.1 V) confirmed against datasheet sources; the 100 Ω/100 nF/1 kΩ network is the documented typical application. FS8205A pin map **corrected** to the real TSSOP-8 layout (D=1&8 internally common, S1=2&3, G1=4, G2=5, S2=6&7; 20 V, ±12 V VGS, ~6 A). The chargers and load all sit on the **system** side (VBAT/GND), so protection trips isolate the cell, exactly as on the pack PCM this replaces.
 
@@ -270,7 +279,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | L1 | pin 1 | VLOOP_L | Inductor input |
 | L1 | pin 2 | VLOOP_SW | Switch node |
 | U8 MT3608B | SW | VLOOP_SW | Internal low-side switch |
-| C43 (**DNF**) | pin 1 / pin 2 | U8 pin 6 ↔ VLOOP_SW | Footprint only: U8 pin 6 is NC (MT3608B datasheet), so the cap does nothing — kept unfitted |
+| U8 MT3608B | pin 6 | — (no-connect) | NC per the MT3608B datasheet; the unfitted C43 was removed 2026-12-06 |
 | D15 SS34 | anode | VLOOP_SW | Boost rectifier |
 | D15 SS34 | cathode | VLOOP | |
 | C20 (22µF 25V), C22 (10µF 25V) | pin 1 | VLOOP | Output filter (25 V ≥ 1.2 × 16.7 V) |
@@ -280,7 +289,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | D11 **SMAJ18A** | cathode | VLOOP | Unidirectional TVS, anode → GND (#21: was SMAJ13A). Also absorbs LOOP+ surges steered in by D17/D19 |
 | R52 / Q9 E / D17 K | — | VLOOP | CH1 limiter input, clamp emitter, CH1 surge-steering cathode (see *Loop current limiters*) |
 | SJ2 | A/B | VLOOP ↔ VLOOP_CH2 | Bridged by default; open to isolate CH2 (feeds the CH2 limiter R54 / Q11 E and the D19 steering cathode). With SJ2 open CH2 is unpowered; never feed J5 LOOP+ from an external supply above ≈18 V — D20 clamps it from 20 V |
-| J4 / J5 | LOOP+ (pin 1) | LOOP_PWR_CH1 / LOOP_PWR_CH2 | Loop power **through the limiters** since #21 (was VLOOP / VLOOP_CH2 directly) |
+| J4 / J5 | LOOP+ (pin 1) | FIELD_PWR_CH1 / FIELD_PWR_CH2 → R70 / R72 10 Ω → LOOP_PWR_CH1 / LOOP_PWR_CH2 | Loop power **through the limiters** since #21 (was VLOOP / VLOOP_CH2 directly) and the surge resistors since #25 |
 | TP2 | pad | VLOOP | Test point |
 
 ### VBOOST_EN
@@ -306,8 +315,9 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | Q14 AO3407A | S (source) | Buck high-side P-FET input (external stage back — CN3791 is a controller) |
 | R62 (300k) | pin 1 | Gate–source pull-off (pin 2 → CN_DRV / Q14 gate) |
 | C40 (100nF) | pin 2 | VG bypass returns to **VCC**, not GND (pin 1 → U7 VG (1)) — ✅ verified: "connect 100 nF between VG and VCC" |
-| U14 LM393 | VCC (8) | Cold-cutoff comparator supply — **solar-powered: zero draw at night** (C39 100 nF at pin) |
+| U14 LM2903 | VCC (8) | Cold-cutoff comparator supply — **solar-powered: zero draw at night** (C39 100 nF at pin) |
 | R_NT1, R_NT2, R59 | pin 1 | Cold-cutoff divider tops / OUT1 pull-up |
+| R66, R67 | pin 1 | Hot-cutoff OUT2 pull-up / reference divider top (#25) |
 | C17 (10µF **35V**), C21 (100nF 50V) | pin 1 | VIN filters |
 | R20 | pin 1 | MPPT divider high side (senses CN3791 VIN node) |
 | TP10 | pad | VSOLAR_IN test point at J12 |
@@ -319,6 +329,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | U7 CN3791 | MPPT (1) | Regulates panel to V_MP when divider mid = **1.205 V** (CN3791 reference) |
 | R20 (**316k**) | pin 2 | High side from VSOLAR; V_MP = 1.205 × (1 + 316/100) ≈ **5.01 V** (6 V-nominal panel) |
 | R21 (100k) | pin 1 | Low side to GND |
+| Q7 / Q15 AO3400A | D | Charge-temperature clamps (cold / hot): either pulls MPPT_REF low and stops solar charging (#25) |
 
 > **Re-set 2026-07-19** (1S conversion, design change #18): the CN3791's MPPT reference genuinely is **1.205 V** (unlike the CN3722's 1.04 V — see design change #15 history). ⚠️ Recompute R20 for the actual panel's V_MP before ordering.
 
@@ -341,24 +352,29 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 
 **Charge current** (✅ verified): I_CH = 120 mV / R_CS = 120 mV / 0.24 Ω = **500 mA** (design change #24 — the original brief's figure; it was 1.2 A with 0.1 Ω). R19: 0.24 Ω 1 % 1206, RALEC RTT06R240FTP (P ≈ 0.06 W). Switching frequency 300 kHz.
 
-> The CN3791 has no TEMP/NTC pin, so solar charging gets its cold-charge protection from the discrete LM393 cutoff in the next section (added 2026-07-19 — it resolved old blocker #10f).
+> The CN3791 has no TEMP/NTC pin, so solar charging gets its cold-charge protection from the discrete LM2903 cutoff in the next section (added 2026-07-19 — it resolved old blocker #10f).
 
-### Solar cold-charge cutoff (U14 LM393 — NEW 2026-07-19, resolves #10f)
+### Solar charge-temperature window (U14 LM2903 — cold cutoff 2026-07-19 #10f, hot cutoff 2026-12-06 #25)
 
 The CN3791 has no TEMP pin, so cold-charge protection is discrete. **Powered from VSOLAR**: at night the whole circuit is dead (D6 blocks the battery; D16 blocks the FET-body back-feed), so it costs **zero** sleep current; in daylight its ~1 mA is free panel power. Both dividers are ratiometric to VSOLAR, so the temperature threshold is independent of panel voltage (valid for VSOLAR ≳ 3 V — below the CN3791's own 4.5 V UVLO anyway).
 
 Operation: cold → RT2 resistance rises → NTC_T > NTC_REF → OUT1 releases (pulled up by R59) → **Q7 clamps the MPPT pin low** → the CN3791 sees a "collapsed panel" and backs the duty cycle to zero — charging stops. Warm → OUT1 sinks low → Q7 off → normal MPPT operation. R63 gives ≈2 °C of hysteresis (trip ≈ +2 °C falling, release ≈ +4 °C).
 
+Hot cutoff (comparator B, #25): hot → RT2 falls → NTC_T < NTC_HOT → OUT2 releases (pulled up by R66) → **Q15 clamps the MPPT pin low** exactly like Q7. NTC_HOT = 0.129·VSOLAR (R67 100 k / R68 15 k, R69 1 M to the low OUT2) → trip at RT2 = 4.49 kΩ ≈ **+44.2 °C rising**; with OUT2 high, R69 + R66 lift it to 0.141·VSOLAR → release at RT2 = 4.98 kΩ ≈ **+41.5 °C falling** (computed with R63 330 k across RT2, as it is while OUT1 sinks low in the warm range; B3950). Solar charging therefore runs only inside **+2…+44 °C**, the same upper limit as the TP4056 USB path (+8…+44 °C).
+
 | Component | Pin | Connection |
 |-----------|-----|------------|
-| U14 LM393 | VCC (8) / GND (4) | VSOLAR / GND; C39 100 nF at VCC. Industry-universal dual-comparator pinout (OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8) — confirm on the vendor DS at order time |
+| U14 LM2903 | VCC (8) / GND (4) | VSOLAR / GND; C39 100 nF at VCC. Industry-universal dual-comparator pinout (OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8) — confirm on the vendor DS at order time |
 | U14 | IN1+ (3) | NTC_T: VSOLAR → R_NT1 (30 k) → node → RT2 (10 k B3950, thermally coupled to the **cell**) → GND. 30 k ≈ NTC at +2 °C |
 | U14 | IN1− (2) | NTC_REF: VSOLAR → R_NT2 (100 k) → node → R_NT3 (100 k) → GND (0.5·VSOLAR) |
 | U14 | OUT1 (1) | NTC_OUT: R59 (100 k → VSOLAR) pull-up; → Q7 gate; R63 (330 k) positive feedback to NTC_T |
-| U14 | IN2+ (5) / IN2− (6) / OUT2 (7) | Unused half: IN2+ → GND, IN2− → NTC_REF (defined state, in common-mode range), OUT2 **NC** |
+| U14 | IN2+ (5) | NTC_HOT: VSOLAR → R67 (100 k) → node → R68 (15 k) → GND; R69 (1 M) from NTC_HOT_OUT (hysteresis) |
+| U14 | IN2− (6) | NTC_T (shared with IN1+ — one NTC on the cell serves both limits) |
+| U14 | OUT2 (7) | NTC_HOT_OUT: R66 (100 k → VSOLAR) pull-up; → Q15 gate; R69 (1 M) positive feedback to NTC_HOT |
 | Q7 AO3400A | G / D / S | NTC_OUT / **MPPT_REF** / GND — clamps the MPPT divider mid-point below the 1.205 V reference when cold. Note: Vgs ≈ VSOLAR (≤10 V worst case) vs the AO3400A ±12 V abs max — acceptable; revisit if a >6 V-nominal panel is ever specified |
+| Q15 AO3400A | G / D / S | NTC_HOT_OUT / **MPPT_REF** / GND — hot clamp, in parallel with Q7 (same Vgs note) |
 
-Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM393 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (fab checklist row 6).
+Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM2903 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (fab checklist row 6).
 
 ### /CHRG_SOLAR
 
@@ -377,6 +393,7 @@ Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no p
 |-----------|-----|------|
 | J13 USB-C | VBUS (A4/B4/A9/B9) | VUSB_IN. D+ = A6 **and** B6, D− = A7 **and** B7 (both rows wired, so either plug orientation works); SBU A8/B8 NC; shell SH → GND |
 | U11 USBLC6-2SC6 | VBUS | ESD clamp on VUSB_IN |
+| C44 (100nF) | pin 1 | On U11's VBUS pin, as ST DS4260 fig. 17 shows (the next VUSB_IN-side capacitor is behind F2) |
 | U11 | IO1 (1/6) / IO2 (3/4) | J13 D− → IO1 (pin 1); IO1' (pin 6) → **ESP32 GPIO12 (USB D−)**. J13 D+ → IO2 (pin 3); IO2' (pin 4) → **ESP32 GPIO13 (USB D+)**. USB-C now carries data (console/programming), not just power |
 | F2 polyfuse (2.5 A hold) | pin 1 / pin 2 | VUSB_IN → VUSB (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
 | C27 (4.7µF) | pin 1 | VUSB after F2 |
@@ -472,11 +489,13 @@ In dropout the rail is VBAT minus I × R_DS: ≈0.16 V typ (≈0.27 V max) at 30
 
 ### ADC_CH0 / ADC_CH1 (4-20 mA inputs)
 
-CH1 path: `J4 SIG → D9 clamp → R2 shunt (‖ C34) → R3 1 kΩ → ADC_CH0 (C3 100 nF, C4 DNP, D1 ch.1) → U9 AIN0` (values per design change #20)
+CH1 path: `J4 SIG → GDT1 (to EARTH) → R71 10 Ω → D9 clamp → R2 shunt (‖ C34) → R3 1 kΩ → ADC_CH0 (C3 100 nF, C4 DNP, D1 ch.1) → U9 AIN0` (values per design change #20)
 
 | Component | Pin | Net segment | Note |
 |-----------|-----|-------------|------|
-| J4 | SIG (pin 2) | LOOP_TERM_CH1 | Loop return from transmitter |
+| J4 | SIG (pin 2) | FIELD_SIG_CH1 | Loop return from transmitter |
+| GDT1 TDK T83-A90X (3-electrode 90 V) | 1 / 2 / 3 | FIELD_PWR_CH1 / **EARTH** / FIELD_SIG_CH1 | Coarse stage: both field lines to earth; a 3-electrode tube fires both gaps together, so no line-to-line surge is left behind (#25) |
+| R70 / R71 (10 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_PWR_CH1 → LOOP_PWR_CH1 / FIELD_SIG_CH1 → LOOP_TERM_CH1 | Coordination resistors: while the TVS clamps, the terminal voltage climbs I × 10 Ω until the GDT sparks over (≈500 V at 1 kV/µs, ≈ 50 A through the TVS for < 1 µs). Loop cost 0.2 V each at 20 mA — the shunt reads after R71, so accuracy is unchanged (#25) |
 | D9 SMAJ5.0A | terminal 1 | LOOP_TERM_CH1 | Clamp to GND (SMAJ3.3CA → SMAJ5.0A 2026-07-14, blocker #6) |
 | R2 (100Ω 0.1%) | pin 1 | LOOP_TERM_CH1 | Shunt top; **pin 2 → GND** (loop current returns through R2) |
 | C34 (10nF) | pins 1–2 | across R2 | HF bypass, within 1 mm |
@@ -486,9 +505,10 @@ CH1 path: `J4 SIG → D9 clamp → R2 shunt (‖ C34) → R3 1 kΩ → ADC_CH0 (
 | D1 PRTR5V0U2X | IO1 | ADC_CH0 | Clamp to +3V3/GND |
 | U9 ADS1115 | AIN0 | ADC_CH0 | 20 mA × 100 Ω = 2.0 V max; firmware reads it on the **±4.096 V PGA** since 1.2.0 (±2.048 V clipped at 20.47 mA, hiding the > 21 mA short fault) |
 | TP5 | pad | LOOP_TERM_CH1 | At shunt top |
-| GDT1 (DNF) | pin 1 | LOOP_TERM_CH1 | 2-pole 90 V gas discharge tube to GND (pin 2) — coarse stage of the industrial GDT → series-R → TVS coordination; footprint only, populate per site for long/buried cable runs |
 
-CH2 identical: `J5 SIG → D10 → R4 (‖ C35) → R5 1 kΩ → ADC_CH1 (C5 100 nF, C6 DNP, D1 IO2) → U9 AIN1`, TP6 at shunt top, GDT2 (DNF) from LOOP_TERM_CH2 to GND.
+CH2 identical: `J5 SIG → GDT2 → R73 10 Ω → D10 → R4 (‖ C35) → R5 1 kΩ → ADC_CH1 (C5 100 nF, C6 DNP, D1 IO2) → U9 AIN1`, TP6 at shunt top; GDT2 and R72 (LOOP+) / R73 (SIG) as GDT1 and R70 / R71.
+
+**Earth (#25):** EARTH = GDT1.2, GDT2.2, GDT3.2, GDT4.2, **H5** (plated M4 lug pad at the cable edge — bond it to the well casing with ≥ 4 mm² wire) and **R74 0 Ω** to GND. Board GND is earthed at this one point; remove R74 to float the board (e.g. a transducer whose body is not isolated from its loop). Without an earth wire the GDTs still clamp line-to-line and dump to board GND through R74.
 
 ### Loop current limiters (design change #21 — one per channel)
 
@@ -499,7 +519,7 @@ CH2 identical: `J5 SIG → D10 → R4 (‖ C35) → R5 1 kΩ → ADC_CH1 (C5 100
 | R52 / R54 (22 Ω 0603) | 1 / 2 | VLOOP (CH2: VLOOP_CH2) / LIM_E_CH1 (LIM_E_CH2) | Sense resistor |
 | Q8 / Q10 BCP53-16 (SOT-223: 1=B, 2=C, 3=E, 4=C tab) | E (3) | LIM_E_CH1 / LIM_E_CH2 | Pass transistor emitter |
 | Q8 / Q10 | B (1) | LIM_B_CH1 / LIM_B_CH2 | Pulled low by R53/R55 (≈1 mA drive) |
-| Q8 / Q10 | C (2) | LOOP_PWR_CH1 / LOOP_PWR_CH2 | To J4.1 / J5.1 |
+| Q8 / Q10 | C (2) | LOOP_PWR_CH1 / LOOP_PWR_CH2 | To J4.1 / J5.1 through R70 / R72 (#25) |
 | Q9 / Q11 MMBT5401 (SOT-23: 1=B, 2=E, 3=C) | E (2) | VLOOP / VLOOP_CH2 | Clamp emitter at the top of the sense resistor |
 | Q9 / Q11 | B (1) | LIM_E_CH1 / LIM_E_CH2 | Clamp base at the bottom of the sense resistor |
 | Q9 / Q11 | C (3) | LIM_B_CH1 / LIM_B_CH2 | Steals the pass base drive when limiting |
@@ -534,13 +554,15 @@ Path: `VBAT → Q5 (P-FET) → R7 (100k) → mid (ADC_CH2) → R8 (100k) → GND
 
 | Component | Pin | Note |
 |-----------|-----|------|
-| J6 | DATA (pin 2) | DS18B20 data |
-| D12 PRTR5V0U2X | IO1 | Clamp at terminal (IO2 = NC) |
+| J6 | DATA (pin 2) | DS18B20 data — FIELD_1W_DQ (5 m probe cable down the well) |
+| GDT3 TDK T83-A90X | 1 / 2 / 3 | FIELD_1W_VCC / **EARTH** / FIELD_1W_DQ — coarse stage for the probe cable (#25) |
+| R75 (220 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_1W_DQ → 1WIRE_TERM. Limits D12 to ≤ 2.7 A (600 V impulse sparkover / 220 Ω) until GDT3 fires; adds ≈ 0.15 V to the DS18B20 low level (0.7 mA pull-up current), far inside the ESP32 V_IL of 0.83 V, and 0.1 µs of RC with the cable (#25) |
+| D12 PRTR5V0U2X | IO1 | Clamp on 1WIRE_TERM, board side of R75 (IO2 clamps the J7 spare signal, GPIO3 — see below) |
 | R6 (4.7k) | pin 2 | Pull-up to +3V3 |
 | R32 (33Ω, **populate**) | pin 1 / pin 2 | Terminal side / GPIO side series resistor |
 | U6 ESP32-C6 | GPIO7 | 1-Wire master |
 | TP7 | pad | GPIO7 side of R32 |
-| J6 VCC (pin 1) | ← R28 (100Ω) ← +3V3 | C7 (100nF) at J6 pin 1. External power mode only |
+| J6 VCC (pin 1) | ← R28 (100 Ω pulse-proof) ← +3V3 | FIELD_1W_VCC, GDT3 pin 1. The +3V3 bulk caps (and D12's rail clamp) absorb the ≤ 6 A, < 1 µs pre-sparkover pulse (≈ 0.2 V rail bump); 1.5 mA conversion current drops 0.15 V. No cap on the field node (C7 removed, #25). External power mode only |
 
 ### EN (ESP32 reset)
 
@@ -588,7 +610,17 @@ GPIO8 strapping: R13 (10k) pull-up to +3V3, no other connection.
 
 ### J7 spare sensor / J9 GPIO header
 
-- J7: pin 1 = +3V3, pin 2 = GPIO3 (spare ADC), pin 3 = GND.
+J7 is a field terminal like J6, so it gets the same coarse/fine surge stage (#25, 2026-12-06): a sensor on it may sit on a cable as long as the probe's.
+
+| Component | Pin | Note |
+|-----------|-----|------|
+| J7 | 1 / 2 / 3 | FIELD_SPARE_VCC / FIELD_SPARE_SIG / GND |
+| GDT4 TDK T83-A90X | 1 / 2 / 3 | FIELD_SPARE_VCC / **EARTH** / FIELD_SPARE_SIG — coarse stage |
+| R76 (100 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_SPARE_VCC ← +3V3. Same role as R28: the +3V3 bulk caps absorb the ≤ 6 A pre-sparkover pulse. **Spare-sensor supply budget: ≤ 5 mA** (0.5 V drop); it is always on, so it also counts against the sleep current |
+| R77 (220 Ω 1206 pulse-proof, Vishay CRCW1206-HP) | 1 → 2 | FIELD_SPARE_SIG → GPIO3. Limits the D12 clamp to ≤ 2.7 A until GDT4 fires; 220 Ω is negligible for a digital input and for the ESP32 ADC's sampling |
+| D12 PRTR5V0U2X | IO2 | Clamp on GPIO3, board side of R77 (the spare channel of the 1-Wire clamp) |
+
+- J9 (8-pin, DNF): +3V3, GND, GPIO0, GPIO1, GPIO2, GPIO3, GPIO20, GPIO21. J9's GPIO3 is the board side of R77, so it is protected too.
 - J9 (8-pin, DNF): +3V3, GND, GPIO0, GPIO1, GPIO2, GPIO3, GPIO20, GPIO21.
 
 ### MAX17048 fuel gauge (U10) — design change #24
@@ -639,7 +671,7 @@ Wiring above uses **pin names**; footprints connect by pin **number**. `footprin
 | welld:TP4056 (U12) | TEMP=1, PROG=2, GND=3, VCC=4, BAT=5, /STDBY=6, /CHRG=7, CE=8, EPAD=9 | NanJing Top Power datasheet REV 2.4 |
 | welld:DW01A (U13) | OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6 | DW01A-G datasheet |
 | welld:FS8205A (Q6) | D=1 & 8 (common), S1=2 & 3, G1=4, G2=5, S2=6 & 7 (TSSOP-8) | Fortune FS8205A datasheet; the fitted HXY 8205A (C5148694) has the same pin order (its datasheet, 2026-12-01) |
-| welld:LM393 (U14) | OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8 | industry-standard dual comparator (onsemi LM393DR2G) |
+| welld:LM393 (U14) | OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8 | industry-standard dual comparator (onsemi LM2903DR2G) |
 | welld:AO3407 (D5, Q3, Q5, Q12, Q14) | G=1, S=2, D=3 | AOS AO3407A SOT-23 |
 | welld:AO3400A (Q2, Q4, Q7, Q13) | G=1, S=2, D=3 | AOS AO3400A SOT-23 (replaced `Device:Q_NMOS`, whose pins are numbered D/G/S, 2026-11-28) |
 | welld:BCP53 (Q8, Q10) | B=1, C=2, E=3 (tab = 2) | Nexperia BCP53-16,115 / onsemi BCP53-16T1G — check any other vendor's datasheet; never substitute an SOT-89 BCX53 (vendor-dependent pinout) |
@@ -657,7 +689,7 @@ Wiring above uses **pin names**; footprints connect by pin **number**. `footprin
 | 3 | `+3V3` | — | module supply |
 | 4, 7, 21, 32–35 | — | — | NC (no-connect pins in the symbol; no marker needed) |
 | 5 | `GPIO2` | 2 | J9 header |
-| 6 | `GPIO3` | 3 | J7 spare / J9 header (ADC1_CH3) |
+| 6 | `GPIO3` | 3 | J7 spare through R77 220 Ω, D12 IO2 clamp / J9 header (ADC1_CH3) |
 | 8 | `EN` | — | R15 pull-up, C36, SW1, J10 |
 | 9 | — | 4 | spare (no-connect marker; the charger interlock is hardware-only) |
 | 10 | `VBOOST_EN` | 5 | MT3608B EN + Q4 |

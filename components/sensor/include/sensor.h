@@ -14,6 +14,16 @@ typedef int esp_err_t;
    3.5 mA (transducer disconnected) and -2 on a short (> 21 mA). */
 float sensor_read_level(void);
 
+/* Read both 4-20 mA inputs in one VLOOP power window: loop 1 (J4, AIN0) into
+   *level_m and, when CONFIG_WELLD_LOOP2_ENABLED, loop 2 (J5, AIN1) into
+   *level2_m (scaled by CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM). Same units and
+   sentinels as sensor_read_level(): the water column in metres, -1 = open
+   loop / read failure / not read, -2 = short. *level2_m is -1 when loop 2 is
+   disabled; level2_m may be NULL. Both loops share the 16 V supply, so a
+   dead short on either during a long warm-up switches it off and the other
+   loop reports -1 for that wakeup. */
+void sensor_read_levels(float *level_m, float *level2_m);
+
 /* Add the level offset (NVS, else CONFIG_WELLD_SENSOR_OFFSET_CM) to a water
    column reading and clamp the result at 0 m. Call it after the density
    correction: the offset is geometry (where zero is), not water. */
@@ -24,6 +34,10 @@ float sensor_level_with_offset(float column_m, int offset_cm);
 
 /* pure level calculation from a shunt voltage in mV; exposed for unit testing */
 float sensor_level_from_mv(int volt_mv);
+
+/* pure: as sensor_level_from_mv() for a transducer whose 20 mA full scale is
+   max_depth_cm (> 0) — loop 2 has its own range. */
+float sensor_level_from_mv_range(int volt_mv, int max_depth_cm);
 
 /* pure: convert ADC mV through a resistor divider to battery volts.
    divider_ratio_x100 is the ratio * 100 (e.g. 200 = 2.00x), matching

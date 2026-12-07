@@ -15,8 +15,11 @@ menu "WellD Sensor"
     config WELLD_SENSOR_MAX_DEPTH_CM
         int "Maximum well depth (centimeters)"
         default 600
+        range 10 50000
         help
             Depth at 20 mA (full-scale output of the transducer). 600 = 6 m.
+            Set it to the transducer's rated range (e.g. 1000 for a 0-10 m
+            unit). 10 cm to 500 m.
 
     config WELLD_SENSOR_OFFSET_CM
         int "Water level offset (centimeters, signed)"
@@ -30,6 +33,43 @@ menu "WellD Sensor"
             Both this default and any runtime value written to NVS key
             'welld/offset_cm' are clamped to the range -600 to +600 cm at
             runtime.
+
+    config WELLD_LOOP2_ENABLED
+        bool "Read the second 4-20 mA input (J5, ADS1115 AIN1)"
+        default n
+        help
+            Reads a second transducer on terminal J5 in the same loop-power
+            window as J4 (about 1.2 ms more per wakeup) and reports it on
+            Zigbee endpoint 9, published by the converter as water_level_2
+            (null on an open loop, a short or a failed read). Its readings
+            are stored and burst-reported after a coordinator outage like
+            loop 1's. It is not temperature-compensated (the DS18B20 sits
+            with the J4 transducer; the correction is below 0.1 % in well
+            water) and has no rate of change; adaptive sleep follows loop 1.
+            Leave it off when nothing is connected to J5: an empty input
+            would only report null every wakeup. Turning it on adds an
+            endpoint, so re-interview the device in Zigbee2MQTT once after
+            flashing.
+
+    config WELLD_SENSOR2_MAX_DEPTH_CM
+        int "Loop 2: depth at 20 mA (centimeters)"
+        default 600
+        range 10 50000
+        depends on WELLD_LOOP2_ENABLED
+        help
+            Full-scale range of the transducer on J5, like
+            WELLD_SENSOR_MAX_DEPTH_CM for J4. Both inputs use the same shunt
+            value (R2 and R4 are both 100 ohm, WELLD_SENSOR_SHUNT_MILLIOHMS).
+
+    config WELLD_SENSOR2_OFFSET_CM
+        int "Loop 2: level offset (centimeters, signed)"
+        default 0
+        range -600 600
+        depends on WELLD_LOOP2_ENABLED
+        help
+            Added to loop 2's water column, as WELLD_SENSOR_OFFSET_CM is to
+            loop 1's (the result is clamped at 0 m). Set at build time only;
+            there is no NVS override for loop 2.
 
     config WELLD_BATT_REPORT_ENABLED
         bool "Report the battery over Zigbee (EP2 voltage, EP8 state of charge)"

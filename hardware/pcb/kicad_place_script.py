@@ -83,7 +83,7 @@ place("D16", 38, 16, 0)         # SS34 series diode (night back-feed block)
 place("R62", 34, 16, 0)       # 300k gate-source pull-off at Q14
 place("C42", 36, 20, 0)       # COM compensation 220nF (series R60)
 place("R60", 38, 20, 0)       # COM compensation 120R to GND
-place("U14", 44, 22, 0)         # LM393 cold-cutoff comparator (solar-powered)
+place("U14", 44, 22, 0)         # LM2903 cold-cutoff comparator (solar-powered)
 place("RT2", 46, 26, 0)    # cutoff NTC (thermally couple to cell/carrier)
 place("R_NT1", 40, 24, 0)       # temp divider top 30k
 place("R_NT2", 42, 26, 0)       # ref divider top 100k
@@ -109,7 +109,6 @@ place("D15",  17,  18, 0)       # SS34 boost rectifier SW→VLOOP
 place("C20",  14,  16, 0)       # VOUT decoupling
 place("C22",  18,  16, 0)       # VOUT parallel cap
 place("D11",  16,  13, 0)       # SMAJ18A VLOOP TVS (near C20/C22; meets the D17/D19 surge path)
-place("C43", 20, 16, 0)      # 100nF BST→SW bootstrap cap
 place("C19",  26,  22, 0)       # VIN bypass
 place("R23",  24,  16, 0)       # VLOOP FB divider 1.91M
 place("R24",  24,  18, 0)       # VLOOP FB divider 100k
@@ -132,10 +131,6 @@ place("D8",   16,  28, 0)       # Second TVS at CN3791 VIN
 # ── Group F — ESP32-C6 module (centre) ───────────────────────────────────
 place("U6",   50,  28, 0)       # ESP32-C6-MINI-1 — antenna end must reach a board edge (keep-out courtyard)
 place("C13",  44,  28, 0)       # 100nF decoupling × 5 (around VCC pads)
-place("C30",  44,  32, 0)
-place("C31",  44,  36, 0)
-place("C32",  44,  40, 0)
-place("C33",  46,  42, 0)
 place("C15",  60,  28, 0)       # 10µF bulk
 place("R15",  60,  32, 0)       # EN pull-up 10k
 place("C36",  60,  34, 0)       # EN delay cap 1µF

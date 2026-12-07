@@ -162,6 +162,33 @@ test('endpoint 1 with negative present value reports null', () => {
     assert.deepEqual(result, {water_level: null});
 });
 
+test('endpoint 9 dispatches to the second water level', () => {
+    const result = convertAnalogInput({
+        endpoint: {ID: 9},
+        data: {presentValue: 4.257},
+    });
+    assert.deepEqual(result, {water_level_2: 4.26});
+});
+
+test('endpoint 9 with negative present value reports null', () => {
+    /* -1 = open loop or failed read, -2 = short: both unavailable */
+    for (const pv of [-1, -2]) {
+        const result = convertAnalogInput({
+            endpoint: {ID: 9},
+            data: {presentValue: pv},
+        });
+        assert.deepEqual(result, {water_level_2: null});
+    }
+});
+
+test('endpoint 9 with a malformed present value publishes nothing', () => {
+    const result = convertAnalogInput({
+        endpoint: {ID: 9},
+        data: {presentValue: 'abc'},
+    });
+    assert.equal(result, undefined);
+});
+
 test('endpoint 2 dispatches to battery converter', () => {
     const result = convertAnalogInput({
         endpoint: {ID: 2},

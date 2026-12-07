@@ -196,24 +196,27 @@ RTC_DATA_ATTR static struct {
  * coordinator receives the full history (preserving rate accuracy).
  * Preserved across deep sleep, zeroed on cold boot. */
 /* Magic bumped 0x574C4404 → 0x574C4406 when the dead sleep_sec[] field was
- * removed (RTC layout change; 0x574C4405 is taken by the RTC event log). */
-#define STORE_MAGIC      0x574C4406UL
+ * removed (RTC layout change; 0x574C4405 is taken by the RTC event log), and
+ * 0x574C4406 → 0x574C4407 when level2_m[] was added for loop 2 (1.4.0). */
+#define STORE_MAGIC      0x574C4407UL
 #define STORE_ENTRIES    8
 
 RTC_DATA_ATTR static struct {
     uint32_t magic;
     uint8_t  count;
     float    level_m[STORE_ENTRIES];
+    float    level2_m[STORE_ENTRIES];   /* loop 2 (J5); -1 when disabled or no reading */
     float    battery_v[STORE_ENTRIES];
     float    temp_c[STORE_ENTRIES];
 } s_store;
 
-static void store_push(float level_m, float battery_v, float temp_c)
+static void store_push(float level_m, float level2_m, float battery_v, float temp_c)
 {
     if (s_store.count >= STORE_ENTRIES) {
         /* shift oldest out */
         for (int i = 0; i < STORE_ENTRIES - 1; i++) {
             s_store.level_m[i]   = s_store.level_m[i + 1];
+            s_store.level2_m[i]  = s_store.level2_m[i + 1];
             s_store.battery_v[i] = s_store.battery_v[i + 1];
             s_store.temp_c[i]    = s_store.temp_c[i + 1];
         }
@@ -221,6 +224,7 @@ static void store_push(float level_m, float battery_v, float temp_c)
     }
     int idx = s_store.count++;
     s_store.level_m[idx]   = level_m;
+    s_store.level2_m[idx]  = level2_m;
     s_store.battery_v[idx] = battery_v;
     s_store.temp_c[idx]    = temp_c;
 }
@@ -623,8 +627,12 @@ void app_main(void)
     }
 
     /* Battery is healthy — read the remaining sensors (still before the radio).
-     * sensor_read_level() returns the water column above the transducer. */
-    float level_m       = sensor_read_level();
+     * sensor_read_levels() returns the water column above each transducer
+     * (loop 2 = -1 unless CONFIG_WELLD_LOOP2_ENABLED), both in one VLOOP
+     * window. */
+    float level_m;
+    float level2_m;
+    sensor_read_levels(&level_m, &level2_m);
     float temperature_c = sensor_read_temperature();
     s_profile.t_sensors = esp_timer_get_time() - t0;
     if (level_m >= 0.0f) {
@@ -636,6 +644,13 @@ void app_main(void)
         }
         level_m = sensor_apply_level_offset(level_m);
     }
+#if CONFIG_WELLD_LOOP2_ENABLED
+    /* Loop 2: offset only. The DS18B20 sits with the loop 1 transducer, and
+     * the density correction is below 0.1 % in well water. */
+    if (level2_m >= 0.0f) {
+        level2_m = sensor_level_with_offset(level2_m, CONFIG_WELLD_SENSOR2_OFFSET_CM);
+    }
+#endif
 
 #ifdef CONFIG_WELLD_SELFTEST_ENABLED
     sensor_selftest();
@@ -653,9 +668,10 @@ void app_main(void)
      * send instead (store-and-forward and the failure backoff still apply). */
     t0 = esp_timer_get_time();
     bool sent = zb_storage_ok &&
-                zigbee_send(level_m, battery_v, battery_soc, temperature_c, rate_cm_per_hour,
-                            fail_count, solar_charging, s_store.count, s_store.level_m,
-                            s_store.battery_v, s_store.temp_c);
+                zigbee_send(level_m, level2_m, battery_v, battery_soc, temperature_c,
+                            rate_cm_per_hour, fail_count, solar_charging, s_store.count,
+                            s_store.level_m, s_store.level2_m, s_store.battery_v,
+                            s_store.temp_c);
     s_profile.t_zigbee = esp_timer_get_time() - t0;
     if (zb_storage_ok && zigbee_ota_aborted()) {
         rtc_log_event(RTC_EVT_OTA_ABORT);
@@ -668,7 +684,7 @@ void app_main(void)
                  (unsigned long)(fail_count + 1));
         rtc_log_event(RTC_EVT_ZB_FAIL);
         /* Save reading for next successful send */
-        store_push(level_m, battery_v, temperature_c);
+        store_push(level_m, level2_m, battery_v, temperature_c);
         break;
     case WELLD_FAIL_RESET:
         write_fail_count(0);

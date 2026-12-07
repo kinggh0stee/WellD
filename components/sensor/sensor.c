@@ -348,12 +348,13 @@ static int ads1115_read_mv_median(int ch)
  *   LSB (bits 7:0):  DR[2:0] | COMP_MODE | COMP_POL | COMP_LAT | COMP_QUE[1:0] */
 #define ADS1115_OS_START        (1U << 7)   /* MSB: start / conversion done */
 #define ADS1115_MUX_AIN0        (4U << 4)   /* MSB: AIN0 vs GND */
+#define ADS1115_MUX_AIN1        (5U << 4)   /* MSB: AIN1 vs GND */
 #define ADS1115_MUX_AIN2        (6U << 4)   /* MSB: AIN2 vs GND */
-/* MSB: ±4.096 V for both channels. AIN2: the 1S ÷2 divider reaches 2.1 V at
- * full charge (±2.048 V would clip there). AIN0: 20 mA × 100 Ω = 2.0 V sits at
- * the very top of ±2.048 V, which clips at 20.47 mA and made the >21 mA
- * short-circuit check unreachable. Inputs still may not exceed VDD (3.3 V);
- * the shunt Kconfig range keeps 21 mA well below it. */
+/* MSB: ±4.096 V for every channel. AIN2: the 1S ÷2 divider reaches 2.1 V at
+ * full charge (±2.048 V would clip there). AIN0/AIN1: 20 mA × 100 Ω = 2.0 V
+ * sits at the very top of ±2.048 V, which clips at 20.47 mA and made the
+ * >21 mA short-circuit check unreachable. Inputs still may not exceed VDD
+ * (3.3 V); the shunt Kconfig range keeps 21 mA well below it. */
 #define ADS1115_PGA_4V096       (1U << 1)
 #define ADS1115_FSR_MV          4096L
 #define ADS1115_MODE_SINGLE     (1U << 0)   /* MSB */
@@ -408,9 +409,9 @@ static esp_err_t ads1115_wait_conversion_done(void)
 }
 
 /* Read one ADS1115 channel in single-shot mode.
- * ch: 0 = AIN0/GND (4-20 mA shunt), 2 = AIN2/GND (battery divider); both on
- * the ±4.096 V range (see ADS1115_PGA_4V096). 860 SPS. COMP_QUE = one-shot
- * assert, required for DRDY.
+ * ch: 0 = AIN0/GND (loop 1 shunt, J4), 1 = AIN1/GND (loop 2 shunt, J5),
+ * 2 = AIN2/GND (battery divider); all on the ±4.096 V range (see
+ * ADS1115_PGA_4V096). 860 SPS. COMP_QUE = one-shot assert, required for DRDY.
  * Returns millivolts (signed), or INT_MIN on error. */
 static int ads1115_read_mv(int ch) {
     if (!s_ads_dev) return INT_MIN;
@@ -427,7 +428,12 @@ static int ads1115_read_mv(int ch) {
         xSemaphoreTake(s_ads_drdy_sem, 0);
     }
 
-    uint8_t mux = (ch == 2) ? ADS1115_MUX_AIN2 : ADS1115_MUX_AIN0;
+    uint8_t mux;
+    switch (ch) {
+    case 1:  mux = ADS1115_MUX_AIN1; break;
+    case 2:  mux = ADS1115_MUX_AIN2; break;
+    default: mux = ADS1115_MUX_AIN0; break;
+    }
     uint8_t buf[3] = {
         ADS1115_REG_CONFIG,
         /* MSB */ ADS1115_OS_START | mux | ADS1115_PGA_4V096 | ADS1115_MODE_SINGLE,
@@ -525,7 +531,7 @@ float sensor_apply_level_offset(float column_m)
  * transducer's own start-up time. */
 #define VLOOP_RAIL_SETTLE_MS  10
 /* Loop current at or above this during a long warm-up = cable shorted to
- * the signal wire (see sensor_read_level()): above NAMUR alarm currents
+ * the signal wire (see sensor_read_levels()): above NAMUR alarm currents
  * (<= ~23 mA) and below the PCB limiter's hot minimum (~27 mA, design
  * change #21). Valid for shunts up to ~115 ohm: above that 25 mA would sit
  * above the ADS1115 input ceiling (~2.9-3.3 V) and a short could be missed
@@ -535,23 +541,101 @@ float sensor_apply_level_offset(float column_m)
 /* Second reading this long after the first before calling it a short. */
 #define LOOP_SHORT_CONFIRM_US 5000
 
-/* One AIN0 conversion as a loop current in µA (0 if the read fails). */
-static int loop_probe_ua(void)
+/* One conversion of loop ch's shunt (0 = AIN0, 1 = AIN1) as a loop current
+ * in µA (0 if the read fails). */
+static int loop_probe_ua(int ch)
 {
-    int mv = ads1115_read_mv(0);
+    int mv = ads1115_read_mv(ch);
     if (mv == INT_MIN) return 0;
     return (int)(((int64_t)mv * 1000000LL) / CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS);
 }
+
+/* True when loop ch reads a dead short (>= LOOP_DEAD_SHORT_UA) twice,
+ * LOOP_SHORT_CONFIRM_US apart: a transducer still charging its input
+ * capacitance through the limiter, or a single noisy sample, must not be
+ * mistaken for a short. */
+static bool loop_dead_short(int ch)
+{
+    int probe_ua = loop_probe_ua(ch);
+    if (probe_ua < LOOP_DEAD_SHORT_UA) return false;
+    esp_rom_delay_us(LOOP_SHORT_CONFIRM_US);
+    int again_ua = loop_probe_ua(ch);
+    if (again_ua < LOOP_DEAD_SHORT_UA) return false;
+    ESP_LOGE(TAG, "loop %d: transducer short-circuit at warm-up (%d µA, then %d µA) — loop supply switched off",
+             ch + 1, probe_ua, again_ua);
+    return true;
+}
 #endif
 
-/* Read the water column above the transducer in metres (no offset, no
- * temperature compensation — see sensor.h for the order).
- * Gates the MT3608B 16 V boost (VLOOP GPIO) for the duration of the read.
- * Uses ADS1115 AIN0 to measure the shunt voltage across the 4-20 mA loop.
- * Returns -1.0 if the transducer loop current indicates an open circuit.
- * Returns -2.0 if a short-circuit is detected (>21 mA). */
-float sensor_read_level(void)
+/* One loop's shunt voltage as a water column in metres (no offset, no
+ * temperature compensation): -1 for a failed read or an open loop, -2 for a
+ * short (> 21 mA). ch: 0 = loop 1 (J4, AIN0), 1 = loop 2 (J5, AIN1). */
+static float loop_level_from_read(int ch, int volt_mv, int max_depth_cm)
 {
+    if (volt_mv == INT_MIN) {
+        ESP_LOGE(TAG, "loop %d: ADS1115 read failed on AIN%d (4-20 mA shunt)", ch + 1, ch);
+        return -1.0f;
+    }
+
+    int current_ua = (int)(((int64_t)volt_mv * 1000000LL) / CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS);
+
+    /* Short-circuit detection: >21 mA (2100 mV on 100 Ω shunt — measurable
+     * now that AIN0/AIN1 use the ±4.096 V range) */
+    if (current_ua > 21000) {
+        ESP_LOGE(TAG, "loop %d: transducer short-circuit (voltage=%d mV, %d µA > 21 mA)",
+                 ch + 1, volt_mv, current_ua);
+        return -2.0f;
+    }
+
+    float level_m = sensor_level_from_mv_range(volt_mv, max_depth_cm);
+    if (level_m < 0.0f) {
+        ESP_LOGE(TAG, "loop %d: transducer open loop (voltage=%d mV, %d µA < 3.5 mA)",
+                 ch + 1, volt_mv, current_ua);
+        return level_m;
+    }
+    /* The water column only: the offset is applied by
+     * sensor_apply_level_offset() after the density correction. */
+    ESP_LOGI(TAG, "loop %d: voltage=%d mV  current=%d µA  level=%.2f m",
+             ch + 1, volt_mv, current_ua, level_m);
+    return level_m;
+}
+
+/* One shunt conversion for the final reading: the median of three when
+ * CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED. */
+static int loop_read_mv(int ch)
+{
+#if CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED
+    return ads1115_read_mv_median(ch);
+#else
+    return ads1115_read_mv(ch);
+#endif
+}
+
+/* Depth at 20 mA for loop ch (0 = loop 1, 1 = loop 2), in cm. */
+static int loop_max_depth_cm(int ch)
+{
+#if CONFIG_WELLD_LOOP2_ENABLED
+    if (ch == 1) return CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM;
+#else
+    (void)ch;
+#endif
+    return CONFIG_WELLD_SENSOR_MAX_DEPTH_CM;
+}
+
+/* Read the water column above each transducer in metres (no offset, no
+ * temperature compensation — see sensor.h for the order).
+ * Gates the MT3608B 16 V boost (VLOOP GPIO) once for both loops: they share
+ * VLOOP (each LOOP+ through its own current limiter, design change #21), so
+ * loop 2 costs one more ~1.2 ms conversion, not a second warm-up.
+ * Uses ADS1115 AIN0 (loop 1) and AIN1 (loop 2) across the 100 Ω shunts. */
+void sensor_read_levels(float *level_m, float *level2_m)
+{
+    float out[2] = { -1.0f, -1.0f };
+    int   loops  = 1;
+#if CONFIG_WELLD_LOOP2_ENABLED
+    if (level2_m) loops = 2;
+#endif
+
     /* Gate VLOOP HIGH to enable the MT3608B boost converter. The 16 V output
      * caps (C20/C22) charge through the Q3 load-disconnect P-FET, so the rail
      * needs longer than the bare MT3608B soft-start (< 5 ms typ): at least
@@ -562,67 +646,58 @@ float sensor_read_level(void)
     delay_at_least_ms(VLOOP_RAIL_SETTLE_MS);
 #if CONFIG_WELLD_VLOOP_SETTLE_MS > VLOOP_RAIL_SETTLE_MS
     {
-        /* Long transducer warm-up: once the rail is up, check for a cable
-         * shorted to the signal wire before waiting out the rest. The WellD
-         * PCB limits each LOOP+ to ~27-35 mA (design change #21), but its pass
-         * transistor then dissipates ~0.4-0.55 W for as long as VLOOP stays
-         * on — and a dev-board loop supply (or a failed limiter) may have no
-         * limit at all. A cable shorted to GND bypasses the shunt (reads
-         * 0 mA) and cannot be caught here; the limiter covers it. */
-        int probe_ua = loop_probe_ua();
-        if (probe_ua >= LOOP_DEAD_SHORT_UA) {
-            /* Confirm before cutting the warm-up short: a transducer still
-             * charging its input capacitance through the limiter, or a
-             * single noisy sample, must not be mistaken for a short. */
-            esp_rom_delay_us(LOOP_SHORT_CONFIRM_US);
-            int again_ua = loop_probe_ua();
-            if (again_ua >= LOOP_DEAD_SHORT_UA) {
-                gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 0);
-                ESP_LOGE(TAG, "transducer short-circuit at warm-up (%d µA, then %d µA) — loop switched off",
-                         probe_ua, again_ua);
-                return -2.0f;
+        /* Long transducer warm-up: once the rail is up, check each loop for a
+         * cable shorted to the signal wire before waiting out the rest. The
+         * WellD PCB limits each LOOP+ to ~27-35 mA (design change #21), but
+         * its pass transistor then dissipates ~0.4-0.55 W for as long as
+         * VLOOP stays on — and a dev-board loop supply (or a failed limiter)
+         * may have no limit at all. A cable shorted to GND bypasses the shunt
+         * (reads 0 mA) and cannot be caught here; the limiter covers it. Both
+         * loops share VLOOP, so a short on either switches both off: the
+         * other loop reports -1 (not read) for this wakeup. */
+        int shorted = -1;
+        for (int ch = 0; ch < loops && shorted < 0; ch++) {
+            if (loop_dead_short(ch)) shorted = ch;
+        }
+        if (shorted >= 0) {
+            gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 0);
+            out[shorted] = -2.0f;
+            for (int ch = 0; ch < loops; ch++) {
+                if (ch != shorted) {
+                    ESP_LOGW(TAG, "loop %d not read this wakeup (loop supply off)", ch + 1);
+                }
             }
+            *level_m = out[0];
+            if (level2_m) *level2_m = out[1];
+            return;
         }
     }
     delay_at_least_ms(CONFIG_WELLD_VLOOP_SETTLE_MS - VLOOP_RAIL_SETTLE_MS);
 #endif
 
-    int volt_mv;
-#if CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED
-    volt_mv = ads1115_read_mv_median(0);
-#else
-    volt_mv = ads1115_read_mv(0);
-#endif
+    int volt_mv[2] = { INT_MIN, INT_MIN };
+    for (int ch = 0; ch < loops; ch++) {
+        volt_mv[ch] = loop_read_mv(ch);
+    }
 
-    /* Drive VLOOP LOW immediately after the read: on time is the settle
-     * time plus one conversion (or three with oversampling). */
+    /* Drive VLOOP LOW immediately after the reads: on time is the settle
+     * time plus one conversion per loop (three with oversampling). */
     gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 0);
 
-    if (volt_mv == INT_MIN) {
-        ESP_LOGE(TAG, "ADS1115 read failed on AIN0 (4-20 mA shunt)");
-        return -1.0f;
+    for (int ch = 0; ch < loops; ch++) {
+        out[ch] = loop_level_from_read(ch, volt_mv[ch], loop_max_depth_cm(ch));
     }
+    *level_m = out[0];
+    if (level2_m) *level2_m = out[1];
+}
 
-    int current_ua = (int)(((int64_t)volt_mv * 1000000LL) / CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS);
-
-    /* Short-circuit detection: >21 mA (2100 mV on 100 Ω shunt — measurable
-     * now that AIN0 uses the ±4.096 V range) */
-    if (current_ua > 21000) {
-        ESP_LOGE(TAG, "transducer short-circuit (voltage=%d mV, %d µA > 21 mA)",
-                 volt_mv, current_ua);
-        return -2.0f;
-    }
-
-    float level_m = sensor_level_from_mv(volt_mv);
-    if (level_m < 0.0f) {
-        ESP_LOGE(TAG, "transducer open loop (voltage=%d mV, %d µA < 3.5 mA)",
-                 volt_mv, current_ua);
-        return level_m;
-    }
-    /* The water column only: the offset is applied by
-     * sensor_apply_level_offset() after the density correction. */
-    ESP_LOGI(TAG, "voltage=%d mV  current=%d µA  level=%.2f m",
-             volt_mv, current_ua, level_m);
+/* Loop 1 only (J4, AIN0) — see sensor_read_levels(). Returns -1.0 if the
+ * transducer loop current indicates an open circuit, -2.0 on a short
+ * (>21 mA). */
+float sensor_read_level(void)
+{
+    float level_m;
+    sensor_read_levels(&level_m, NULL);
     return level_m;
 }
 

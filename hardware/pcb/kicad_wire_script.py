@@ -57,7 +57,8 @@ NETS = {
         "GND": [
             "U1.2",                # RT9080 GND (TSOT-23-5: 1=VIN 2=GND 3=EN 4=NC 5=VOUT)
             "U7.2", "U8.2", "U12.3", "U12.9",
-            "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "U14.5", "C39.2", "Q7.2",
+            "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "C39.2", "Q7.2",
+            "R68.2", "Q15.2",   # solar hot cutoff (2026-12-06)
             "D21.2",           # catch Schottky anode
             "R24.2", "R21.2", "R27.2", "R31.2",
             "R50.2", "R51.2",
@@ -68,6 +69,7 @@ NETS = {
             "Q4.2", "Q6.6", "Q6.7", "R58.2", "J12.2", "J13.A1", "U11.2",
             "J13.A12", "J13.B1", "J13.B12", "J13.SH",   # USB-C GND + shell (stacked hidden pins)
             "Q13.2", "R56.2",      # charger interlock (design change #24)
+            "C44.2",               # U11 VBUS bypass (2026-12-06 pre-production review)
         ],
         "+3V3": [
             "U1.5",                # RT9080-33GJ5 VOUT
@@ -97,8 +99,7 @@ NETS = {
         "VLOOP_L": ["Q3.3", "L1.1"],
         "Q3_GATE": ["Q3.1", "R29.2", "Q4.3"],
         "VBOOST_EN": ["U8.4", "Q4.1", "R27.1"],
-        "VLOOP_SW": ["U8.1", "L1.2", "D15.2", "C43.2"],
-        "MT_BST": ["U8.6", "C43.1"],   # pin 6 possibly NC — see report
+        "VLOOP_SW": ["U8.1", "L1.2", "D15.2"],
         "MT_FB": ["U8.3", "R23.2", "R24.1"],
         "VLOOP": ["D15.1", "C20.1", "C22.1", "R23.1", "D11.1"],
         # --- CN3791 solar charger (integrated buck switch, 1S 4.2 V CV) ---
@@ -107,12 +108,17 @@ NETS = {
             "D6.1", "D8.1", "U7.9", "C17.1", "C21.1", "R20.1",
             "C40.2", "Q14.2", "R62.1",
             "R_NT1.1", "R_NT2.1", "R59.1", "U14.8", "C39.1",
+            "R66.1", "R67.1",   # hot-cutoff pull-up / reference top
         ],
-        "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3"],
-        # --- solar cold-charge cutoff (LM393, solar-powered, zero night draw) ---
-        "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2"],
-        "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2", "U14.6"],
+        "MPPT_REF": ["R20.2", "R21.1", "U7.6", "Q7.3", "Q15.3"],   # Q7 cold clamp, Q15 hot clamp
+        # --- solar cold-charge cutoff (LM2903, solar-powered, zero night draw) ---
+        "NTC_T": ["R_NT1.2", "RT2.1", "U14.3", "R63.2", "U14.6"],   # IN1+ cold, IN2- hot
+        "NTC_REF": ["R_NT2.2", "R_NT3.1", "U14.2"],
         "NTC_OUT": ["U14.1", "R59.2", "R63.1", "Q7.1"],
+        # Solar hot-charge cutoff (2026-12-06): comparator B trips at +44.2 C and
+        # releases at +41.5 C (R69 hysteresis); Q15 clamps MPPT_REF like Q7.
+        "NTC_HOT": ["U14.5", "R67.2", "R68.1", "R69.2"],
+        "NTC_HOT_OUT": ["U14.7", "R66.2", "R69.1", "Q15.1"],
         "CN_VG": ["U7.1", "C40.1"],
         "CN_DRV": ["U7.10", "Q14.1", "R62.2"],
         "SOLAR_SW": ["Q14.3", "D16.2"],
@@ -123,7 +129,8 @@ NETS = {
         "/CHRG_SOLAR": ["U7.3", "R25.2", "D7.1", "Q12.1"],
         "D7_A": ["D7.2", "R22.2"],
         # --- USB input + TP4056 linear charger ---
-        "VUSB_IN": ["J13.A4", "J13.A9", "J13.B4", "J13.B9", "U11.5", "F2.1"],
+        "VUSB_IN": ["J13.A4", "J13.A9", "J13.B4", "J13.B9", "U11.5", "F2.1",
+                    "C44.1"],      # 100 nF at U11 VBUS (ST DS4260 fig. 17)
         "USB_DP": ["J13.A6", "J13.B6", "U11.3", "U11.4"],   # device side (U11.4) crosses to ESP32 on the mcu sheet
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
@@ -148,12 +155,12 @@ NETS = {
         "GND": [
             # module GND pads (official symbol: 1 visible + stacked hidden pins, 49 = EPAD)
             "U6.1", "U6.2", "U6.11", "U6.14", "U6.36", "U6.37", "U6.38", "U6.39", "U6.40", "U6.41", "U6.42", "U6.43", "U6.44", "U6.45", "U6.46", "U6.47", "U6.48", "U6.49", "U6.50", "U6.51", "U6.52", "U6.53",
-            "C13.2", "C30.2", "C31.2", "C32.2", "C33.2", "C15.2",
+            "C13.2", "C15.2",
             "C36.2", "SW1.2", "SW2.2",
         ],
         "+3V3": [
             "U6.3",
-            "C13.1", "C30.1", "C31.1", "C32.1", "C33.1", "C15.1",
+            "C13.1", "C15.1",
             "R12.1", "R13.1", "R15.1",
         ],
         "EN": ["U6.8", "R15.2", "C36.1", "SW1.1"],
@@ -186,20 +193,22 @@ NETS = {
         "GND": [
             "U9.3", "U9.1",        # ADDR -> GND = I2C addr 0x48
             "C23.2", "C24.2",
-            "C3.2", "C4.2", "C5.2", "C6.2", "C7.2", "C8.2",
+            "C3.2", "C4.2", "C5.2", "C6.2", "C8.2",
             "C34.2", "C35.2",
             "D1.1", "D12.1",
             "D9.2", "D10.2",
             "R2.2", "R4.2", "R8.2", "R26.2",
             "Q2.2", "J4.3", "J5.3", "J6.3", "J7.3",
-            "GDT1.2", "GDT2.2",   # GDT coarse surge stage returns (DNF)
+            "R74.1",              # GND-EARTH bond (0R, fitted; remove to float the board)
             "R53.2", "R55.2", "D18.2", "D20.2",   # loop limiters (design change #21)
             "U10.1", "U10.4", "U10.6", "U10.9", "C37.2",   # MAX17048 CTG, GND, QSTRT, EP
+            "C45.2", "C46.2",     # D1 / D12 VCC bypass (2026-12-06 pre-production review)
         ],
         "+3V3": [
             "FB1.1", "R61.1", "R6.1", "R28.1",
             "D1.4", "D12.4",
-            "J7.1",
+            "C45.1", "C46.1",     # 100 nF at the PRTR5V0U2X VCC pins (D1, D12)
+            "R76.2",              # J7 spare-terminal supply feed (via R76 100R pulse-proof)
         ],
         "+3V3_ADS": ["FB1.2", "U9.8", "C23.1", "C24.1"],
         "I2C_SDA": ["U9.9", "U10.8"],
@@ -220,29 +229,48 @@ NETS = {
         "VLOOP": ["R52.1", "Q9.2", "D17.1"],
         "LIM_E_CH1": ["R52.2", "Q8.3", "Q9.1"],
         "LIM_B_CH1": ["Q8.1", "Q9.3", "R53.1"],
-        "LOOP_PWR_CH1": ["J4.1", "Q8.2", "D17.2", "D18.1"],
+        "LOOP_PWR_CH1": ["R70.2", "Q8.2", "D17.2", "D18.1"],
         "LIM_E_CH2": ["R54.2", "Q10.3", "Q11.1"],
         "LIM_B_CH2": ["Q10.1", "Q11.3", "R55.1"],
-        "LOOP_PWR_CH2": ["J5.1", "Q10.2", "D19.2", "D20.1"],
+        "LOOP_PWR_CH2": ["R72.2", "Q10.2", "D19.2", "D20.1"],
         # CH1 4-20 mA chain (LOOP+ via the CH1 limiter above)
-        "LOOP_TERM_CH1": ["J4.2", "D9.1", "R2.1", "C34.1", "R3.1", "GDT1.1"],
+        "LOOP_TERM_CH1": ["R71.2", "D9.1", "R2.1", "C34.1", "R3.1"],
         "ADC_CH0": ["U9.4", "R3.2", "C3.1", "C4.1", "D1.2"],
         # CH2 4-20 mA chain (loop power gated by SJ2 on interfaces sheet, then
         # the CH2 limiter above)
         "VLOOP_CH2": ["R54.1", "Q11.2", "D19.1"],   # D19 after SJ2: open SJ2 still isolates J5
-        "LOOP_TERM_CH2": ["J5.2", "D10.1", "R4.1", "C35.1", "R5.1", "GDT2.1"],
+        "LOOP_TERM_CH2": ["R73.2", "D10.1", "R4.1", "C35.1", "R5.1"],
         "ADC_CH1": ["U9.5", "R5.2", "C5.1", "C6.1", "D1.3"],
+        # Coordinated surge stage (2026-12-06): field terminal -> 3-electrode
+        # GDT to EARTH -> 10R pulse-proof series resistor -> the TVS on the
+        # inner net. The resistor lets the voltage at the terminal rise to the
+        # GDT spark-over while the TVS clamps; without it the TVS takes all.
+        "FIELD_PWR_CH1": ["J4.1", "R70.1", "GDT1.1"],
+        "FIELD_SIG_CH1": ["J4.2", "R71.1", "GDT1.3"],
+        "FIELD_PWR_CH2": ["J5.1", "R72.1", "GDT2.1"],
+        "FIELD_SIG_CH2": ["J5.2", "R73.1", "GDT2.3"],
+        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "GDT4.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to the well casing)
         # battery divider (high-side switch Q5/R16 on power sheet)
         "VBAT_SW": ["R7.1"],
         "ADC_CH2": ["U9.6", "R7.2", "R8.1", "C8.1"],
         "Q5_GATE": ["Q2.3"],
         "BATT_DIV_EN": ["Q2.1", "R26.1"],
         # DS18B20
-        "J6_VCC": ["J6.1", "R28.2", "C7.1"],
-        "1WIRE_TERM": ["J6.2", "D12.2", "R6.2", "R32.1"],
+        # DS18B20 probe cable (5 m down the well, 2026-12-06): 3-pole GDT3 to EARTH at
+        # the terminal; VCC fed through R28 (100R pulse-proof) straight from +3V3, whose
+        # bulk caps absorb the pre-sparkover current; DQ through R75 (220R pulse-proof)
+        # so the D12 clamp sees <= 2.7 A before the GDT fires.
+        "FIELD_1W_VCC": ["J6.1", "R28.2", "GDT3.1"],
+        "FIELD_1W_DQ": ["J6.2", "R75.1", "GDT3.3"],
+        "1WIRE_TERM": ["R75.2", "D12.2", "R6.2", "R32.1"],
         "1WIRE": ["R32.2"],
-        # spare sensor header
-        "GPIO3": ["J7.2"],
+        # J7 spare terminal (2026-12-06): same protection as the DS18B20 cable -
+        # 3-pole GDT4 to EARTH at the terminal, supply fed through R76 (100R
+        # pulse-proof) from +3V3, signal through R77 (220R pulse-proof) to GPIO3,
+        # clamped by D12's spare IO2 channel on the board side of R77.
+        "FIELD_SPARE_VCC": ["J7.1", "R76.1", "GDT4.1"],
+        "FIELD_SPARE_SIG": ["J7.2", "R77.1", "GDT4.3"],
+        "GPIO3": ["R77.2", "D12.3"],
     },
     # =====================================================================
     "interfaces": {
@@ -284,14 +312,13 @@ NC_PINS = {
         "U7.4",    # CN3791 /DONE — no spare GPIO (pad available for a TP)
         "U12.6",   # TP4056 /STDBY — unused (only /CHRG is monitored)
         "U13.4",   # DW01A TD (test/delay pin — float per every reference design)
-        "U14.7",   # LM393 OUT2 — second comparator unused (inputs tied to NTC_REF/GND)
+        "U8.6",    # MT3608B pin 6 is NC (datasheet); its DNF cap C43 was removed 2026-12-06
     ],
     "mcu": [
         "U6.9",    # GPIO4 — spare (the charger interlock is in hardware: Q12/Q13 on the power sheet)
     ],
     "sensors": [
         "U9.7",    # ADS1115 AIN3 unused
-        "D12.3",   # PRTR5V0U2X IO2 unused on 1-Wire clamp
         "U10.5",   # MAX17048 ALRT unused (firmware polls SOC/VCELL each wake)
     ],
     "interfaces": [
@@ -310,6 +337,10 @@ PWR_FLAGS = {
               ("VUSB", 81.28, 205.74), ("VSOLAR", 101.6, 205.74)],
     "sensors": [("+3V3_ADS", 40.64, 205.74)],
 }
+# Added later with Konnect on power.kicad_sch (2026-12-06), with local labels
+# because these nets are sheet-local: #FLG06 on DW_VCC at (121.92, 205.74) and
+# #FLG07 on BATT_N at (142.24, 205.74) -- the DW01A's VCC and GND pins are
+# power inputs that only the (passive) cell drives.
 
 ROOT_UUID = "58c9365f-ec30-52a7-98fc-0e15b15bee29"
 SHEET_UUIDS = {
