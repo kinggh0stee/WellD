@@ -7,7 +7,8 @@ Writes a fresh pcbway_production/ (gitignored; the folder is emptied first):
   welld-gerbers.zip   copper F/In1/In2/B, mask, paste, silkscreen, outline,
                       plated and non-plated Excellon drills with drill maps,
                       job file; all on the board's drill/place origin
-  welld-pos.csv       placement (CPL), both sides, mm, DNP parts excluded
+  welld-pos.csv       placement (CPL), both sides, mm, DNP parts and the
+                      mounting/earth holes (H*) excluded
   pcbway_bom.csv      turnkey BOM from make_pcbway_bom.py
   welld-drc.json      the DRC report the package was checked against
 
@@ -99,6 +100,17 @@ def main():
         if os.path.getsize(p) == 0:
             fail("empty: " + p)
 
+    # Mounting holes and the M4 earth lug (H*) are plated holes with nothing to
+    # place. fab_prep.py flags H5 "exclude from position files", but Update PCB
+    # from Schematic (F8) clears that flag again (the symbol has no such
+    # setting), so the hole lines are dropped here by reference instead of
+    # trusting the board attribute. Raw lines are kept as kicad-cli wrote them.
+    with open(pos, encoding="utf-8", newline="") as f:
+        lines = f.read().splitlines(keepends=True)
+    kept = [l for l in lines if not re.match(r'^"?H\d+"?,', l)]
+    if len(kept) != len(lines):
+        with open(pos, "w", encoding="utf-8", newline="") as f:
+            f.writelines(kept)
     with open(pos, encoding="utf-8") as f:
         prow = list(csv.DictReader(f))
     placed = {r["Ref"] for r in prow}
