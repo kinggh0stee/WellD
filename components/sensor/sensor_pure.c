@@ -2,7 +2,8 @@
  * dependencies — safe to compile and exercise from a host harness.
  *
  * On ESP-IDF, sdkconfig.h supplies CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS
- * and CONFIG_WELLD_SENSOR_MAX_DEPTH_CM. The host test harness provides
+ * and CONFIG_WELLD_SENSOR_MAX_DEPTH_CM (loop 2's range is passed in to
+ * sensor_level_from_mv_range()). The host test harness provides
  * its own sdkconfig.h stub with the same defaults from
  * components/sensor/Kconfig. */
 
@@ -16,10 +17,16 @@
 
 float sensor_level_from_mv(int volt_mv)
 {
-    _Static_assert(CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS > 0,
-                   "shunt resistance must be positive");
     _Static_assert(CONFIG_WELLD_SENSOR_MAX_DEPTH_CM > 0,
                    "max depth must be positive");
+    return sensor_level_from_mv_range(volt_mv, CONFIG_WELLD_SENSOR_MAX_DEPTH_CM);
+}
+
+float sensor_level_from_mv_range(int volt_mv, int max_depth_cm)
+{
+    _Static_assert(CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS > 0,
+                   "shunt resistance must be positive");
+    assert(max_depth_cm > 0);
     /* I (µA) = V (mV) * 1 000 000 / R (mΩ) */
     int current_ua = (int)(((int64_t)volt_mv * 1000000LL) /
                             CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS);
@@ -30,7 +37,7 @@ float sensor_level_from_mv(int volt_mv)
                   (float)(CURRENT_MAX_UA - CURRENT_MIN_UA);
     if (ratio < 0.0f) ratio = 0.0f;
     if (ratio > 1.0f) ratio = 1.0f;
-    return ratio * (CONFIG_WELLD_SENSOR_MAX_DEPTH_CM / 100.0f);
+    return ratio * ((float)max_depth_cm / 100.0f);
 }
 
 float sensor_battery_from_mv(int adc_mv, int divider_ratio_x100)

@@ -268,7 +268,7 @@ def overview(top, B, out):
         (B.pads["J6"]["2"], "b", ["TEMP PROBE (J6)", "DS18B20"]),
         (B.fp["H5"], "b", ["EARTH (H5)", "M4 lug"]),
         (B.pads["J4"]["2"], "b", ["4-20mA IN 1 (J4)", "transducer"]),
-        (B.pads["J5"]["2"], "b", ["4-20mA IN 2 (J5)", "optional, not read yet"]),
+        (B.pads["J5"]["2"], "b", ["4-20mA IN 2 (J5)", "optional: enable LOOP2"]),
     ]
     l0 = v.px(B.edge[0], 0)[0] - 60
     r0 = v.px(B.edge[2], 0)[0] + 60
@@ -313,7 +313,7 @@ def wiring(top, B, out):
         ("H5", "Earth", ["2.5 mm2 / 14 AWG+", "to casing or rod"], [("green/yellow", "earth", None)]),
         ("J4", "Transducer 1", ["2-wire 4-20 mA"],
          [("+V: supply +", "red", "1"), ("SIG: signal -", "black", "2"), ("GND: shield", "grey", "3")]),
-        ("J5", "Transducer 2", ["optional, as J4", "(firmware: not read yet)"],
+        ("J5", "Transducer 2", ["optional, as J4", "(firmware: LOOP2 option)"],
          [("+V: supply +", "red", "1"), ("SIG: signal -", "black", "2"), ("GND: shield", "grey", "3")]),
     ]
     for i, (ref, title, lines, wires) in enumerate(boxes):

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (firmware 1.4.0)
+- **Second 4–20 mA input (J5) read by the firmware.** `CONFIG_WELLD_LOOP2_ENABLED` (default off) reads the transducer on J5 (ADS1115 AIN1) in the same loop-power window as J4, which adds one ≈1.2 ms conversion and no second warm-up, and reports it on Zigbee endpoint 9. The converter publishes it as `water_level_2` (`null` on an open loop, a short or a failed read). It has its own full scale and offset (`CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`, `CONFIG_WELLD_SENSOR2_OFFSET_CM`) and is kept in the store-and-forward buffer like loop 1. It gets no temperature correction (the DS18B20 sits with the J4 transducer) and no rate of change. During a long warm-up, a dead short on either loop switches the shared 16 V supply off and the other loop reports no reading for that wakeup.
+
+### Changed (firmware 1.4.0)
+- `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` now has a range (10–50000 cm), like every other numeric option.
+- The store-and-forward RTC struct gained the loop 2 column (`STORE_MAGIC` 0x574C4407): a backlog held across the OTA reboot into 1.4.0 is discarded once.
+- **Upgrading to 1.4.0:** nothing changes unless you build with `CONFIG_WELLD_LOOP2_ENABLED`; then update the external converter and re-interview the device once so Zigbee2MQTT learns endpoint 9.
+
+### Tools (2026-12-06)
+- `make_fab_outputs.py` drops the mounting holes and the M4 earth lug (H*) from the placement file itself: Update PCB from Schematic clears H5's "exclude from position files" flag, which made the package refuse.
+
 ### Hardware (2026-12-06 — pre-production review)
 - **Bypass capacitors added:** C44 (100 nF) on the USBLC6-2SC6's VBUS pin, as ST's datasheet shows (the nearest VUSB_IN capacitor was behind F2); C45 / C46 (100 nF) on the VCC pins of the D1 / D12 PRTR5V0U2X clamps, whose nearest +3V3 capacitors were 65–79 mm away — D12 carries surge current through R75 / R77 once the gas tubes fire. Each sits on its pin with a via into the inner GND plane.
 - **3D model for the gas tubes:** `hardware/pcb/3dmodels/make_gdt_step.py` writes a simplified TDK T83-A90X (TDK publishes none), assigned to GDT1–GDT4, so the 3D view and STEP export show their ≈9.2 mm height for the case design.

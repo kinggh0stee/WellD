@@ -53,7 +53,7 @@ KiCad 10.0.8 ERC (2026-12-06): **0 errors, 0 warnings**.
 
 Choices from the 2026-11-28 pass, easy to revisit: SW1/SW2 C&K KSC641JLFS (IP67, J-lead); L1 Vishay IFSC1515AHER4R7M01 (Isat ≈2 A); J4–J7/J12 DEGSON 15EDGRC-3.5 pluggable headers (project footprints) with 15EDGKN push-in plugs.
 
-Known firmware gap, not a layout blocker: channel 2 (J5, AIN1) is fully wired but the firmware reads only channel 1.
+Channel 2 (J5, AIN1) is read by firmware ≥ 1.4.0 built with `CONFIG_WELLD_LOOP2_ENABLED` (Zigbee EP9, `water_level_2`).
 
 ## Layout procedure (KiCad 10)
 

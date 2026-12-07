@@ -14,6 +14,8 @@
  *   ep7 = solar charging state (0/1 float) — always reported
  *   ep8 = battery state of charge (%, MAX17048 fuel gauge; -1 = unknown) —
  *         only when CONFIG_WELLD_BATT_REPORT_ENABLED, sent before ep2
+ *   ep9 = water level of loop 2 (m, J5; negative = no reading) — only when
+ *         CONFIG_WELLD_LOOP2_ENABLED
  *
  * store_count > 0 triggers burst-reporting of previously-failed readings
  * from the RTC store-and-forward buffer (up to STORE_ENTRIES).
@@ -28,6 +30,7 @@
  * the coordinator is downloaded before returning; a completed OTA reboots
  * and never returns. */
 bool zigbee_send(float level_m,
+                 float level2_m,
                  float battery_v,
                  float battery_soc_pct,
                  float temperature_c,
@@ -36,6 +39,7 @@ bool zigbee_send(float level_m,
                  bool solar_charging,
                  uint8_t store_count,
                  const float *store_level_m,
+                 const float *store_level2_m,
                  const float *store_battery_v,
                  const float *store_temp_c);
 

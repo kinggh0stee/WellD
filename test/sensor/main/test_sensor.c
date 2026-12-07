@@ -5,6 +5,7 @@
 
 #include "unity.h"
 #include "sensor.h"
+#include "sdkconfig.h"   /* host: test/host/stub_sdkconfig */
 #include <math.h>
 
 #ifndef HOST_BUILD
@@ -66,6 +67,32 @@ static void test_overcurrent_clamped(void)
 {
     /* above 20 mA should clamp to max depth, not exceed it */
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 6.0f, sensor_level_from_mv(2500));
+}
+
+/* Loop 2 has its own full-scale range (CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM). */
+static void test_range_scales_to_its_own_full_scale(void)
+{
+    /* 0-10 m transducer: 12 mA → 5 m, 20 mA → 10 m, 4 mA → 0 m */
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 5.0f, sensor_level_from_mv_range(1200, 1000));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 10.0f, sensor_level_from_mv_range(2000, 1000));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, sensor_level_from_mv_range(400, 1000));
+    /* 0-1 m transducer, quarter scale (8 mA) */
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.25f, sensor_level_from_mv_range(800, 100));
+}
+
+static void test_range_keeps_open_loop_and_clamp(void)
+{
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, sensor_level_from_mv_range(0, 1000));
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, sensor_level_from_mv_range(349, 1000));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 10.0f, sensor_level_from_mv_range(2500, 1000));
+}
+
+static void test_default_range_matches_loop_1(void)
+{
+    for (int mv = 0; mv <= 2600; mv += 50) {
+        TEST_ASSERT_EQUAL_FLOAT(sensor_level_from_mv(mv),
+                                sensor_level_from_mv_range(mv, CONFIG_WELLD_SENSOR_MAX_DEPTH_CM));
+    }
 }
 
 static void test_battery_2x_divider(void)
@@ -244,6 +271,9 @@ static int run_tests(void)
     RUN_TEST(test_midscale);
     RUN_TEST(test_full_scale);
     RUN_TEST(test_overcurrent_clamped);
+    RUN_TEST(test_range_scales_to_its_own_full_scale);
+    RUN_TEST(test_range_keeps_open_loop_and_clamp);
+    RUN_TEST(test_default_range_matches_loop_1);
     RUN_TEST(test_battery_2x_divider);
     RUN_TEST(test_battery_3x_divider);
     RUN_TEST(test_battery_zero_adc);

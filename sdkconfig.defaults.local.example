@@ -3,13 +3,21 @@
 
 # Sensor — set these to match your hardware
 # CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS=100000  # 1–130 Ω (ADS1115 AIN0, ±4.096 V range)
-# CONFIG_WELLD_SENSOR_MAX_DEPTH_CM=600
+# CONFIG_WELLD_SENSOR_MAX_DEPTH_CM=600   # depth at 20 mA, 10–50000 cm
 
 # Level offset — cm added to the reading after scaling (can be negative).
 # E.g. +15 if the transducer sits 15 cm above the well bottom (report depth
 # from the bottom), or -50 if it hangs 50 cm below the outlet pipe you measure from.
 # Persisted in NVS; can also be updated at runtime via sensor_set_offset_cm().
 # CONFIG_WELLD_SENSOR_OFFSET_CM=0
+
+# Second transducer on J5 (ADS1115 AIN1), off by default. When on, it is read
+# with loop 1 and reported on EP9 as water_level_2 (re-interview the device in
+# Zigbee2MQTT once). Its own range and offset (no NVS override, no
+# temperature correction):
+# CONFIG_WELLD_LOOP2_ENABLED=y
+# CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM=600   # 10–50000 cm
+# CONFIG_WELLD_SENSOR2_OFFSET_CM=0        # -600..600 cm
 
 # Battery reporting — Zigbee EP2 (battery volts), on by default. Set to n to
 # drop the endpoint; the battery is still measured internally for the

@@ -33,6 +33,9 @@ const definition = {
         numeric('water_level', ea.STATE)
             .withUnit('m')
             .withDescription('Water level in metres'),
+        numeric('water_level_2', ea.STATE)
+            .withUnit('m')
+            .withDescription('Water level from the second 4-20 mA input (J5), in metres. Only on devices built with CONFIG_WELLD_LOOP2_ENABLED (firmware >= 1.4.0); null when that input has no valid reading.'),
         numeric('battery_voltage', ea.STATE)
             .withUnit('V')
             .withDescription('Battery voltage: the MAX17048 fuel gauge\'s cell voltage when it has a valid reading, otherwise the board\'s battery divider'),

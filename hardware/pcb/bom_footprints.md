@@ -151,7 +151,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | J4 | 4-20mA_1 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH1 loop: LOOP+ / SIG / GND. DEGSON 15EDGRC replaces the Phoenix 1844223 (2026-12-05) on a project footprint drawn from the DEGSON drawing (see *Project library parts*) |
-| J5 | 4-20mA_2 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (not read by firmware yet) |
+| J5 | 4-20mA_2 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal` | 15EDGRC-3.5-03P-14-00A(H) (DEGSON) | C5160226 | CH2 loop (read with firmware option `CONFIG_WELLD_LOOP2_ENABLED`) |
 | D9 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH1 SIG clamp |
 | D10 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH2 SIG clamp |
 | GDT1 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: CH1 LOOP+ and SIG to EARTH; 10 kA (10× 8/20 µs), −40…+125 °C, UL 497B. THT, hand-soldered or PCBWay THT assembly |

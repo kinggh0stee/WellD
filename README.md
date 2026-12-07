@@ -177,8 +177,11 @@ All options have sensible defaults. Only change what differs from your hardware.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS` | `100000` | Loop shunt resistor value in milliohms (100 Ω = `100000`) |
-| `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` | `600` | Full-scale depth at 20 mA, in cm |
+| `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` | `600` | Full-scale depth at 20 mA, in cm (10–50000: 10 cm to 500 m) |
 | `CONFIG_WELLD_SENSOR_OFFSET_CM` | `0` | Level offset in cm applied after conversion (±600). Persisted in NVS; runtime-writable via `sensor_set_offset_cm()` |
+| `CONFIG_WELLD_LOOP2_ENABLED` | `n` | Read the second 4–20 mA input (J5, ADS1115 AIN1) in the same loop-power window and report it on EP9 as `water_level_2`. Leave off when nothing is connected to J5 |
+| `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM` | `600` | Loop 2: full-scale depth at 20 mA, in cm (10–50000). Only with `CONFIG_WELLD_LOOP2_ENABLED` |
+| `CONFIG_WELLD_SENSOR2_OFFSET_CM` | `0` | Loop 2: level offset in cm (±600), build time only. Only with `CONFIG_WELLD_LOOP2_ENABLED` |
 | `CONFIG_WELLD_DS18B20_GPIO` | `7` | GPIO connected to DS18B20 data pin |
 
 ### Battery
@@ -279,6 +282,7 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
 ```
 
 - `water_level` is `null` when the pressure loop reads below 3.5 mA (open circuit / broken wire) or above 21 mA (short circuit / shorted transducer). Trigger a Home Assistant alert on `water_level is null` to catch both fault conditions.
+- `water_level_2` (EP9, firmware ≥ 1.4.0) is the second transducer on J5, published only by devices built with `CONFIG_WELLD_LOOP2_ENABLED`, with its own range and offset (`CONFIG_WELLD_SENSOR2_*`) and the same `null` rule. It is stored and burst-reported after an outage like `water_level`, but has no temperature correction (the DS18B20 sits with the J4 transducer; the correction is below 0.1 % in well water) and no rate of change.
 - `water_level_rate` is signed cm/h. Positive = recovering, negative = drawing down. Omitted on the first valid wakeup after a cold boot and during open-loop cycles.
 - `temperature` is omitted when the DS18B20 is not detected.
 - `battery_voltage` (EP2) is the MAX17048 fuel gauge's cell voltage, or — when the gauge has no valid reading — the ADS1115 AIN2 voltage divider (R7/R8 100 kΩ / 100 kΩ, switched high-side by Q5 under GPIO15 control).
@@ -296,6 +300,7 @@ The Z2M–Home Assistant integration auto-creates these entities:
 | Entity | Unit / values |
 |--------|---------------|
 | `sensor.<name>_water_level` | m |
+| `sensor.<name>_water_level_2` | m — only with `CONFIG_WELLD_LOOP2_ENABLED` |
 | `sensor.<name>_water_level_rate` | cm/h |
 | `sensor.<name>_temperature` | °C |
 | `sensor.<name>_battery_voltage` | V |
@@ -344,6 +349,8 @@ cp welld-v1.0.2.zigbee /opt/zigbee2mqtt/data/ota/
 ```
 
 List the file in a local OTA override index (`ota: zigbee_ota_override_index_location:` in Zigbee2MQTT's `configuration.yaml` — see the Zigbee2MQTT OTA documentation for the index format), then request the update for the device in the frontend. The device sends a Query Next Image request on every wakeup (a sleepy device can't be reached by an Image Notify), so the download starts on its next wakeup after the request; it arrives in ≤ 128-byte blocks — expect many minutes for a ~650 KB image — and the device reboots into the new firmware.
+
+> **Upgrading to 1.4.0:** nothing changes unless you build with `CONFIG_WELLD_LOOP2_ENABLED` for a second transducer on J5. That adds endpoint 9: update the external converter and re-interview the device once (Z2M frontend → device → *Reconfigure/Interview*) so `water_level_2` appears. The store-and-forward buffer's RTC layout changed, so a backlog held across the OTA reboot is discarded once.
 
 > **Upgrading to 1.3.0:** the fuel-gauge state of charge arrives on a new endpoint (EP8). If `battery` keeps showing the voltage-derived percentage after the OTA on a board with the gauge, re-interview the device (Z2M frontend → device → *Reconfigure/Interview*) so Zigbee2MQTT learns the new endpoint, and update the external converter at the same time.
 

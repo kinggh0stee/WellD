@@ -74,7 +74,7 @@ Strip about 8 mm, push the wire straight into the plug (press the release slot w
 | **SPARE (J7)** | 3V3 SIG GND | Optional extra sensor on GPIO3: supply (max 5 mA), signal, ground. Leave it unplugged if unused |
 | **TEMP PROBE (J6)** | 3V3 DQ GND | DS18B20: red → 3V3, yellow or white (data) → DQ, black → GND. Colours vary between suppliers: check yours |
 | **4-20mA IN 1 (J4)** | +V SIG GND | Transducer **+** (supply) → +V, transducer **−** (signal) → SIG, cable shield → GND |
-| **4-20mA IN 2 (J5)** | +V SIG GND | A second transducer, wired the same way (the firmware does not read it yet) |
+| **4-20mA IN 2 (J5)** | +V SIG GND | A second transducer, wired the same way. Read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (firmware ≥ 1.4.0; set its range with `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`); it appears in Zigbee2MQTT as `water_level_2` after one re-interview |
 
 - **The transducer's vent tube** (inside its cable) must end in free air, dry: inside the case behind a breather, or in the manufacturer's vent cap. A blocked or wet vent makes the reading drift with the weather.
 - Hang the transducer and the probe at the bottom of the water column, clear of the pump intake. Note how far the transducer sits from the reference point you want (the well bottom, or the pump outlet): you'll need it for the offset in section 8.

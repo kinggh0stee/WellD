@@ -30,9 +30,11 @@ function optionMv(value, fallback) {
     return Number.isFinite(n) ? n : fallback;
 }
 
-/* Endpoint 1: water level in metres. Negative present_value means the
-   transducer loop is open — surface this to HA as null so the entity goes
-   unavailable rather than reading "0 m". */
+/* Endpoints 1 and 9: water level in metres (EP9 = the second 4-20 mA input,
+   J5, firmware >= 1.4.0 built with CONFIG_WELLD_LOOP2_ENABLED). Negative
+   present_value means no reading (open loop, short or failed read) — surface
+   this to HA as null so the entity goes unavailable rather than reading
+   "0 m". */
 function convertLevel(presentValue) {
     const value = finitePresentValue(presentValue);
     if (value === undefined) return undefined;
@@ -138,6 +140,11 @@ function convertAnalogInput(msg) {
         const level = convertLevel(msg.data.presentValue);
         if (level === undefined) return undefined;
         return {water_level: level};
+    }
+    if (ep === 9) {
+        const level = convertLevel(msg.data.presentValue);
+        if (level === undefined) return undefined;
+        return {water_level_2: level};
     }
     const now = typeof msg.now === 'number' ? msg.now : Date.now();
     if (ep === 2) {
