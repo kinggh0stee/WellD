@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (enclosure, 2026-12-07)
+- **3D-printed case** (`hardware/case/`): a sealed ASA enclosure designed in OpenSCAD, with print-ready STLs, print settings, a hardware list and assembly steps. Six cable glands in the bottom wall, an M20 split gland in the left wall for a USB-C cable that stays plugged into J13, an ePTFE breather vent, the antenna's SMA bulkhead on top, a silicone-cord lid seal with hard stops, a captive M4 nut under the earth lug and four ears for screws or hose clamps. A fit check renders it against the board's own 3D export; it is clean.
+
 ### Added (firmware 1.4.0)
 - **Second 4–20 mA input (J5) read by the firmware.** `CONFIG_WELLD_LOOP2_ENABLED` (default off) reads the transducer on J5 (ADS1115 AIN1) in the same loop-power window as J4, which adds one ≈1.2 ms conversion and no second warm-up, and reports it on Zigbee endpoint 9. The converter publishes it as `water_level_2` (`null` on an open loop, a short or a failed read). It has its own full scale and offset (`CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`, `CONFIG_WELLD_SENSOR2_OFFSET_CM`) and is kept in the store-and-forward buffer like loop 1. It gets no temperature correction (the DS18B20 sits with the J4 transducer) and no rate of change. During a long warm-up, a dead short on either loop switches the shared 16 V supply off and the other loop reports no reading for that wakeup.
 

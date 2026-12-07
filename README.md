@@ -127,10 +127,19 @@ R31 (10 kΩ, 0402) connects D5's gate to GND. R31 holds Vgs = −Vbat so the MOS
 
 ### Enclosure
 
-The 3D-printed case is designed next (`hardware/case/`, OpenSCAD), around the frozen board. What it has to carry is fixed — see [`docs/installation.md`](docs/installation.md) and the mounting drawing [`docs/install/mounting.png`](docs/install/mounting.png):
+The case is in [`hardware/case/`](hardware/case/README.md): a sealed, 3D-printed ASA box designed in OpenSCAD (`welld_case.scad`), with print-ready STLs, print settings, the hardware list and the assembly steps. A fit check renders it against the board's own 3D export.
+
+![The WellD case](hardware/case/img/closed.png)
+
+- **Size:** base 211 × 185 × 38 mm including its four mounting ears (screws or hose clamps); lid 184 × 188 mm. Mount it with the glands facing down.
+- **Openings:** six glands in the bottom wall (solar, spare, probe, earth wire, loop 1, loop 2); a split gland in the left wall for a USB-C cable that stays plugged into J13; an ePTFE breather vent; the antenna's SMA bulkhead in the top wall.
+- **Seal:** 2 mm silicone cord in the lid, eight M3 screws into heat-set inserts outside the seal, and hard stops so the cord can't be over-squeezed.
+- **Inside:** the board on four M3 standoffs, a captive M4 nut under the earth lug (H5), and pads on the lid that keep the 18650 in its holder.
+
+What the board gives the case (mounting drawing [`docs/install/mounting.png`](docs/install/mounting.png)):
 
 - **Board:** 115 × 116 × 1.6 mm, all parts on top; tallest is the 18650 holder with its cell, ≈21 mm. Four M3 holes (H1 (4, 4), H2 (111, 4), H3 (4, 112), H4 (111, 64) mm from the bottom-left corner).
-- **Openings:** cable glands in the bottom wall for the five pluggable terminals and the earth wire; USB-C (J13) on the left wall at 102 mm up; an SMA bulkhead for the antenna in the top wall, near the U.FL socket at (94.2, 110.4).
+- **Connectors:** the five pluggable terminals and the earth lug along the bottom edge; USB-C (J13) on the left edge, 102 mm up; the antenna's U.FL socket at (94.2, 110.4).
 - **No battery bay:** the single 18650 lives in the on-board holder (BT1); the lid has to clear it and let it be swapped.
 - **Reachable with the lid off:** TP13 / TP4 (factory reset), the RESET and BOOT buttons and the J10 PROG header in the top-right corner.
 
@@ -474,7 +483,7 @@ components/zigbee/       esp-zigbee-lib wrapper, OTA client, BDB commissioning t
 components/welld_core/   pure helpers (rate-of-change, adaptive sleep, ZCL encoding)
 zigbee2mqtt/welld.js     external converter for Zigbee2MQTT
 hardware/pcb/            KiCad 10 project: schematic, BOM, layout rules, check scripts (start at hardware/pcb/README.md)
-hardware/case/           (planned) OpenSCAD enclosure — not created yet; designed after board layout
+hardware/case/           OpenSCAD enclosure, print-ready STLs and its fit check (start at hardware/case/README.md)
 test/sensor/             on-device Unity tests (1-Wire, NVS round-trips)
 test/welld_core/         on-device Unity tests (rate, sleep, ZCL helpers)
 test/host/               host CMake test project — no ESP-IDF required

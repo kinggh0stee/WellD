@@ -14,6 +14,7 @@
 | Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
 | 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
 | Antenna pigtail + antenna | 1 + 1 | U.FL (IPX) → SMA-jack bulkhead pigtail (≈100–150 mm, 1.13 mm cable) + 2.4 GHz SMA antenna | Plugs into U6's U.FL socket; the bulkhead goes through the case wall. Not needed if a board is built with the internal-antenna MINI-1 |
+| Enclosure | 1 | 3D-printed WellD case and its hardware | Print files, cable glands, the USB split gland, breather vent, inserts, screws and seal cord: `hardware/case/README.md` |
 
 ## Project library parts (`WellD.pretty`, `welld.kicad_sym`)
 

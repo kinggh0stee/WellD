@@ -15,11 +15,11 @@ The PCBWay order is the assembled board only. Everything below is bought separat
 | Field plug, 2-pole | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440) | For J12 (solar) |
 | Antenna pigtail | 1 | U.FL (IPEX MHF1) to **SMA** female bulkhead, 1.13 mm cable, 100–150 mm | Check SMA vs RP-SMA: the pigtail and the antenna must match |
 | Antenna | 1 | 2.4 GHz, SMA male, 2–5 dBi | Outside the case, vertical, clear of the metal casing if possible |
-| Level transducer | 1 or 2 | Submersible 4–20 mA, **2-wire**, supply range including 12 V (9–36 V types are ideal), **vented cable** | Pick the range to cover the deepest water column you expect; you enter it in the firmware (section 8). The board reads input 1 (J4) today; input 2 (J5) is wired but the firmware doesn't read it yet |
+| Level transducer | 1 or 2 | Submersible 4–20 mA, **2-wire**, supply range including 12 V (9–36 V types are ideal), **vented cable** | Pick the range to cover the deepest water column you expect; you enter it in the firmware (section 8). Input 2 (J5) is read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (see the J5 wiring row below) |
 | Temperature probe | 1 | DS18B20 waterproof probe, 3-wire, 5 m cable | Hangs down the well beside the transducer (used for the water-density correction) |
 | Solar panel | 1 | **6 V** nominal, 3–6 W, open-circuit voltage **≤ 10 V** | A "12 V" panel (Voc ≈ 21 V) would destroy the input protection |
 | Earth wire | 1 | Green/yellow, ≥ 2.5 mm² (14 AWG), M4 ring lug, clamp for the casing or a ground rod | Bonds the surge protection to earth (section 5) |
-| Case | 1 | The 3D-printed WellD case (being designed in `hardware/case/`), cable glands for each cable, M3 screws and standoffs | Plastic around the antenna end; glands in the bottom wall |
+| Case | 1 | The 3D-printed WellD case: print files and its full hardware list (cable glands, the USB split gland, breather vent, heat-set inserts, screws, seal cord) in [`hardware/case/`](../hardware/case/README.md) | ASA. Glands in the bottom wall, USB in the left wall, antenna on top |
 
 Tools: a small flat screwdriver (to release the push-in plugs), a multimeter, a USB-C data cable and a computer with ESP-IDF v6.0.1 (see the main [README](../README.md#quickstart)).
 
@@ -34,14 +34,19 @@ Tools: a small flat screwdriver (to release the push-in plugs), a multimeter, a 
 
 ![The module corner: antenna socket, buttons, PROG header, jumpers](install/corner.png)
 
-## 3. Mount the board
+## 3. Mount the board in the case
+
+![The WellD case with the lid off: the cable chamber below the board, the USB column on the left](../hardware/case/img/open.png)
+
+The board goes in the 3D-printed WellD case. Print it and fit its glands, vent, inserts and antenna bulkhead as [`hardware/case/README.md`](../hardware/case/README.md) describes, then:
+
+1. Drop the M4 nut into the pocket on top of the earth pillar (under H5) **before** the board goes in.
+2. Screw the board onto its four standoffs: M3 × 6 with washers through H1–H4.
+3. Mount the case on a wall, a post or the well casing (screws or stainless hose clamps through the four ears) with the **glands facing down**, so water runs off them instead of into them.
 
 ![Mounting drawing: holes, earth lug, connector and USB-C positions](install/mounting.png)
 
-- Four M3 holes: H1 (4, 4), H2 (111, 4), H3 (4, 112) and H4 (111, 64) mm, measured from the bottom-left corner. Use standoffs of at least 5 mm so nothing under the board touches the case.
-- Mount the case with the **cable edge facing down**, so water runs off the glands instead of into them.
-- Leave room above the board: the 18650 holder with its cell stands about 21 mm tall, and the cell has to come out again.
-- Keep metal away from the top-right corner, where the antenna pigtail leaves the module.
+For an enclosure of your own: four M3 holes at H1 (4, 4), H2 (111, 4), H3 (4, 112) and H4 (111, 64) mm from the board's bottom-left corner, standoffs of at least 5 mm, about 21 mm of room above the board for the cell in its holder (and to take it out again), and no metal near the top-right corner, where the antenna pigtail leaves the module.
 
 ## 4. Fit the cell
 
@@ -84,7 +89,7 @@ Strip about 8 mm, push the wire straight into the plug (press the release slot w
 
 ## 7. Flash the firmware
 
-Over **USB-C** (the module's native USB):
+Over **USB-C** (the module's native USB). In the case the cable stays plugged into J13 and leaves through the split gland in the left wall, so charging, flashing and the console all work with the lid closed:
 
 ```bash
 idf.py set-target esp32c6
@@ -94,7 +99,7 @@ idf.py build
 idf.py -p COM5 flash monitor     # Windows: COMx; Linux: /dev/ttyACM0
 ```
 
-The device sleeps most of the time, and while it sleeps its USB port disappears. If flashing can't connect, put it in download mode first: **hold BOOT, press and release RESET, then release BOOT**, and flash again. Press RESET afterwards to start the new firmware.
+The device sleeps most of the time, and while it sleeps its USB port disappears. If flashing can't connect, put it in download mode first (lid off): **hold BOOT, press and release RESET, then release BOOT**, and flash again. Press RESET afterwards to start the new firmware.
 
 Over the **PROG header (J10, 1.27 mm pitch)**, with a 3.3 V USB-serial adapter: TX → adapter RX, RX → adapter TX, GND → GND, and BOOT / EN to the adapter's DTR / RTS if it supports auto-reset (otherwise use the buttons as above). **Leave the 3V3 pin unconnected while a cell is in** — the board makes its own 3.3 V. The UART jumpers SJ4 / SJ5 are closed from the factory.
 
@@ -122,7 +127,7 @@ After that the device wakes every few minutes, reports and sleeps. It keeps its 
 
 ## 10. Check the installation
 
-Close the case with everything in its final place, then watch a few reports in Zigbee2MQTT:
+Close the case with everything in its final place (silica-gel pack in, the eight lid screws tightened in a cross pattern until the lid's pads touch the bosses), then watch a few reports in Zigbee2MQTT:
 
 | Value | Healthy | If not |
 |-------|---------|--------|
@@ -174,4 +179,4 @@ The whole board draws about 30 µA between readings.
 
 - **Firmware updates** come over Zigbee (OTA): see [OTA firmware updates](../README.md#ota-firmware-updates). The device fetches an offered image at its next wakeup; a broken image rolls itself back.
 - **Cell swap:** a cell lasts for years with solar charging. Swap it like for like (Li-ion 18650); the device keeps its settings and network membership.
-- **Yearly check:** cable glands tight, vent tube dry, earth clamp bright and tight, antenna connection tight.
+- **Yearly check:** cable glands tight, breather vent clear, transducer vent tube dry, silica-gel pack replaced (or dried in an oven), lid seal undamaged, earth clamp bright and tight, antenna connection tight.

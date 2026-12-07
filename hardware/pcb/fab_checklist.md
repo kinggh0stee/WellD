@@ -69,6 +69,11 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 - With SJ2 open: J5 LOOP+ ≈0 V while VLOOP is on (channel 2 isolated) — leave J5 LOOP+ unconnected in that state
 - D9, D10, D11, D13, D18, D20 are unidirectional parts drawn with the generic TVS symbol: polarity comes only from the D_SMA pad 1 = cathode (band) convention, so check every SMAJ orientation at assembly (a reversed D18/D20 is a limited LOOP+→GND short that reads as an open loop)
 
-## 5. Enclosure (after layout freezes the outline)
+## 5. Enclosure
 
-`hardware/case/` does not exist yet. The case consumes the final outline, connector and mounting-hole positions, TP13 access and ≈19–21 mm of clearance over the top-side 18650 carrier. Around the antenna it must be plastic, with no metal parts, screws or labels with foil within ≈15 mm. It also gets the planned hole for an external antenna: an SMA bulkhead position reachable by a U.FL pigtail from the module, plugged when the standard build uses the on-module antenna.
+The case is `hardware/case/` (start at its README). Its fit check against the board's 3D export is clean (2026-12-07). With the first boards and prints:
+
+- [ ] Measure the three vendor-dependent items in the case README (cell height in its holder, USB-C plug length, the split gland's lock nut) and change the model if any is larger
+- [ ] The board drops onto the standoffs without pushing; the field plugs, the USB-C plug and the cell go in and out with the lid off
+- [ ] Hose test with the board out and every gland plugged: no water inside
+- [ ] Bench check #14 (radio) with the lid closed and the antenna on its bulkhead
