@@ -112,7 +112,7 @@ Print the base on its back and the lid on its outer face, as the STLs lie. The t
 | M4 × 10 screw, A4 stainless, plus a spring washer | 1 | Earth ring lug on H5 |
 | Silicone cord, 2.0 mm solid (O-ring cord) | 0.7 m | Lid seal; buy 1 m |
 | Cable glands, nylon IP68, M16×1.5 (cable 4–8 mm) | 3 | SOLAR, LOOP 1, LOOP 2; with their sealing washers |
-| Cable glands, nylon IP68, M12×1.5 (cable 3–6.5 mm) | 3 | SPARE, PROBE, EARTH |
+| Cable glands, nylon IP68, M12×1.5 (cable 3–6.5 mm) | 3 | SPARE, PROBE, EARTH. Come with the PCBWay order (BOM line SHIP5, HIWA M12*1.5, LCSC C128868) |
 | Split cable gland, M20×1.5, IP67, for pre-terminated cables (e.g. PFLITSCH UNI Split Gland M20, polycarbonate), with the split seal insert for your USB-C cable's diameter | 1 | USB. Body, seal and dome nut all open, so it closes around a cable whose plugs are already on; no ordinary gland lets a USB-C plug through |
 | Blanking plugs, M12×1.5 / M16×1.5 / M20×1.5 | as needed | For SPARE, LOOP 2 or USB when nothing goes through them |
 | Breather vent, M12×1.5, ePTFE membrane, IP68 (e.g. GORE PolyVent M12) | 1 | Right wall. Lets the case breathe without letting water in, and stops condensation pumping in |

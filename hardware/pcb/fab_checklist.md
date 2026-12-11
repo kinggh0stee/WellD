@@ -38,7 +38,8 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 - [x] Export the BOM and placement (CPL) files with DNP parts excluded (`make_fab_outputs.py` checks this; first package 2026-12-06: 152 parts + 3 fiducials, matching the BOM), then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT4 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
-- [ ] Off-board items: DEGSON field plugs, the 18650 cell, the U.FL → SMA bulkhead pigtail and the 2.4 GHz antenna (BOM → *Not on the board*)
+- [ ] Loose items (BOM lines SHIP1–SHIP5: field plugs, antenna pigtail, antenna, three M12 glands): confirm in the quote that PCBWay buys them and ships them loose with the boards, and that the pigtail is an SMA-female bulkhead and the antenna SMA-male, both standard polarity. If they decline, order the same LCSC numbers from LCSC
+- [ ] Off-board items still to buy: the 18650 cell and the case hardware that LCSC does not carry (BOM → *Not on the board*; `hardware/case/README.md`)
 
 ## 4. First-article bench checks (before sealing the enclosure)
 
