@@ -53,7 +53,7 @@ For an enclosure of your own: four M3 holes at H1 (4, 4), H2 (111, 4), H3 (4, 11
 ![18650 holder: + end on the left, flat − end on the right](install/battery.png)
 
 1. Put the **positive cap (+) at the left end** of the holder, the flat base (−) at the right end. The silkscreen marks both ends outside the holder.
-2. The board powers up as soon as the cell is in; there is no power switch. A cell put in backwards is blocked by the reverse-polarity FET (D5) and nothing happens.
+2. The board powers up as soon as the cell is in; there is no power switch. A cell put in backwards is blocked by the reverse-polarity FET (D5): nothing powers up and nothing is damaged, but take it out again straight away — the protection circuit draws about 30 mA from a reversed cell.
 3. If nothing happens with the cell the right way round, plug in USB-C for a few seconds: like most 18650 protection circuits, the DW01A can wake up in its "disconnected" state and a charger releases it.
 
 The board charges the cell from USB-C (≈580 mA) and from the solar panel (500 mA, between about +2 and +44 °C). The two chargers never run together: solar has priority.

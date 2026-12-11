@@ -14169,7 +14169,7 @@
 				)
 			)
 		)
-		(property "Value" "AO3407A"
+		(property "Value" "AO3401A"
 			(at 375.92 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14212,7 +14212,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15155"
+		(property "LCSC" "C15127"
 			(at 144.78 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -16010,7 +16010,7 @@
 				)
 			)
 		)
-		(property "Value" "SMAJ5.0A"
+		(property "Value" "SMAJ5.0CA"
 			(at 242.57 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16053,7 +16053,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C98802"
+		(property "LCSC" "C123776"
 			(at 11.43 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -17645,7 +17645,7 @@
 				)
 			)
 		)
-		(property "Value" "AO3407A"
+		(property "Value" "AO3401A"
 			(at 74.93 228.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17688,7 +17688,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15155"
+		(property "LCSC" "C15127"
 			(at -92.71 82.28 0)
 			(hide yes)
 			(show_name no)

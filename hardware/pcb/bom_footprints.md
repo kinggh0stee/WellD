@@ -37,9 +37,9 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R_DW1 | 100R | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A VCC filter |
 | C38 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | DW01A VCC filter (to BATT_N) |
 | R58 | 1k | `Resistor_SMD:R_0402_1005Metric` | — | generic | DW01A CS series resistor to system GND |
-| D5 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Reverse-polarity P-FET on cell+ (gate held low by R31) — blocks a reversed cell |
+| D5 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | Reverse-polarity P-FET on cell+ (gate held low by R31) — blocks a reversed cell. Logic-level part (#27): V_GS(th) −0.5…−1.3 V, R_DS(on) ≤ 85 mΩ guaranteed at −2.5 V, so it is fully on down to the 3.0 V cell cut-off (the AO3407A it replaced has a −2.4 V worst-case threshold and no R_DS(on) figure below −4.5 V). Same SOT-23 pinout, symbol `welld:AO3407` |
 | R31 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | D5 gate pull-down |
-| D13 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | Cell+ TVS: 5 V standoff clears 4.2 V; forward diode clamps negative transients |
+| D13 | SMAJ5.0CA | `Diode_SMD:D_SMA` | SMAJ5.0CA-TR (ST) | C123776 | Cell+ TVS, **bidirectional** (#27): 5 V standoff clears 4.2 V in both directions, so a cell inserted backwards cannot forward-bias it (the unidirectional SMAJ5.0A sat across the holder ahead of D5 and would have conducted). Keep the ST part: ≤ 20 µA at 5 V, where other brands' SMAJ5.0CA allow 800 µA — it sits across the cell in sleep |
 
 ## USB-C charging (TP4056)
 
@@ -80,7 +80,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C17 | 10uF 50V | `Capacitor_SMD:C_1206_3216Metric` | — | generic | CN3791 VCC filter (X7R) |
 | C21 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | HF bypass at CN3791 VCC |
 | U7 | CN3791 | `Package_SO:SSOP-10_3.9x4.9mm_P1.00mm` | CN3791 (Consonance) | C154992 | 1S MPPT buck charge **controller** (external P-FET), fixed 4.2 V CV, MPPT ref 1.205 V, 300 kHz |
-| Q14 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Buck high-side P-FET — the part already used for D5/Q3/Q5/Q12 (symbol `welld:AO3407`, same G=1/S=2/D=3 pins and pin positions as the old `welld:SI2319CDS`). 30 V V_DS vs ≤ 10 V VSOLAR (17 V TVS clamp); ±20 V V_GS vs the CN3791's 8 V gate clamp; 48 mΩ @ 10 V and 16 nC vs the SI2319CDS's 21 nC. Was Vishay SI2319CDS-T1-GE3 (C146287, $1.12, second source gone) — cost-down 2026-12-05; bench-check the CN3791 switching waveform |
+| Q14 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | Buck high-side P-FET — the part already used for Q5/Q12 (and, until #27, D5/Q3 — symbol `welld:AO3407`, same G=1/S=2/D=3 pins and pin positions as the old `welld:SI2319CDS`). 30 V V_DS vs ≤ 10 V VSOLAR (17 V TVS clamp); ±20 V V_GS vs the CN3791's 8 V gate clamp; 48 mΩ @ 10 V and 16 nC vs the SI2319CDS's 21 nC. Was Vishay SI2319CDS-T1-GE3 (C146287, $1.12, second source gone) — cost-down 2026-12-05; bench-check the CN3791 switching waveform |
 | R62 | 300k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q14 gate–source pull-off |
 | D16 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Series diode after Q14 — blocks night back-feed |
 | D21 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Freewheel diode (GND → SOLAR_FW) |
@@ -134,7 +134,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | U8 | MT3608B | `Package_TO_SOT_SMD:SOT-23-6` | MT3608B (Aerosemi) | C19189893 | 16 V async boost, GPIO5-gated; FB 0.6 V, 4 A switch limit |
 | L1 | 4.7uH | `Inductor_SMD:L_Vishay_IFSC-1515AH_4x4x1.8mm` | IFSC1515AHER4R7M01 (Vishay) | C844955 | 4.7 µH, Isat ≈2 A (≥ 1 A required: ≈0.9 A peak with both loops in current limit), DCR 90 mΩ |
 | D15 | SS34 | `Diode_SMD:D_SMA` | SS34 (MDD) | C8678 | Boost rectifier SW → VLOOP |
-| Q3 | AO3407A | `Package_TO_SOT_SMD:SOT-23` | AO3407A (AOS) | C15155 | VLOOP input disconnect (VBAT → L1) — stops sleep leakage into the loop terminals |
+| Q3 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | VLOOP input disconnect (VBAT → L1) — stops sleep leakage into the loop terminals. Logic-level part like D5 (#27): carries the boost's ≈0.9 A inductor peaks with V_GS = −VBAT |
 | Q4 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Q3 gate driver (VBOOST_EN) |
 | R29 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate pull-up (off by default) |
 | R27 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | VBOOST_EN pull-down (GPIO5 floats in deep sleep) |
@@ -320,7 +320,7 @@ The three accepted swaps below were applied to the schematic on 2026-12-05 (netl
 
 | Refs | Was (Extended) | Basic part | Check |
 |------|----------------|-----------------|-------|
-| D5, Q3, Q5, Q12 | AO3407A (C15155) | ~~AO3401A (AOS, C15127)~~ — **rejected** | Same pinout and 30 V, and fine in normal operation (gates swing ≤ 4.2 V). But its V_GS max is ±12 V (AO3407A ±20 V), and D5 (gate at GND) — like Q3/Q5 when on — sees V_GS = −VBAT: D13 (SMAJ5.0A) clamps cell+ at up to 13.4 V at its rated 8/20 µs surge. Only Q12 (on +3V3) could take it, which still leaves AO3407A on the BOM, so the swap saves no fee |
+| D5, Q3 | AO3407A (C15155) | **AO3401A (AOS, C15127, Basic) — adopted 2026-12-11 (#27)** | First rejected as a cost swap because its V_GS max is ±12 V (AO3407A ±20 V) and D13's clamp reaches 13.4 V at its rated 174 A 8/20 µs surge. Reviewed again for gate drive: both FETs are driven with V_GS = −VBAT only (3.0–4.2 V), where the AO3407A (V_GS(th) max −2.4 V, R_DS(on) specified only at −4.5 V and −10 V) has ≈0.6–0.8 V of worst-case overdrive at a low cell; the AO3401A is specified at −2.5 V (≤ 85 mΩ). The ±12 V limit holds: no cable reaches VBAT_RAW, and D13 clamps at ≤ 9.2 V even at its full 43.5 A 10/1000 µs rating. Q5, Q12 (µA loads) and Q14 (8 V gate drive from the CN3791) stay AO3407A |
 | Q9, Q11 | MMBT3906LT1G (C53444) | MMBT5401 (CJ, C8326, 983 k) | Same B=1, E=2, C=3 order. 150 V V_CEO — far more margin than the 40 V MMBT3906 on the 16.7 V VLOOP. The limit current is set by V_BE across R52/R54: simulated with the MMBT5401 model it is ≈26–36 mA with 20 Ω R52/R54 (≈24–32 mA with the 22 Ω they had until 2026-12-11; ≈27–35 mA with the MMBT3906); confirm on the bench |
 | FB1 | BLM18KG601SN1D (C85833) | GZ1608D601TF (Sunlord, C1002, 1.14 M) | 600 Ω @ 100 MHz, 0603. Rated 200 mA / 450 mΩ vs 1.3 A / 150 mΩ — U9 draws < 1 mA, so the drop is negligible |
 | D6 | MBRS140T3G (C133091, SMB) | SS34 (C8678 — already on the board) | Needs a footprint change `D_SMB` → `D_SMA` (no layout yet, so cheap). 3 A / 40 V; reverse leakage at ≤ 4.2 V of night back-feed is in the µA range at room temperature, comparable to the MBRS140 |

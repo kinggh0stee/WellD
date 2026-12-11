@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-11 — design change #27, pre-production review)
+- **Battery TVS D13 is now bidirectional: SMAJ5.0A → SMAJ5.0CA-TR** (ST, C123776, same footprint). D13 sits across the holder ahead of the reverse-polarity FET, so the unidirectional part was forward-biased by a cell inserted backwards and, through the protection FETs, shorted it. A reversed cell now draws about 30 mA and nothing else happens.
+- **D5 (reverse-polarity FET) and Q3 (boost input switch): AO3407A → AO3401A** (AOS, C15127, same SOT-23 pinout). Both are driven with only the cell voltage on the gate; the AO3401A is specified at −2.5 V (≤ 85 mΩ), the AO3407A only from −4.5 V with a threshold of up to −2.4 V. Q5, Q12 and Q14 stay AO3407A.
+- **J6/J7 terminal-to-GDT traces widened 0.5 → 1.0 mm**, matching J4/J5.
+- Sleep-current budget corrected: it now includes the reverse leakage of the solar stage's two Schottky diodes (D16, D21) — expect ≈30–50 µA at room temperature rather than 27–32 µA, more in a hot enclosure. README's AO3407A threshold figure (−1.5 V; the datasheet says −2.4 V max) is gone with the part.
+- Full review otherwise clean: ERC, DRC (0 errors, 0 unconnected), netlist and footprint checks, every IC pinout against its datasheet, BOM against the parts database (all in stock), stackup (4 layers, 1.6 mm, ENIG).
+
 ### Hardware (2026-12-11 — design change #26)
 - **Loop current limiter sense resistors R52/R54 22 Ω → 20 Ω** (UNI-ROYAL 0603WAF200JT5E, C22950, in the PCBWay BOM). With the fitted MMBT5401 clamp the 22 Ω limit fell below 25 mA from about +70 °C, so with a raised `CONFIG_WELLD_VLOOP_SETTLE_MS` a hot short was held at the limit for the whole warm-up instead of being cut after 10 ms. Re-simulated: ≈26–36 mA over −20…+85 °C (≈32 mA at 25 °C, 26 mA at 85 °C), so the early cut works at every temperature; the limiter drops 0.46 V at 20 mA (was 0.50 V). Short detection (> 21 mA) and the ADC input protection are unaffected. Value change only — same footprint, no routing change.
 
