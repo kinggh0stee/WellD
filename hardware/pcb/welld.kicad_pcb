@@ -16846,7 +16846,7 @@
 				)
 			)
 		)
-		(property "Value" "22R"
+		(property "Value" "20R"
 			(at 0 1.43 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -41061,7 +41061,7 @@
 				)
 			)
 		)
-		(property "Value" "22R"
+		(property "Value" "20R"
 			(at 0 1.43 270)
 			(unlocked yes)
 			(layer "F.SilkS")

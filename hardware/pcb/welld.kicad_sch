@@ -13,8 +13,7 @@
 	(lib_symbols)
 	(wire
 		(pts
-			(xy 177.8 330.2)
-			(xy 175.26 330.2)
+			(xy 175.26 330.2) (xy 208.28 330.2)
 		)
 		(stroke
 			(width 0)
@@ -24,8 +23,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 57.15)
-			(xy 154.94 57.15)
+			(xy 152.4 57.15) (xy 154.94 57.15)
 		)
 		(stroke
 			(width 0)
@@ -35,8 +33,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 25.4)
-			(xy 175.26 25.4)
+			(xy 175.26 25.4) (xy 208.28 25.4)
 		)
 		(stroke
 			(width 0)
@@ -46,8 +43,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 273.05)
-			(xy 154.94 273.05)
+			(xy 152.4 273.05) (xy 154.94 273.05)
 		)
 		(stroke
 			(width 0)
@@ -57,8 +53,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 285.75)
-			(xy 154.94 285.75)
+			(xy 152.4 285.75) (xy 154.94 285.75)
 		)
 		(stroke
 			(width 0)
@@ -68,8 +63,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 82.55)
-			(xy 175.26 82.55)
+			(xy 175.26 82.55) (xy 208.28 82.55)
 		)
 		(stroke
 			(width 0)
@@ -79,8 +73,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 298.45)
-			(xy 175.26 298.45)
+			(xy 175.26 298.45) (xy 208.28 298.45)
 		)
 		(stroke
 			(width 0)
@@ -90,8 +83,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 63.5)
-			(xy 175.26 63.5)
+			(xy 175.26 63.5) (xy 208.28 63.5)
 		)
 		(stroke
 			(width 0)
@@ -101,8 +93,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 260.35)
-			(xy 154.94 260.35)
+			(xy 152.4 260.35) (xy 154.94 260.35)
 		)
 		(stroke
 			(width 0)
@@ -112,8 +103,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 304.8)
-			(xy 175.26 304.8)
+			(xy 175.26 304.8) (xy 208.28 304.8)
 		)
 		(stroke
 			(width 0)
@@ -123,8 +113,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 254)
-			(xy 154.94 254)
+			(xy 152.4 254) (xy 154.94 254)
 		)
 		(stroke
 			(width 0)
@@ -134,8 +123,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 44.45)
-			(xy 154.94 44.45)
+			(xy 152.4 44.45) (xy 154.94 44.45)
 		)
 		(stroke
 			(width 0)
@@ -145,8 +133,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 323.85)
-			(xy 175.26 323.85)
+			(xy 175.26 323.85) (xy 208.28 323.85)
 		)
 		(stroke
 			(width 0)
@@ -156,8 +143,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 273.05)
-			(xy 175.26 273.05)
+			(xy 175.26 273.05) (xy 208.28 273.05)
 		)
 		(stroke
 			(width 0)
@@ -167,8 +153,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 95.25)
-			(xy 175.26 95.25)
+			(xy 175.26 95.25) (xy 208.28 95.25)
 		)
 		(stroke
 			(width 0)
@@ -178,8 +163,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 57.15)
-			(xy 175.26 57.15)
+			(xy 175.26 57.15) (xy 208.28 57.15)
 		)
 		(stroke
 			(width 0)
@@ -189,8 +173,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 88.9)
-			(xy 175.26 88.9)
+			(xy 175.26 88.9) (xy 208.28 88.9)
 		)
 		(stroke
 			(width 0)
@@ -200,8 +183,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 50.8)
-			(xy 154.94 50.8)
+			(xy 152.4 50.8) (xy 154.94 50.8)
 		)
 		(stroke
 			(width 0)
@@ -211,8 +193,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 355.6)
-			(xy 175.26 355.6)
+			(xy 175.26 355.6) (xy 208.28 355.6)
 		)
 		(stroke
 			(width 0)
@@ -222,8 +203,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 139.7)
-			(xy 175.26 139.7)
+			(xy 175.26 139.7) (xy 208.28 139.7)
 		)
 		(stroke
 			(width 0)
@@ -233,8 +213,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 241.3)
-			(xy 175.26 241.3)
+			(xy 175.26 241.3) (xy 208.28 241.3)
 		)
 		(stroke
 			(width 0)
@@ -244,8 +223,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 133.35)
-			(xy 175.26 133.35)
+			(xy 175.26 133.35) (xy 208.28 133.35)
 		)
 		(stroke
 			(width 0)
@@ -255,8 +233,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 342.9)
-			(xy 175.26 342.9)
+			(xy 175.26 342.9) (xy 208.28 342.9)
 		)
 		(stroke
 			(width 0)
@@ -266,8 +243,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 63.5)
-			(xy 154.94 63.5)
+			(xy 152.4 63.5) (xy 154.94 63.5)
 		)
 		(stroke
 			(width 0)
@@ -277,8 +253,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 114.3)
-			(xy 175.26 114.3)
+			(xy 175.26 114.3) (xy 208.28 114.3)
 		)
 		(stroke
 			(width 0)
@@ -288,8 +263,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 44.45)
-			(xy 175.26 44.45)
+			(xy 175.26 44.45) (xy 208.28 44.45)
 		)
 		(stroke
 			(width 0)
@@ -299,8 +273,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 292.1)
-			(xy 154.94 292.1)
+			(xy 152.4 292.1) (xy 154.94 292.1)
 		)
 		(stroke
 			(width 0)
@@ -310,8 +283,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 25.4)
-			(xy 154.94 25.4)
+			(xy 152.4 25.4) (xy 154.94 25.4)
 		)
 		(stroke
 			(width 0)
@@ -321,8 +293,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 247.65)
-			(xy 154.94 247.65)
+			(xy 152.4 247.65) (xy 154.94 247.65)
 		)
 		(stroke
 			(width 0)
@@ -332,8 +303,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 228.6)
-			(xy 175.26 228.6)
+			(xy 175.26 228.6) (xy 208.28 228.6)
 		)
 		(stroke
 			(width 0)
@@ -343,8 +313,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 76.2)
-			(xy 175.26 76.2)
+			(xy 175.26 76.2) (xy 208.28 76.2)
 		)
 		(stroke
 			(width 0)
@@ -354,8 +323,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 260.35)
-			(xy 175.26 260.35)
+			(xy 175.26 260.35) (xy 208.28 260.35)
 		)
 		(stroke
 			(width 0)
@@ -365,8 +333,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 69.85)
-			(xy 175.26 69.85)
+			(xy 175.26 69.85) (xy 208.28 69.85)
 		)
 		(stroke
 			(width 0)
@@ -376,8 +343,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 127)
-			(xy 175.26 127)
+			(xy 175.26 127) (xy 208.28 127)
 		)
 		(stroke
 			(width 0)
@@ -387,8 +353,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 279.4)
-			(xy 175.26 279.4)
+			(xy 175.26 279.4) (xy 208.28 279.4)
 		)
 		(stroke
 			(width 0)
@@ -398,8 +363,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 120.65)
-			(xy 175.26 120.65)
+			(xy 175.26 120.65) (xy 208.28 120.65)
 		)
 		(stroke
 			(width 0)
@@ -409,8 +373,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 38.1)
-			(xy 175.26 38.1)
+			(xy 175.26 38.1) (xy 208.28 38.1)
 		)
 		(stroke
 			(width 0)
@@ -420,8 +383,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 349.25)
-			(xy 175.26 349.25)
+			(xy 175.26 349.25) (xy 208.28 349.25)
 		)
 		(stroke
 			(width 0)
@@ -431,8 +393,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 266.7)
-			(xy 175.26 266.7)
+			(xy 175.26 266.7) (xy 208.28 266.7)
 		)
 		(stroke
 			(width 0)
@@ -442,8 +403,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 254)
-			(xy 175.26 254)
+			(xy 175.26 254) (xy 208.28 254)
 		)
 		(stroke
 			(width 0)
@@ -453,8 +413,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 247.65)
-			(xy 175.26 247.65)
+			(xy 175.26 247.65) (xy 208.28 247.65)
 		)
 		(stroke
 			(width 0)
@@ -464,8 +423,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 234.95)
-			(xy 175.26 234.95)
+			(xy 175.26 234.95) (xy 208.28 234.95)
 		)
 		(stroke
 			(width 0)
@@ -475,8 +433,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 234.95)
-			(xy 154.94 234.95)
+			(xy 152.4 234.95) (xy 154.94 234.95)
 		)
 		(stroke
 			(width 0)
@@ -486,8 +443,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 146.05)
-			(xy 175.26 146.05)
+			(xy 175.26 146.05) (xy 208.28 146.05)
 		)
 		(stroke
 			(width 0)
@@ -497,8 +453,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 31.75)
-			(xy 175.26 31.75)
+			(xy 175.26 31.75) (xy 208.28 31.75)
 		)
 		(stroke
 			(width 0)
@@ -508,8 +463,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 241.3)
-			(xy 154.94 241.3)
+			(xy 152.4 241.3) (xy 154.94 241.3)
 		)
 		(stroke
 			(width 0)
@@ -519,8 +473,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 107.95)
-			(xy 175.26 107.95)
+			(xy 175.26 107.95) (xy 208.28 107.95)
 		)
 		(stroke
 			(width 0)
@@ -530,8 +483,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 317.5)
-			(xy 175.26 317.5)
+			(xy 175.26 317.5) (xy 208.28 317.5)
 		)
 		(stroke
 			(width 0)
@@ -541,8 +493,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 285.75)
-			(xy 175.26 285.75)
+			(xy 175.26 285.75) (xy 208.28 285.75)
 		)
 		(stroke
 			(width 0)
@@ -552,8 +503,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 31.75)
-			(xy 154.94 31.75)
+			(xy 152.4 31.75) (xy 154.94 31.75)
 		)
 		(stroke
 			(width 0)
@@ -563,8 +513,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 279.4)
-			(xy 154.94 279.4)
+			(xy 152.4 279.4) (xy 154.94 279.4)
 		)
 		(stroke
 			(width 0)
@@ -574,8 +523,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 311.15)
-			(xy 175.26 311.15)
+			(xy 175.26 311.15) (xy 208.28 311.15)
 		)
 		(stroke
 			(width 0)
@@ -585,8 +533,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 101.6)
-			(xy 175.26 101.6)
+			(xy 175.26 101.6) (xy 208.28 101.6)
 		)
 		(stroke
 			(width 0)
@@ -596,8 +543,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 266.7)
-			(xy 154.94 266.7)
+			(xy 152.4 266.7) (xy 154.94 266.7)
 		)
 		(stroke
 			(width 0)
@@ -607,8 +553,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 228.6)
-			(xy 154.94 228.6)
+			(xy 152.4 228.6) (xy 154.94 228.6)
 		)
 		(stroke
 			(width 0)
@@ -618,8 +563,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 38.1)
-			(xy 154.94 38.1)
+			(xy 152.4 38.1) (xy 154.94 38.1)
 		)
 		(stroke
 			(width 0)
@@ -629,8 +573,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 50.8)
-			(xy 175.26 50.8)
+			(xy 175.26 50.8) (xy 208.28 50.8)
 		)
 		(stroke
 			(width 0)
@@ -640,8 +583,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 336.55)
-			(xy 175.26 336.55)
+			(xy 175.26 336.55) (xy 208.28 336.55)
 		)
 		(stroke
 			(width 0)
@@ -651,301 +593,13 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 292.1)
-			(xy 175.26 292.1)
+			(xy 175.26 292.1) (xy 208.28 292.1)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "fcb85770-7043-44bf-97e3-3a9a5358b8ac")
-	)
-	(wire
-		(pts
-			(xy 177.8 317.5)
-			(xy 208.28 317.5)
-		)
-		(uuid "c26bef6c-74d1-4a40-ab82-fbc4f30e8770")
-	)
-	(wire
-		(pts
-			(xy 177.8 25.4)
-			(xy 208.28 25.4)
-		)
-		(uuid "d77ee4f0-4955-4e16-9734-dc823bd845c2")
-	)
-	(wire
-		(pts
-			(xy 177.8 241.3)
-			(xy 208.28 241.3)
-		)
-		(uuid "5f7b334e-ff45-4c2f-b6e0-210f04dc7248")
-	)
-	(wire
-		(pts
-			(xy 177.8 342.9)
-			(xy 208.28 342.9)
-		)
-		(uuid "a15141a2-ed31-499e-9cfd-a57530fa3b94")
-	)
-	(wire
-		(pts
-			(xy 177.8 50.8)
-			(xy 208.28 50.8)
-		)
-		(uuid "3527b675-4234-42d8-bd6e-ca6cc35de567")
-	)
-	(wire
-		(pts
-			(xy 177.8 323.85)
-			(xy 208.28 323.85)
-		)
-		(uuid "3be543af-1964-4668-a509-c8bd96e41901")
-	)
-	(wire
-		(pts
-			(xy 177.8 228.6)
-			(xy 208.28 228.6)
-		)
-		(uuid "1bc3e55d-eda8-4de2-98e5-ed1bcb0927c9")
-	)
-	(wire
-		(pts
-			(xy 177.8 355.6)
-			(xy 208.28 355.6)
-		)
-		(uuid "d5964c17-41d4-420f-9df4-34bd73417031")
-	)
-	(wire
-		(pts
-			(xy 177.8 120.65)
-			(xy 208.28 120.65)
-		)
-		(uuid "fea7a51f-4817-4638-8e39-712b8bdf449e")
-	)
-	(wire
-		(pts
-			(xy 177.8 31.75)
-			(xy 208.28 31.75)
-		)
-		(uuid "173d4ea9-9d92-4c88-be8a-7941b80f897f")
-	)
-	(wire
-		(pts
-			(xy 177.8 292.1)
-			(xy 208.28 292.1)
-		)
-		(uuid "32164429-0460-45e4-8674-249a1e52ee31")
-	)
-	(wire
-		(pts
-			(xy 177.8 95.25)
-			(xy 208.28 95.25)
-		)
-		(uuid "f8486839-2488-4afa-a205-c3fbc5f53d81")
-	)
-	(wire
-		(pts
-			(xy 177.8 146.05)
-			(xy 208.28 146.05)
-		)
-		(uuid "d604a4f8-a957-45b1-b6c8-826126e6de34")
-	)
-	(wire
-		(pts
-			(xy 177.8 330.2)
-			(xy 208.28 330.2)
-		)
-		(uuid "08297e47-ffe8-47a4-b0ac-4740a3eb5ed9")
-	)
-	(wire
-		(pts
-			(xy 177.8 69.85)
-			(xy 208.28 69.85)
-		)
-		(uuid "6bee1dca-3f3a-4e11-b970-3a1d24822d1f")
-	)
-	(wire
-		(pts
-			(xy 177.8 298.45)
-			(xy 208.28 298.45)
-		)
-		(uuid "dc5742ec-bf02-498d-8584-7339d497edd0")
-	)
-	(wire
-		(pts
-			(xy 177.8 101.6)
-			(xy 208.28 101.6)
-		)
-		(uuid "892e1cb5-1434-4bed-96a6-51088608228c")
-	)
-	(wire
-		(pts
-			(xy 177.8 260.35)
-			(xy 208.28 260.35)
-		)
-		(uuid "f4b50710-e4b1-48eb-93eb-dcca0a674992")
-	)
-	(wire
-		(pts
-			(xy 177.8 234.95)
-			(xy 208.28 234.95)
-		)
-		(uuid "c7aff448-5c30-4a33-adb0-e32dae848370")
-	)
-	(wire
-		(pts
-			(xy 177.8 273.05)
-			(xy 208.28 273.05)
-		)
-		(uuid "3b129347-d179-42fa-b363-210356860720")
-	)
-	(wire
-		(pts
-			(xy 177.8 127)
-			(xy 208.28 127)
-		)
-		(uuid "82fec504-75a3-4dba-800d-59ed6d37336a")
-	)
-	(wire
-		(pts
-			(xy 177.8 349.25)
-			(xy 208.28 349.25)
-		)
-		(uuid "bbff8c39-53c7-4c00-afb5-b3b5e4b486e8")
-	)
-	(wire
-		(pts
-			(xy 177.8 82.55)
-			(xy 208.28 82.55)
-		)
-		(uuid "4ea59d86-188d-466e-b742-3d01ac6023f8")
-	)
-	(wire
-		(pts
-			(xy 177.8 336.55)
-			(xy 208.28 336.55)
-		)
-		(uuid "4d6a4513-1938-4cb4-98d5-3636e71741fc")
-	)
-	(wire
-		(pts
-			(xy 177.8 311.15)
-			(xy 208.28 311.15)
-		)
-		(uuid "2b2d4c51-0377-4ffa-9012-8e6f9eead5b8")
-	)
-	(wire
-		(pts
-			(xy 177.8 279.4)
-			(xy 208.28 279.4)
-		)
-		(uuid "41f4d97b-d957-47d7-96f5-02cc74416880")
-	)
-	(wire
-		(pts
-			(xy 177.8 254)
-			(xy 208.28 254)
-		)
-		(uuid "737ea548-6116-4c50-8038-73f189bcc284")
-	)
-	(wire
-		(pts
-			(xy 177.8 88.9)
-			(xy 208.28 88.9)
-		)
-		(uuid "01202536-c245-4d73-93a0-cd35f04452e8")
-	)
-	(wire
-		(pts
-			(xy 177.8 133.35)
-			(xy 208.28 133.35)
-		)
-		(uuid "31c94880-8534-4d39-8eff-f95722ef7643")
-	)
-	(wire
-		(pts
-			(xy 177.8 266.7)
-			(xy 208.28 266.7)
-		)
-		(uuid "15b3e359-a7b6-4a71-bbd1-7a18f8c423b5")
-	)
-	(wire
-		(pts
-			(xy 177.8 285.75)
-			(xy 208.28 285.75)
-		)
-		(uuid "2f4e8c79-a5ad-467e-a583-2550935f0b29")
-	)
-	(wire
-		(pts
-			(xy 177.8 38.1)
-			(xy 208.28 38.1)
-		)
-		(uuid "eab8d670-ca7d-4233-ba45-2b8f1c61cb44")
-	)
-	(wire
-		(pts
-			(xy 177.8 247.65)
-			(xy 208.28 247.65)
-		)
-		(uuid "56b8abb7-fdcb-48c4-ba1f-ad839fe67b51")
-	)
-	(wire
-		(pts
-			(xy 177.8 304.8)
-			(xy 208.28 304.8)
-		)
-		(uuid "889507f9-7446-4894-9f6c-3e47582b3884")
-	)
-	(wire
-		(pts
-			(xy 177.8 107.95)
-			(xy 208.28 107.95)
-		)
-		(uuid "72bfecaa-aba5-4a4b-ab84-7715f74b98f3")
-	)
-	(wire
-		(pts
-			(xy 177.8 114.3)
-			(xy 208.28 114.3)
-		)
-		(uuid "84c4e61d-8a36-4074-b434-454542e33d61")
-	)
-	(wire
-		(pts
-			(xy 177.8 63.5)
-			(xy 208.28 63.5)
-		)
-		(uuid "71c01012-4db6-41c6-a190-44f1b2ff9077")
-	)
-	(wire
-		(pts
-			(xy 177.8 76.2)
-			(xy 208.28 76.2)
-		)
-		(uuid "95ce5e58-c346-4108-9a6a-4ae5724b7acf")
-	)
-	(wire
-		(pts
-			(xy 177.8 57.15)
-			(xy 208.28 57.15)
-		)
-		(uuid "4aa18069-6f00-41fe-ba68-2cac3f396d05")
-	)
-	(wire
-		(pts
-			(xy 177.8 139.7)
-			(xy 208.28 139.7)
-		)
-		(uuid "7aca7415-23ea-4576-9ba7-689bfed576b3")
-	)
-	(wire
-		(pts
-			(xy 177.8 44.45)
-			(xy 208.28 44.45)
-		)
-		(uuid "dbf6c160-fc68-4b93-b47d-8d1f5cd7b808")
 	)
 	(label "LED_K"
 		(at 175.26 317.5 0)
@@ -1540,11 +1194,11 @@
 	(sheet
 		(at 25.4 215.9)
 		(size 127 190.5)
-		(fields_autoplaced)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
+		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
 			(type solid)
@@ -1578,46 +1232,112 @@
 		(pin "1WIRE" bidirectional
 			(at 152.4 228.6 0)
 			(uuid "16fb854a-90e7-4e63-8781-6e18e0e10755")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "ADS_DRDY" bidirectional
 			(at 152.4 234.95 0)
 			(uuid "87f6baeb-5e6e-41bd-8b2e-730f834c25a1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "BATT_DIV_EN" bidirectional
 			(at 152.4 241.3 0)
 			(uuid "78f62115-c7ea-4273-8149-d83ce926d587")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "GPIO3" bidirectional
 			(at 152.4 247.65 0)
 			(uuid "048b4610-5b83-40a5-9c1a-ba057c37f854")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "I2C_SCL" bidirectional
 			(at 152.4 254 0)
 			(uuid "7c0e24b9-6cdb-45f0-a750-35d168706004")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "I2C_SDA" bidirectional
 			(at 152.4 260.35 0)
 			(uuid "e7f7965b-fb78-46fc-934e-b893c0780837")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "LOOP_TERM_CH1" bidirectional
 			(at 152.4 266.7 0)
 			(uuid "cfc45fc4-f29a-42a8-b9b3-7c686cd307f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "LOOP_TERM_CH2" bidirectional
 			(at 152.4 273.05 0)
 			(uuid "ae038358-5600-46fc-9194-0e355459973c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "Q5_GATE" bidirectional
 			(at 152.4 279.4 0)
 			(uuid "208e66ae-846b-40ad-9ad7-16bf0e31a59e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "VBAT_SW" bidirectional
 			(at 152.4 285.75 0)
 			(uuid "29bf0670-68de-468b-9e7c-12e55b2f51a3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "VLOOP_CH2" bidirectional
 			(at 152.4 292.1 0)
 			(uuid "5f875ff7-f167-47ba-8a35-6e7cae323986")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(instances
 			(project "welld"
@@ -1630,11 +1350,11 @@
 	(sheet
 		(at 208.28 12.7)
 		(size 127 190.5)
-		(fields_autoplaced)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
+		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
 			(type solid)
@@ -1668,82 +1388,202 @@
 		(pin "/CHRG_SOLAR" bidirectional
 			(at 208.28 25.4 180)
 			(uuid "d90006d2-2b86-45e2-b9d4-6b9f92a5d8f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "1WIRE" bidirectional
 			(at 208.28 31.75 180)
 			(uuid "dfbacfc4-df29-425a-aaad-d34d9c318b1b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "ADS_DRDY" bidirectional
 			(at 208.28 38.1 180)
 			(uuid "20228b03-523c-4f75-b880-656a33ada80f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "BATT_DIV_EN" bidirectional
 			(at 208.28 44.45 180)
 			(uuid "e3f82107-1a87-4930-81b7-9bf6eebbb2e1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "BOOT" bidirectional
 			(at 208.28 50.8 180)
 			(uuid "28b4de14-ad55-400b-baa8-172f8c392a1a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "EN" bidirectional
 			(at 208.28 57.15 180)
 			(uuid "5743b490-c426-4750-8d17-2b476a68c775")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO0" bidirectional
 			(at 208.28 63.5 180)
 			(uuid "47d94819-62ee-4979-a8b0-1ab626074136")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO1" bidirectional
 			(at 208.28 69.85 180)
 			(uuid "3abb507f-c70a-41c9-8c4a-4fb6b99d2d6b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO2" bidirectional
 			(at 208.28 76.2 180)
 			(uuid "8f791b7a-6c83-46c5-90a6-e1a08e3e8900")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO20" bidirectional
 			(at 208.28 82.55 180)
 			(uuid "5a46c87f-d18a-4cdf-b24a-513864f24fcc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO21" bidirectional
 			(at 208.28 88.9 180)
 			(uuid "eb452be7-74c7-4a9b-b236-fd3ff6847fb5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO3" bidirectional
 			(at 208.28 95.25 180)
 			(uuid "585b7ecd-0c7a-4189-bc74-8ce512523e85")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "I2C_SCL" bidirectional
 			(at 208.28 101.6 180)
 			(uuid "8c2504e4-92e9-4236-9210-a50dcb7ecffe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "I2C_SDA" bidirectional
 			(at 208.28 107.95 180)
 			(uuid "3fc3f0c9-72c8-42c4-92f9-393dab0a5505")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "LED_K" bidirectional
 			(at 208.28 114.3 180)
 			(uuid "d09df089-1241-48ed-afa6-e68e2bc6264b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "UART_RX" bidirectional
 			(at 208.28 120.65 180)
 			(uuid "b175bc12-f062-4731-9401-7754e25eafbe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "UART_TX" bidirectional
 			(at 208.28 127 180)
 			(uuid "b199ca8e-5daa-4996-b9e6-dc5a9d27ab2c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "USB_DM" bidirectional
 			(at 208.28 133.35 180)
 			(uuid "bf381e82-8970-4cd5-bd9b-2ec204f5bfeb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "USB_DP" bidirectional
 			(at 208.28 139.7 180)
 			(uuid "e719226a-d169-4e84-8de1-0b13dc7c9ac1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "VBOOST_EN" bidirectional
 			(at 208.28 146.05 180)
 			(uuid "97bf7153-4777-49de-ab55-73bcf955c1ed")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(instances
 			(project "welld"
@@ -1756,11 +1596,11 @@
 	(sheet
 		(at 208.28 215.9)
 		(size 127 190.5)
-		(fields_autoplaced)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
+		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
 			(type solid)
@@ -1794,86 +1634,212 @@
 		(pin "/CHRG_SOLAR" bidirectional
 			(at 208.28 228.6 180)
 			(uuid "34680d73-37a7-474d-85e5-ba42ad978c23")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "/CHRG_USB" bidirectional
 			(at 208.28 234.95 180)
 			(uuid "f34fc2a3-d524-4f8b-9ce3-c2aea71c62c6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "1WIRE" bidirectional
 			(at 208.28 241.3 180)
 			(uuid "0db48cb3-c768-4c85-871a-cdc032f6b9b4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "ADS_DRDY" bidirectional
 			(at 208.28 247.65 180)
 			(uuid "097a362e-9ab2-4a2b-8ecb-d3962541aff6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "BOOT" bidirectional
 			(at 208.28 254 180)
 			(uuid "9e6b247e-001e-4246-88dc-9dc0f33f81e0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "EN" bidirectional
 			(at 208.28 260.35 180)
 			(uuid "9c893d1a-44ea-40b6-a2cf-f171f1417fe0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO0" bidirectional
 			(at 208.28 266.7 180)
 			(uuid "d1098690-3a98-4a7a-8ed4-230906fa2b41")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO1" bidirectional
 			(at 208.28 273.05 180)
 			(uuid "e21d3635-49b3-4d46-bbf6-824e3c565654")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO2" bidirectional
 			(at 208.28 279.4 180)
 			(uuid "86080753-7a86-4016-8876-fae6d96908a7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO20" bidirectional
 			(at 208.28 285.75 180)
 			(uuid "83842c4b-d83c-4315-976f-bb397f446804")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO21" bidirectional
 			(at 208.28 292.1 180)
 			(uuid "4d5f9752-7842-4846-b533-ea1df8d697b0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "GPIO3" bidirectional
 			(at 208.28 298.45 180)
 			(uuid "e7195257-7938-41b3-9391-7d5e9d82efb3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "I2C_SCL" bidirectional
 			(at 208.28 304.8 180)
 			(uuid "37f3519c-8380-4b7a-8f67-291908880dbc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "I2C_SDA" bidirectional
 			(at 208.28 311.15 180)
 			(uuid "96e96397-c6d3-4424-8c66-bc5cdbe0aaf0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "LED_K" bidirectional
 			(at 208.28 317.5 180)
 			(uuid "619da88f-32b4-4991-9d93-a75e9e4cdc24")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "LOOP_TERM_CH1" bidirectional
 			(at 208.28 323.85 180)
 			(uuid "5be65a01-4cb1-443f-ae83-ea902de82d65")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "LOOP_TERM_CH2" bidirectional
 			(at 208.28 330.2 180)
 			(uuid "d9621419-64d2-4cf1-bd4d-68f66316004d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "UART_RX" bidirectional
 			(at 208.28 336.55 180)
 			(uuid "976f8f76-7b4d-4ed9-88cf-f3b25a5dc827")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "UART_TX" bidirectional
 			(at 208.28 342.9 180)
 			(uuid "85fd550d-8fe8-4583-a36a-4e2d7f9540fc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "VBOOST_EN" bidirectional
 			(at 208.28 349.25 180)
 			(uuid "92c7706a-9fca-455c-aaab-bde8024bd66a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(pin "VLOOP_CH2" bidirectional
 			(at 208.28 355.6 180)
 			(uuid "ef84ed40-3ff0-4ad5-ba0d-f42fd09d952d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
 		(instances
 			(project "welld"
@@ -1886,11 +1852,11 @@
 	(sheet
 		(at 25.4 12.7)
 		(size 127 101.6)
-		(fields_autoplaced)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
+		(fields_autoplaced yes)
 		(stroke
 			(width 0.1524)
 			(type solid)
@@ -1924,30 +1890,72 @@
 		(pin "/CHRG_SOLAR" bidirectional
 			(at 152.4 25.4 0)
 			(uuid "f093950b-af12-45f6-af04-884438cead45")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "/CHRG_USB" bidirectional
 			(at 152.4 31.75 0)
 			(uuid "7a393fee-3ba8-4f87-8d38-824969753d15")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "Q5_GATE" bidirectional
 			(at 152.4 38.1 0)
 			(uuid "3da06266-bbcc-4801-929c-37e481cbba06")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "USB_DM" bidirectional
 			(at 152.4 44.45 0)
 			(uuid "c94a2ffc-3c2e-44e1-85fd-0d16a2ff5911")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "USB_DP" bidirectional
 			(at 152.4 50.8 0)
 			(uuid "4a714ad2-11d8-4aa4-92f3-f62e58857c6a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "VBAT_SW" bidirectional
 			(at 152.4 57.15 0)
 			(uuid "94bd4fd3-de8d-4874-adae-4a99d4e40a7a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(pin "VBOOST_EN" bidirectional
 			(at 152.4 63.5 0)
 			(uuid "6432b216-b474-49ea-950f-d43cbccf9ef6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
 		)
 		(instances
 			(project "welld"
@@ -1957,10 +1965,10 @@
 			)
 		)
 	)
-	(embedded_fonts no)
 	(sheet_instances
 		(path "/"
 			(page "1")
 		)
 	)
+	(embedded_fonts no)
 )

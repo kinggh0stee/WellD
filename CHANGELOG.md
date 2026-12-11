@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-11 — design change #26)
+- **Loop current limiter sense resistors R52/R54 22 Ω → 20 Ω** (UNI-ROYAL 0603WAF200JT5E, C22950, in the PCBWay BOM). With the fitted MMBT5401 clamp the 22 Ω limit fell below 25 mA from about +70 °C, so with a raised `CONFIG_WELLD_VLOOP_SETTLE_MS` a hot short was held at the limit for the whole warm-up instead of being cut after 10 ms. Re-simulated: ≈26–36 mA over −20…+85 °C (≈32 mA at 25 °C, 26 mA at 85 °C), so the early cut works at every temperature; the limiter drops 0.46 V at 20 mA (was 0.50 V). Short detection (> 21 mA) and the ADC input protection are unaffected. Value change only — same footprint, no routing change.
+
+### Changed (firmware 1.5.1)
+- Comments in `components/sensor/` updated for the 20 Ω limiter (≈26–36 mA). No functional change; there is no need to update a device to 1.5.1.
+
 ## [1.5.0] – 2026-12-11
 
 ### Added (firmware 1.5.0)

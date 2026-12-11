@@ -64,7 +64,7 @@ GENERIC = {
     ("33R", "Resistor_SMD:R_0402_1005Metric"): "C25105",
     ("100R", "Resistor_SMD:R_0402_1005Metric"): "C25076",
     ("120R", "Resistor_SMD:R_0402_1005Metric"): "C25079",
-    ("22R", "Resistor_SMD:R_0603_1608Metric"): "C23345",
+    ("20R", "Resistor_SMD:R_0603_1608Metric"): "C22950",
     # Yellow-green (570 nm, Vf ≈ 2 V): a true-green InGaN LED (Vf ≈ 2.9 V)
     # would barely light from +3V3 through 1 kΩ.
     ("Green", "LED_SMD:LED_0603_1608Metric"): "C965805",          # XINGLIGHT XL-1608SYGC-06

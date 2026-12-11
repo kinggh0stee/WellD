@@ -534,10 +534,11 @@ float sensor_apply_level_offset(float column_m)
 #define VLOOP_RAIL_SETTLE_MS  10
 /* Loop current at or above this during a long warm-up = cable shorted to
  * the signal wire (see sensor_read_levels()): above NAMUR alarm currents
- * (<= ~23 mA) and below the PCB limiter's current up to ~65 C (~24-32 mA
- * over -20..+85 C with the MMBT5401 clamp, design change #21). Hotter, the
- * limit can sit below it: the short is then not cut early, the limiter holds
- * <= ~0.4 W for the warm-up, and the final > 21 mA check still reports it.
+ * (<= ~23 mA) and below the PCB limiter's current (~26-36 mA over
+ * -20..+85 C with the MMBT5401 clamp and 20 ohm sense resistors, design
+ * changes #21/#26; ~26 mA at +85 C). Were a hot limit ever to sit below it,
+ * the short would not be cut early, but the limiter holds it at <= ~0.4 W
+ * for the warm-up and the final > 21 mA check still reports it.
  * Valid for shunts up to ~115 ohm: above that 25 mA would sit
  * above the ADS1115 input ceiling (~2.9-3.3 V) and a short could be missed
  * here — the final > 21 mA check still reports it. */
@@ -661,8 +662,8 @@ void sensor_read_levels(float *level_m, float *level2_m)
     {
         /* Long transducer warm-up: once the rail is up, check each loop for a
          * cable shorted to the signal wire before waiting out the rest. The
-         * WellD PCB limits each LOOP+ to ~24-32 mA (design change #21), but
-         * its pass transistor then dissipates ~0.35-0.5 W for as long as
+         * WellD PCB limits each LOOP+ to ~26-36 mA (design changes #21/#26), but
+         * its pass transistor then dissipates ~0.4-0.6 W for as long as
          * VLOOP stays on — and a dev-board loop supply (or a failed limiter)
          * may have no limit at all. A cable shorted to GND bypasses the shunt
          * (reads 0 mA) and cannot be caught here; the limiter covers it. Both
