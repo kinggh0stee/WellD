@@ -1,0 +1,84 @@
+name: Release
+
+# Push a version tag (git tag v1.5.0 && git push origin v1.5.0) to build that
+# commit and publish a GitHub Release with the app image and its Zigbee OTA
+# file. The tag must equal PROJECT_VER in the root CMakeLists.txt.
+#
+# The images are UNSIGNED: the Secure Boot signing key never leaves your
+# machine, and a board with Secure Boot on refuses an unsigned update. Sign
+# the release locally before handing it to Zigbee2MQTT:
+#   python tools/sign_ota.py --key secure_boot_signing_key.pem welld-<ver>-unsigned.bin
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write   # create the release and upload its files
+
+jobs:
+  release:
+    name: Build and publish the release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+
+      - name: Tag must match PROJECT_VER
+        run: |
+          VER=$(grep -oP 'set\(PROJECT_VER "\K[0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt)
+          if [ "v${VER}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match PROJECT_VER ${VER} in CMakeLists.txt"
+            exit 1
+          fi
+          echo "VER=${VER}" >> "$GITHUB_ENV"
+
+      - name: Build firmware and pack the OTA file
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/project" \
+            -w /project \
+            espressif/idf:v6.0.1 \
+            bash tools/ci_build.sh
+
+      - name: Collect the release files
+        run: |
+          mkdir -p dist
+          cp build/welld.bin "dist/welld-${VER}-unsigned.bin"
+          cp build/welld.ota.zigbee "dist/welld-${VER}-unsigned.ota.zigbee"
+          (cd dist && sha256sum * > SHA256SUMS)
+          # Release notes: this version's CHANGELOG section if there is one.
+          awk -v v="${VER}" '
+            index($0, "## [" v "]") == 1 { f = 1; next }
+            f && /^## \[/ { exit }
+            f { print }' CHANGELOG.md > notes_changelog.md
+          {
+            echo "Firmware ${VER} for the WellD ESP32-C6 well-level monitor."
+            echo
+            echo "**These images are unsigned.** Boards built from \`sdkconfig.defaults\` have Secure Boot on and refuse an unsigned update. Sign the app image with your own key, which packs the OTA file Zigbee2MQTT serves:"
+            echo
+            echo '```'
+            echo "python tools/sign_ota.py --key secure_boot_signing_key.pem welld-${VER}-unsigned.bin"
+            echo '```'
+            echo
+            echo "Then follow *OTA firmware updates* in the README. \`welld-${VER}-unsigned.ota.zigbee\` is only for boards without Secure Boot."
+            if [ -s notes_changelog.md ]; then echo; cat notes_changelog.md; fi
+          } > notes.md
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --verify-tag \
+            --title "WellD ${VER}" \
+            --notes-file notes.md

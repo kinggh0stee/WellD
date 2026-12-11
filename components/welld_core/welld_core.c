@@ -126,6 +126,51 @@ uint32_t welld_adaptive_sleep_sec(float rate_cm_per_hour,
     return scaled;
 }
 
+/* ── Settings over Zigbee ───────────────────────────────────────────────── */
+
+static const struct {
+    int32_t min;
+    int32_t max;
+    bool    is_signed;
+} k_setting_range[WELLD_SETTING_COUNT] = {
+    [WELLD_SETTING_MAX_DEPTH_CM]  = {   10, 50000, false },
+    [WELLD_SETTING_OFFSET_CM]     = { -600,   600, true  },
+    [WELLD_SETTING_SLEEP_SEC]     = {   30,  3600, false },
+    [WELLD_SETTING_MAX_DEPTH2_CM] = {   10, 50000, false },
+    [WELLD_SETTING_OFFSET2_CM]    = { -600,   600, true  },
+};
+
+bool welld_setting_range(int id, int32_t *min_out, int32_t *max_out)
+{
+    if (id < 0 || id >= WELLD_SETTING_COUNT) return false;
+    if (min_out) *min_out = k_setting_range[id].min;
+    if (max_out) *max_out = k_setting_range[id].max;
+    return true;
+}
+
+bool welld_setting_valid(int id, int32_t value)
+{
+    int32_t lo;
+    int32_t hi;
+    if (!welld_setting_range(id, &lo, &hi)) return false;
+    return value >= lo && value <= hi;
+}
+
+bool welld_setting_is_signed(int id)
+{
+    return id >= 0 && id < WELLD_SETTING_COUNT && k_setting_range[id].is_signed;
+}
+
+int32_t welld_setting_clamp(int id, int32_t value)
+{
+    int32_t lo;
+    int32_t hi;
+    if (!welld_setting_range(id, &lo, &hi)) return value;
+    if (value < lo) return lo;
+    if (value > hi) return hi;
+    return value;
+}
+
 /* ── Zigbee OTA upgrade file parser ─────────────────────────────────────── */
 
 enum {

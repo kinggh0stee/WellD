@@ -130,6 +130,43 @@ uint32_t welld_adaptive_sleep_sec(float rate_cm_per_hour,
                                   uint32_t min_sec,
                                   uint32_t max_sec);
 
+/* ── Settings over Zigbee (firmware >= 1.5.0) ───────────────────────────────
+ * Writable attributes of the manufacturer-range cluster WELLD_ZB_SETTINGS_
+ * CLUSTER_ID on endpoint 1; the attribute ID is the welld_setting_t value.
+ * The coordinator writes one while the device is awake; the device saves it
+ * to NVS after its send and uses it from the next wakeup on. The ranges match
+ * the Kconfig ranges of the build-time defaults. */
+#define WELLD_ZB_SETTINGS_CLUSTER_ID 0xFC10U
+
+typedef enum {
+    WELLD_SETTING_MAX_DEPTH_CM  = 0, /* loop 1: water column at 20 mA, cm (uint16) */
+    WELLD_SETTING_OFFSET_CM     = 1, /* loop 1: level offset, cm (int16) */
+    WELLD_SETTING_SLEEP_SEC     = 2, /* report interval, s (uint16) */
+    WELLD_SETTING_MAX_DEPTH2_CM = 3, /* loop 2 (J5): water column at 20 mA, cm (uint16) */
+    WELLD_SETTING_OFFSET2_CM    = 4, /* loop 2 (J5): level offset, cm (int16) */
+    WELLD_SETTING_COUNT
+} welld_setting_t;
+
+typedef struct {
+    int32_t value[WELLD_SETTING_COUNT];
+} welld_settings_t;
+
+/* Allowed range of setting id (false for an unknown id). */
+bool welld_setting_range(int id, int32_t *min_out, int32_t *max_out);
+
+/* True when value is allowed for setting id. */
+bool welld_setting_valid(int id, int32_t value);
+
+/* True when the setting is signed (int16 attribute), false for uint16. */
+bool welld_setting_is_signed(int id);
+
+/* Value clamped into the setting's range (value itself for an unknown id). */
+int32_t welld_setting_clamp(int id, int32_t value);
+
+/* Bit mask of the settings whose change makes the next rate of change
+ * meaningless (loop 1's range or offset moves the reported level). */
+#define WELLD_SETTINGS_LEVEL1_MASK     ((1U << WELLD_SETTING_MAX_DEPTH_CM) | (1U << WELLD_SETTING_OFFSET_CM))
+
 /* ── Zigbee OTA upgrade file parser (ZCL spec 07-5123, §11.4) ─────────────────
  *
  * esp-zigbee-lib 2.x hands the OTA client the raw .zigbee file stream: the

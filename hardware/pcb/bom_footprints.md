@@ -186,7 +186,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R54 | 22R | `Resistor_SMD:R_0603_1608Metric` | — | generic | CH2 limiter sense |
 | Q8 | BCP53-16 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | BCP53-16,115 (Nexperia) | C85085 | CH1 pass transistor: ≤ ≈0.56 W into a dead short — ≥ 1 cm² collector copper. Never substitute an SOT-89 BCX53 |
 | Q10 | BCP53-16 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | BCP53-16,115 (Nexperia) | C85085 | CH2 pass (as Q8) |
-| Q9 | MMBT5401 | `Package_TO_SOT_SMD:SOT-23` | MMBT5401 (CJ) | C8326 | CH1 clamp (E on VLOOP, B on the sense node). Symbol stays `welld:MMBT3906` (same B=1, E=2, C=3 pinout); 150 V V_CEO. Was MMBT3906LT1G — JLCPCB Basic swap, 2026-12-05: bench-check the 27–35 mA limit |
+| Q9 | MMBT5401 | `Package_TO_SOT_SMD:SOT-23` | MMBT5401 (CJ) | C8326 | CH1 clamp (E on VLOOP, B on the sense node). Symbol stays `welld:MMBT3906` (same B=1, E=2, C=3 pinout); 150 V V_CEO. Was MMBT3906LT1G — JLCPCB Basic swap, 2026-12-05. Its lower V_BE moves the limit to ≈24–32 mA (simulated 2026-12-07); confirm with the limiter bench check (fab checklist section 4) |
 | Q11 | MMBT5401 | `Package_TO_SOT_SMD:SOT-23` | MMBT5401 (CJ) | C8326 | CH2 clamp (as Q9) |
 | R53 | 15k | `Resistor_SMD:R_0402_1005Metric` | — | generic | CH1 pass base drive (≈1 mA) |
 | R55 | 15k | `Resistor_SMD:R_0402_1005Metric` | — | generic | CH2 pass base drive |
@@ -321,7 +321,7 @@ The three accepted swaps below were applied to the schematic on 2026-12-05 (netl
 | Refs | Was (Extended) | Basic part | Check |
 |------|----------------|-----------------|-------|
 | D5, Q3, Q5, Q12 | AO3407A (C15155) | ~~AO3401A (AOS, C15127)~~ — **rejected** | Same pinout and 30 V, and fine in normal operation (gates swing ≤ 4.2 V). But its V_GS max is ±12 V (AO3407A ±20 V), and D5 (gate at GND) — like Q3/Q5 when on — sees V_GS = −VBAT: D13 (SMAJ5.0A) clamps cell+ at up to 13.4 V at its rated 8/20 µs surge. Only Q12 (on +3V3) could take it, which still leaves AO3407A on the BOM, so the swap saves no fee |
-| Q9, Q11 | MMBT3906LT1G (C53444) | MMBT5401 (CJ, C8326, 983 k) | Same B=1, E=2, C=3 order. 150 V V_CEO — far more margin than the 40 V MMBT3906 on the 16.7 V VLOOP. The limit current is set by V_BE across R52/R54, so re-check the ≈27–35 mA window against the MMBT5401's V_BE at ≈1 mA on the bench |
+| Q9, Q11 | MMBT3906LT1G (C53444) | MMBT5401 (CJ, C8326, 983 k) | Same B=1, E=2, C=3 order. 150 V V_CEO — far more margin than the 40 V MMBT3906 on the 16.7 V VLOOP. The limit current is set by V_BE across R52/R54: simulated with the MMBT5401 model it is ≈24–32 mA (was ≈27–35 mA); confirm on the bench |
 | FB1 | BLM18KG601SN1D (C85833) | GZ1608D601TF (Sunlord, C1002, 1.14 M) | 600 Ω @ 100 MHz, 0603. Rated 200 mA / 450 mΩ vs 1.3 A / 150 mΩ — U9 draws < 1 mA, so the drop is negligible |
 | D6 | MBRS140T3G (C133091, SMB) | SS34 (C8678 — already on the board) | Needs a footprint change `D_SMB` → `D_SMA` (no layout yet, so cheap). 3 A / 40 V; reverse leakage at ≤ 4.2 V of night back-feed is in the µA range at room temperature, comparable to the MBRS140 |
 

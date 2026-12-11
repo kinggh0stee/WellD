@@ -9,6 +9,7 @@
 #include "ezbee/zcl/cluster/temperature_measurement_desc.h"
 #include "ezbee/zcl/cluster/ota_upgrade_desc.h"
 #include "ezbee/zcl/cluster/ota_upgrade.h"
+#include "ezbee/zcl/cluster/custom.h"
 #include "ezbee/zcl/zcl_general_cmd.h"
 #include "ezbee/nwk.h"
 #include "ezbee/zha.h"
@@ -37,6 +38,7 @@ static const char *TAG = "zigbee";
 #define EP_SOLAR         7
 #define EP_BATTERY_SOC   8
 #define EP_LEVEL2        9   /* loop 2 (J5) — only with CONFIG_WELLD_LOOP2_ENABLED */
+#define EP_SPARE         10  /* J7 contact — only with CONFIG_WELLD_SPARE_INPUT_ENABLED */
 #define SEND_DELAY_MS    CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS
 #define TOTAL_TIMEOUT_MS 25000  /* max time to find coordinator before giving up */
 
@@ -84,6 +86,7 @@ static float s_battery_soc_pct;   /* fuel-gauge state of charge; -1 = unknown */
 static float s_temperature_c;
 static float s_rate_cm_per_hour;  /* NaN = "no history yet", do not report */
 static bool  s_solar_charging;
+static int   s_spare_input;       /* 1 = active, 0 = inactive, -1 = not enabled */
 static uint8_t s_store_count;
 static const float *s_store_level_m;
 static const float *s_store_level2_m;
@@ -106,6 +109,23 @@ static esp_ota_handle_t s_ota_handle     = 0;
 static const esp_partition_t *s_ota_partition = NULL;
 static welld_ota_parser_t s_ota_parser;     /* strips the .zigbee header/elements */
 static uint32_t        s_zb_fails        = 0;   /* copied from main task before xTaskCreate */
+
+/* Settings over Zigbee (WELLD_ZB_SETTINGS_CLUSTER_ID on EP_LEVEL). s_settings
+   holds the values in effect (set by zigbee_set_settings() before the task
+   starts); a write from the coordinator lands in s_settings_written, value
+   first, then its bit in s_settings_written_mask — zigbee_settings_written()
+   reads them after zigbee_send() has parked the stack. */
+static welld_settings_t  s_settings;
+static welld_settings_t  s_settings_written;
+static volatile uint32_t s_settings_written_mask = 0;
+/* True while the device has no network: factory-new at start-up and not
+   (yet) joined by steering. See zigbee_not_joined(). */
+static volatile bool     s_not_joined = false;
+/* Attribute storage handed to the stack (uint16 or int16 per setting). */
+static union {
+    uint16_t u;
+    int16_t  s;
+} s_settings_attr[WELLD_SETTING_COUNT];
 
 /* FreeRTOS software timers replace esp_zb_scheduler_alarm so we avoid
    including the deprecated compat header. Timer callbacks post work items
@@ -305,9 +325,137 @@ static void ota_progress(ezb_zcl_ota_upgrade_client_progress_message_t *msg)
     }
 }
 
+/* Loop 2's settings exist only on a build that reads loop 2. */
+static bool setting_present(int id)
+{
+#if CONFIG_WELLD_LOOP2_ENABLED
+    return id >= 0 && id < WELLD_SETTING_COUNT;
+#else
+    return id >= 0 && id < WELLD_SETTING_COUNT &&
+           id != WELLD_SETTING_MAX_DEPTH2_CM && id != WELLD_SETTING_OFFSET2_CM;
+#endif
+}
+
+static int32_t setting_decode(int id, const void *value)
+{
+    if (welld_setting_is_signed(id)) {
+        int16_t v;
+        memcpy(&v, value, sizeof(v));
+        return v;
+    }
+    uint16_t v;
+    memcpy(&v, value, sizeof(v));
+    return v;
+}
+
+/* A write from the coordinator was accepted: keep it for main.c. Reached
+   from the custom-cluster write hook and the core set-attribute callback —
+   whichever the stack calls; recording the same value twice is harmless. */
+static void settings_note_write(uint8_t ep_id, uint16_t attr_id, const void *value)
+{
+    if (ep_id != EP_LEVEL || value == NULL || !setting_present(attr_id)) return;
+    int32_t v = setting_decode(attr_id, value);
+    if (!welld_setting_valid(attr_id, v)) return;
+    s_settings_written.value[attr_id] = v;
+    portMEMORY_BARRIER();
+    s_settings_written_mask |= 1UL << attr_id;
+    ESP_LOGI(TAG, "setting %u written by the coordinator: %ld", (unsigned)attr_id, (long)v);
+}
+
+/* The SDK's custom-cluster hook types take non-const pointers. */
+// cppcheck-suppress constParameterCallback
+static ezb_zcl_status_t settings_check_value(uint16_t attr_id, uint8_t ep_id, void *value)
+{
+    if (ep_id != EP_LEVEL || value == NULL || !setting_present(attr_id)) {
+        return EZB_ZCL_STATUS_INVALID_VALUE;
+    }
+    return welld_setting_valid(attr_id, setting_decode(attr_id, value))
+               ? EZB_ZCL_STATUS_SUCCESS : EZB_ZCL_STATUS_INVALID_VALUE;
+}
+
+// cppcheck-suppress constParameterCallback
+static void settings_write_attr(uint8_t ep_id, uint16_t attr_id, void *new_value, uint16_t manuf_code)
+{
+    (void)manuf_code;
+    settings_note_write(ep_id, attr_id, new_value);
+}
+
+static void settings_cluster_init(uint8_t ep_id)   { (void)ep_id; }
+static void settings_cluster_deinit(uint8_t ep_id) { (void)ep_id; }
+
+static ezb_zcl_cluster_desc_t make_settings_cluster(void)
+{
+    ezb_zcl_custom_cluster_config_t cfg = {
+        .cluster_id  = WELLD_ZB_SETTINGS_CLUSTER_ID,
+        .init_func   = settings_cluster_init,
+        .deinit_func = settings_cluster_deinit,
+    };
+    ezb_zcl_cluster_desc_t desc = ezb_zcl_custom_create_cluster_desc(&cfg, EZB_ZCL_CLUSTER_SERVER);
+    for (int id = 0; id < WELLD_SETTING_COUNT; id++) {
+        if (!setting_present(id)) continue;
+        int32_t v = welld_setting_clamp(id, s_settings.value[id]);
+        uint8_t type;
+        if (welld_setting_is_signed(id)) {
+            s_settings_attr[id].s = (int16_t)v;
+            type = EZB_ZCL_ATTR_TYPE_INT16;
+        } else {
+            s_settings_attr[id].u = (uint16_t)v;
+            type = EZB_ZCL_ATTR_TYPE_UINT16;
+        }
+        if (ezb_zcl_custom_cluster_desc_add_attr(desc, (uint16_t)id, type,
+                EZB_ZCL_ATTR_ACCESS_READ_WRITE | EZB_ZCL_ATTR_ACCESS_REPORTING,
+                &s_settings_attr[id]) != EZB_ERR_NONE) {
+            ESP_LOGW(TAG, "settings attribute %d not added", id);
+        }
+    }
+    ezb_zcl_custom_cluster_handlers_t handlers = {
+        .cluster_id     = WELLD_ZB_SETTINGS_CLUSTER_ID,
+        .cluster_role   = EZB_ZCL_CLUSTER_SERVER,
+        .check_value_cb = settings_check_value,
+        .write_attr_cb  = settings_write_attr,
+    };
+    if (ezb_zcl_custom_cluster_handlers_register(&handlers) != EZB_ERR_NONE) {
+        ESP_LOGW(TAG, "settings cluster handlers not registered");
+    }
+    return desc;
+}
+
+/* Report the settings in effect, so the coordinator shows what the device
+   uses (one frame per attribute; ~1 ms of radio each). */
+static void report_settings(void)
+{
+    ezb_zcl_report_attr_cmd_t report = {
+        .cmd_ctrl = {
+            .dst_addr   = EZB_ADDRESS_SHORT(0x0000),
+            .dst_ep     = 1,
+            .src_ep     = EP_LEVEL,
+            .cluster_id = WELLD_ZB_SETTINGS_CLUSTER_ID,
+            .manuf_code = EZB_ZCL_STD_MANUF_CODE,
+            .fc = { .direction = 1 },
+        },
+    };
+    for (int id = 0; id < WELLD_SETTING_COUNT; id++) {
+        if (!setting_present(id)) continue;
+        report.payload.attr_id = (uint16_t)id;
+        ezb_zcl_report_attr_cmd_req(&report);
+    }
+}
+
 static void zb_action_handler(ezb_zcl_core_action_callback_id_t callback_id, void *message)
 {
     switch (callback_id) {
+    case EZB_ZCL_CORE_SET_ATTR_VALUE_CB_ID: {
+        ezb_zcl_set_attr_value_message_t *set = message;
+        if (set->info.cluster_id == WELLD_ZB_SETTINGS_CLUSTER_ID) {
+            const void *v = set->in.attribute.data.value;
+            uint16_t   id = set->in.attribute.id;
+            bool ok = v != NULL && setting_present(id) &&
+                      welld_setting_valid(id, setting_decode(id, v));
+            if (ok) settings_note_write(set->info.dst_ep, id, v);
+            set->out.result = ok ? EZB_ZCL_STATUS_SUCCESS : EZB_ZCL_STATUS_INVALID_VALUE;
+        }
+        break;
+    }
     case EZB_ZCL_CORE_OTA_UPGRADE_CLIENT_PROGRESS_CB_ID:
         ota_progress(message);
         break;
@@ -567,6 +715,24 @@ static void send_reports(void)
         ezb_zcl_report_attr_cmd_req(&report);
     }
 
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+    /* Spare input J7 — Analog Input cluster, endpoint 10. 1.0 = active. */
+    if (s_spare_input >= 0) {
+        float spare_f = s_spare_input ? 1.0f : 0.0f;
+        ezb_zcl_set_attr_value(EP_SPARE,
+            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
+            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
+            EZB_ZCL_STD_MANUF_CODE, &spare_f, false);
+        report.cmd_ctrl.src_ep = EP_SPARE;
+        ezb_zcl_report_attr_cmd_req(&report);
+    }
+#endif
+
+    /* The settings in effect (settings over Zigbee). Zigbee2MQTT sends any
+       setting waiting for this device as soon as the first report arrives;
+       the write reaches the device during its finish window. */
+    report_settings();
+
     /* Ask the coordinator for a newer firmware image (see send_ota_query). */
     send_ota_query();
 
@@ -618,10 +784,11 @@ static bool zb_signal_handler(const ezb_app_signal_t *signal)
     case EZB_BDB_SIGNAL_DEVICE_FIRST_START:
     case EZB_BDB_SIGNAL_DEVICE_REBOOT: {
         const ezb_bdb_signal_simple_params_t *params = ezb_app_signal_get_params(signal);
+        s_not_joined = ezb_bdb_is_factory_new();
         if (params->status != EZB_BDB_STATUS_SUCCESS) {
             ESP_LOGE(TAG, "init/rejoin failed (status=%d)", params->status);
             xEventGroupSetBits(s_events, FAIL_BIT);
-        } else if (ezb_bdb_is_factory_new()) {
+        } else if (s_not_joined) {
             /* No stored network: scan + join (needs permit-join). */
             ESP_LOGI(TAG, "factory-new — starting network steering");
             ezb_bdb_start_top_level_commissioning(EZB_BDB_MODE_NETWORK_STEERING);
@@ -634,6 +801,7 @@ static bool zb_signal_handler(const ezb_app_signal_t *signal)
     case EZB_BDB_SIGNAL_STEERING: {
         const ezb_bdb_signal_simple_params_t *params = ezb_app_signal_get_params(signal);
         if (params->status == EZB_BDB_STATUS_SUCCESS) {
+            s_not_joined = false;
             log_and_send_reports("joined");
         } else {
             ESP_LOGE(TAG, "steering failed (status=%d)", params->status);
@@ -677,9 +845,11 @@ static void zb_task(void *pvParameters)
                    table between polls — 256 min >> sleep interval, so the parent
                    never ages us out between wakeups. */
                 .ed_timeout = EZB_NWK_ED_TIMEOUT_256MIN,
-                /* keep_alive: poll interval in ms while awake (unused in deep-sleep
-                   architecture but required by the stack). */
-                .keep_alive = 3000,
+                /* keep_alive: poll interval in ms while awake. 1 s, so a setting
+                   that Zigbee2MQTT writes in reply to the first report (held by
+                   the parent until the device polls) is collected well inside
+                   the finish window. */
+                .keep_alive = 1000,
             },
         },
         .platform_config = {
@@ -768,6 +938,8 @@ static void zb_task(void *pvParameters)
     ezb_zcl_ota_upgrade_set_download_block_size(EP_LEVEL, 128);
     ezb_zcl_ota_upgrade_set_hw_version(EP_LEVEL, OTA_HW_VERSION);
     ezb_af_endpoint_add_cluster_desc(level_ep, ota_desc);
+    /* Settings over Zigbee — writable from the coordinator (see welld_core.h). */
+    ezb_af_endpoint_add_cluster_desc(level_ep, make_settings_cluster());
     ezb_af_device_add_endpoint_desc(dev_desc, level_ep);
 
 #if CONFIG_WELLD_BATT_REPORT_ENABLED
@@ -843,6 +1015,14 @@ static void zb_task(void *pvParameters)
     ezb_af_device_add_endpoint_desc(dev_desc, level2_ep);
 #endif
 
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+    /* Endpoint 10 — spare input J7 (Analog Input, 0/1). */
+    ep_cfg.ep_id = EP_SPARE;
+    ezb_af_ep_desc_t spare_ep = ezb_af_create_endpoint_desc(&ep_cfg);
+    ezb_af_endpoint_add_cluster_desc(spare_ep, make_ai_cluster(s_spare_input > 0 ? 1.0f : 0.0f));
+    ezb_af_device_add_endpoint_desc(dev_desc, spare_ep);
+#endif
+
     ESP_ERROR_CHECK(ezb_af_device_desc_register(dev_desc));
 
     ezb_bdb_set_primary_channel_set(CONFIG_WELLD_ZIGBEE_CHANNEL_MASK);
@@ -886,6 +1066,7 @@ bool zigbee_send(float level_m,
                  float rate_cm_per_hour,
                  uint32_t zb_fails,
                  bool solar_charging,
+                 int spare_input,
                  uint8_t store_count,
                  const float *store_level_m,
                  const float *store_level2_m,
@@ -903,6 +1084,7 @@ bool zigbee_send(float level_m,
     s_rate_cm_per_hour  = rate_cm_per_hour;
     s_zb_fails          = zb_fails;
     s_solar_charging    = solar_charging;
+    s_spare_input       = spare_input;
     s_store_count       = store_count;
     s_store_level_m     = store_level_m;
     s_store_level2_m    = store_level2_m;
@@ -978,4 +1160,25 @@ bool zigbee_send(float level_m,
 bool zigbee_ota_aborted(void)
 {
     return s_ota_aborted;
+}
+
+bool zigbee_not_joined(void)
+{
+    return s_not_joined;
+}
+
+void zigbee_set_settings(const welld_settings_t *current)
+{
+    s_settings              = *current;
+    s_settings_written_mask = 0;
+}
+
+uint32_t zigbee_settings_written(welld_settings_t *out)
+{
+    uint32_t mask = s_settings_written_mask;
+    portMEMORY_BARRIER();
+    for (int id = 0; id < WELLD_SETTING_COUNT; id++) {
+        if (mask & (1UL << id)) out->value[id] = s_settings_written.value[id];
+    }
+    return mask;
 }

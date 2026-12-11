@@ -76,7 +76,7 @@ Strip about 8 mm, push the wire straight into the plug (press the release slot w
 | Plug | Pins (left to right) | Connect |
 |------|----------------------|---------|
 | **SOLAR (J12)** | + − | Panel + (red), panel − (black) |
-| **SPARE (J7)** | 3V3 SIG GND | Optional extra sensor on GPIO3: supply (max 5 mA), signal, ground. Leave it unplugged if unused |
+| **SPARE (J7)** | 3V3 SIG GND | Optional extra sensor on GPIO3: supply (max 5 mA), signal, ground. With `CONFIG_WELLD_SPARE_INPUT_ENABLED` (firmware ≥ 1.5.0) it reads a dry contact such as a float switch or a pump relay: wire the contact between **SIG and GND** (or between 3V3 and SIG with `CONFIG_WELLD_SPARE_INPUT_ACTIVE_LOW=n`); it appears in Zigbee2MQTT as `spare_input`. Leave it unplugged if unused |
 | **TEMP PROBE (J6)** | 3V3 DQ GND | DS18B20: red → 3V3, yellow or white (data) → DQ, black → GND. Colours vary between suppliers: check yours |
 | **4-20mA IN 1 (J4)** | +V SIG GND | Transducer **+** (supply) → +V, transducer **−** (signal) → SIG, cable shield → GND |
 | **4-20mA IN 2 (J5)** | +V SIG GND | A second transducer, wired the same way. Read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (firmware ≥ 1.4.0; set its range with `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`); it appears in Zigbee2MQTT as `water_level_2` after one re-interview |
@@ -105,7 +105,7 @@ Over the **PROG header (J10, 1.27 mm pitch)**, with a 3.3 V USB-serial adapter: 
 
 ## 8. Configure
 
-Set these in `sdkconfig.defaults.local` before building (every option is in the main [README](../README.md#configuration)):
+Set these in `sdkconfig.defaults.local` before building (every option is in the main [README](../README.md#configuration)). From firmware 1.5.0 the first three are only starting values: you can change them later from Zigbee2MQTT as `transducer_range`, `level_offset` and `report_interval`, without reflashing ([Device settings](../README.md#5-device-settings)):
 
 | Option | Set it to |
 |--------|-----------|
@@ -119,7 +119,9 @@ Set these in `sdkconfig.defaults.local` before building (every option is in the 
 
 1. Install the external converter **before** pairing: copy `zigbee2mqtt/welld.js` to the Zigbee2MQTT data folder, add it under `external_converters:` in `configuration.yaml`, and restart Zigbee2MQTT (details in the main [README](../README.md#zigbee2mqtt-integration)).
 2. Turn on **permit join** and press RESET on the board (or insert the cell). The first join takes up to about 25 s.
-3. The device appears in Zigbee2MQTT and reports `water_level`, `temperature`, `battery`, `battery_voltage`, `water_level_rate`, `solar_charging`, `device_lqi` and `zb_fails`. Turn permit join off again.
+3. The device appears in Zigbee2MQTT and reports `water_level`, `temperature`, `battery`, `battery_voltage`, `water_level_rate`, `solar_charging`, `device_lqi` and `zb_fails`, plus its settings (`transducer_range`, `level_offset`, `report_interval`). Turn permit join off again.
+
+**The status LED** (green, D4) tells you what the device is doing without a laptop: one short flash every wakeup; **3 short flashes** a few seconds later = the report didn't get through (coordinator or router out of reach); **2 long flashes** = not on a network yet (open permit join; it retries every wakeup). Press RESET to make it wake now.
 
 After that the device wakes every few minutes, reports and sleeps. It keeps its network membership through coordinator outages and through cell swaps; no re-pairing is needed.
 
@@ -138,7 +140,7 @@ Close the case with everything in its final place (silica-gel pack in, the eight
 | `zb_fails` | 0 | Above 0: sends are failing (coordinator out of range or offline). From 3 in a row the device waits 30 min between tries to save the battery |
 | `solar_charging` | `true` in sunshine while the cell isn't full | Always `false` in sunshine: check the panel wiring and that the panel's open-circuit voltage is at least ≈6 V |
 
-The level is right when it matches a tape measure: if it is off by a constant amount, adjust the offset; if the error grows with depth, check `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` against the transducer's range.
+The level is right when it matches a tape measure: if it is off by a constant amount, adjust `level_offset` in Zigbee2MQTT; if the error grows with depth, check `transducer_range` against the transducer's range. A new value takes effect within two wakeups (the device picks it up the next time it reports, then uses it from the following reading); press RESET twice, a few seconds apart, to apply it at once.
 
 ## 11. Diagnostics on the bench
 
@@ -172,7 +174,7 @@ The whole board draws about 30 µA between readings.
 |--------|---------|--------------|
 | SJ1 VBOOST | Open | Bridging it keeps the 16 V loop supply on permanently, for bench measurements only. **Never leave it bridged in the field** — it empties the cell |
 | SJ2 VLOOP | Bridged | Feeds loop input 2 (J5). Open it to isolate input 2; then leave J5's +V unconnected |
-| SJ3 LED_DIS | Bridged | Status LED D4 (the firmware doesn't drive it yet). Open to disconnect it |
+| SJ3 LED_DIS | Bridged | Status LED D4: a short flash every wakeup, failure patterns (section 9). Open to disconnect it |
 | SJ4 / SJ5 UART_TX / RX | Bridged | Connect the module's UART to the PROG header J10 |
 
 ## 12. Maintenance

@@ -10,11 +10,14 @@
 #include "nvs_flash.h"
 #include "nvs.h"
 #include "driver/gpio.h"
+#include "esp_rom_sys.h"
 #include "sensor.h"
 #include "zigbee.h"
 #include "welld_core.h"
 #include "sdkconfig.h"
 #include "welld_nvs.h"
+#include "settings.h"
+#include "status_led.h"
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
@@ -261,6 +264,7 @@ typedef enum {
     RTC_EVT_BROWNOUT        = 0x0C,
     RTC_EVT_WATCHDOG        = 0x0D,
     RTC_EVT_BATT_INVALID    = 0x0E,   /* battery read failed or implausible — guard blind */
+    RTC_EVT_SETTINGS        = 0x0F,   /* settings written over Zigbee and saved */
 } rtc_event_t;
 
 RTC_DATA_ATTR static struct {
@@ -310,6 +314,7 @@ static void rtc_log_print(void)
             case RTC_EVT_BROWNOUT:      name = "BROWNOUT";      break;
             case RTC_EVT_WATCHDOG:      name = "WATCHDOG";      break;
             case RTC_EVT_BATT_INVALID:  name = "BATT_INVALID";  break;
+            case RTC_EVT_SETTINGS:      name = "SETTINGS";      break;
         }
         ESP_LOGI(TAG, "  [%u] t=%lus  %s", (unsigned)i, (unsigned long)s_rtc_log.ts[idx], name);
     }
@@ -370,11 +375,49 @@ static bool factory_reset_check(void)
             image_mark_proven();
         }
         ESP_LOGI(TAG, "erased; rebooting factory-new");
+        status_led_reset_done();
         esp_restart();
         return true;  /* never reached */
     }
 #endif
     return false;
+}
+
+/* Spare terminal J7 as a contact input (CONFIG_WELLD_SPARE_INPUT_ENABLED).
+ * The internal pull resistor is on only while reading — a closed contact
+ * draws ~70 uA through it — and the level is the majority of 3 samples 1 ms
+ * apart, so a bouncing or noisy contact on a long cable reads as one state.
+ * Returns 1 = active, 0 = inactive, -1 = input not enabled. */
+static int read_spare_input(void)
+{
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+#if CONFIG_WELLD_SPARE_INPUT_ACTIVE_LOW
+    const bool active_low = true;
+#else
+    const bool active_low = false;
+#endif
+    gpio_config_t cfg = {
+        .pin_bit_mask = 1ULL << CONFIG_WELLD_SPARE_INPUT_GPIO,
+        .mode         = GPIO_MODE_INPUT,
+        .pull_up_en   = active_low ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE,
+        .pull_down_en = active_low ? GPIO_PULLDOWN_DISABLE : GPIO_PULLDOWN_ENABLE,
+        .intr_type    = GPIO_INTR_DISABLE,
+    };
+    gpio_config(&cfg);
+    /* Cable + D12 capacitance (~1 nF) through the ~45 kOhm pull settles in
+     * well under 1 ms. */
+    esp_rom_delay_us(1000);
+    int high = 0;
+    for (int i = 0; i < 3; i++) {
+        high += gpio_get_level(CONFIG_WELLD_SPARE_INPUT_GPIO);
+        esp_rom_delay_us(1000);
+    }
+    gpio_set_pull_mode(CONFIG_WELLD_SPARE_INPUT_GPIO, GPIO_FLOATING);
+    bool level_high = high >= 2;
+    return (active_low ? !level_high : level_high) ? 1 : 0;
+#else
+    return -1;
+#endif
 }
 
 /* NVS wear-leveling: cache the last-written value so we skip redundant
@@ -478,6 +521,9 @@ void app_main(void)
     /* Factory reset: check GPIO before any other logic */
     factory_reset_check();
 
+    /* Heartbeat flash (status LED D4) — done and dark long before the ADC reads. */
+    status_led_heartbeat();
+
     /* The Zigbee stack's own NVS partition (network keys / PAN / parent). */
     bool zb_storage_ok = zb_storage_init();
 
@@ -513,15 +559,24 @@ void app_main(void)
     rtc_log_print();
 #endif
 
+    /* Settings the coordinator may have written over Zigbee (saved in NVS),
+     * else the Kconfig defaults: each loop's range (depth at 20 mA), each
+     * loop's offset and the report interval. */
+    welld_settings_t settings;
+    settings_load(&settings);
+    sensor_set_max_depth_cm(0, (int)settings.value[WELLD_SETTING_MAX_DEPTH_CM]);
+    sensor_set_max_depth_cm(1, (int)settings.value[WELLD_SETTING_MAX_DEPTH2_CM]);
+    uint32_t normal_sleep_sec = (uint32_t)settings.value[WELLD_SETTING_SLEEP_SEC];
+
     /* Initialise the I²C bus (ADS1115 + optional MAX17048) and power-control GPIOs.
      * Must be called before any sensor_read_level() or sensor_read_battery_v(). */
     int64_t t0 = esp_timer_get_time();
     if (sensor_i2c_init() != ESP_OK) {
         ESP_LOGE(TAG, "I2C init failed — aborting wakeup");
-        s_history.pending_sleep_sec = CONFIG_WELLD_SLEEP_DURATION_SEC;
+        s_history.pending_sleep_sec = normal_sleep_sec;
         s_history.last_active_sec =
             (uint32_t)((esp_timer_get_time() - wakeup_start_us) / 1000000LL);
-        enter_deep_sleep(CONFIG_WELLD_SLEEP_DURATION_SEC);
+        enter_deep_sleep(normal_sleep_sec);
     }
     s_profile.t_i2c_init = esp_timer_get_time() - t0;
 
@@ -544,6 +599,12 @@ void app_main(void)
             ESP_LOGI(TAG, "solar charging active (GPIO6 LOW)");
         }
     }
+
+    /* Contact on the spare terminal J7 (-1 when not enabled). */
+    int spare_input = read_spare_input();
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+    ESP_LOGI(TAG, "spare input J7: %s", spare_input ? "active" : "inactive");
+#endif
 
 
     /* Consecutive failed send attempts before this wakeup — reported on EP5
@@ -607,9 +668,9 @@ void app_main(void)
          * low-battery skips cannot accumulate towards an OTA rollback.
          * RTC-memory only, so the no-NVS-writes rule holds. */
         boot_attempts_uncount();
-        uint32_t low_batt_sleep = CONFIG_WELLD_SLEEP_DURATION_SEC;
+        uint32_t low_batt_sleep = normal_sleep_sec;
 #ifdef CONFIG_WELLD_SLEEP_MAX_SEC
-        low_batt_sleep = CONFIG_WELLD_SLEEP_MAX_SEC;
+        if (low_batt_sleep < CONFIG_WELLD_SLEEP_MAX_SEC) low_batt_sleep = CONFIG_WELLD_SLEEP_MAX_SEC;
 #endif
         s_history.pending_sleep_sec = low_batt_sleep;
         s_history.last_active_sec =
@@ -648,7 +709,8 @@ void app_main(void)
     /* Loop 2: offset only. The DS18B20 sits with the loop 1 transducer, and
      * the density correction is below 0.1 % in well water. */
     if (level2_m >= 0.0f) {
-        level2_m = sensor_level_with_offset(level2_m, CONFIG_WELLD_SENSOR2_OFFSET_CM);
+        level2_m = sensor_level_with_offset(level2_m,
+                                            (int)settings.value[WELLD_SETTING_OFFSET2_CM]);
     }
 #endif
 
@@ -667,14 +729,23 @@ void app_main(void)
      * the stack would abort() on start-up, so count the wakeup as a failed
      * send instead (store-and-forward and the failure backoff still apply). */
     t0 = esp_timer_get_time();
+    zigbee_set_settings(&settings);
     bool sent = zb_storage_ok &&
                 zigbee_send(level_m, level2_m, battery_v, battery_soc, temperature_c,
-                            rate_cm_per_hour, fail_count, solar_charging, s_store.count,
+                            rate_cm_per_hour, fail_count, solar_charging, spare_input,
+                            s_store.count,
                             s_store.level_m, s_store.level2_m, s_store.battery_v,
                             s_store.temp_c);
     s_profile.t_zigbee = esp_timer_get_time() - t0;
     if (zb_storage_ok && zigbee_ota_aborted()) {
         rtc_log_event(RTC_EVT_OTA_ABORT);
+    }
+    if (!sent) {
+        if (zb_storage_ok && zigbee_not_joined()) {
+            status_led_not_joined();
+        } else {
+            status_led_send_failed();
+        }
     }
 
     switch (welld_post_send_action(fail_count, sent)) {
@@ -708,11 +779,29 @@ void app_main(void)
         s_history.elapsed_since_last_valid_sec = 0;
     }
 
-    uint32_t sleep_sec = CONFIG_WELLD_SLEEP_DURATION_SEC;
+    /* Settings written over Zigbee this wakeup: save them (the battery is
+     * healthy here — the low-battery path never reaches the radio) and use
+     * them: a new interval from this sleep on, the rest from the next reading.
+     * A new range or offset for loop 1 shifts the reported level, which the
+     * next rate of change would show as a false jump — restart the history. */
+    {
+        uint32_t written = zb_storage_ok ? zigbee_settings_written(&settings) : 0;
+        if (written != 0) {
+            settings_store(&settings, written);
+            rtc_log_event(RTC_EVT_SETTINGS);
+            normal_sleep_sec = (uint32_t)settings.value[WELLD_SETTING_SLEEP_SEC];
+            if (written & WELLD_SETTINGS_LEVEL1_MASK) {
+                s_history.valid                        = false;
+                s_history.elapsed_since_last_valid_sec = 0;
+            }
+        }
+    }
+
+    uint32_t sleep_sec = normal_sleep_sec;
 #if CONFIG_WELLD_ADAPTIVE_SLEEP_ENABLED
     if (!isnan(rate_cm_per_hour)) {
         sleep_sec = welld_adaptive_sleep_sec(rate_cm_per_hour,
-                                             CONFIG_WELLD_SLEEP_DURATION_SEC,
+                                             normal_sleep_sec,
                                              CONFIG_WELLD_SLEEP_MIN_SEC,
                                              CONFIG_WELLD_SLEEP_MAX_SEC);
     }
@@ -720,9 +809,10 @@ void app_main(void)
     /* Coordinator-outage backoff (see FAIL_BACKOFF_THRESHOLD). */
     {
         uint32_t fails_now   = sent ? 0 : fail_count + 1;
-        uint32_t backoff_sec = CONFIG_WELLD_SLEEP_DURATION_SEC;
 #ifdef CONFIG_WELLD_SLEEP_MAX_SEC
-        backoff_sec = CONFIG_WELLD_SLEEP_MAX_SEC;
+        uint32_t backoff_sec = CONFIG_WELLD_SLEEP_MAX_SEC;
+#else
+        uint32_t backoff_sec = normal_sleep_sec;
 #endif
         uint32_t backed_off = welld_fail_backoff_sleep_sec(fails_now, FAIL_BACKOFF_THRESHOLD,
                                                            sleep_sec, backoff_sec);

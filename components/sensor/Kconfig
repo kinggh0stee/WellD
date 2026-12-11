@@ -183,8 +183,9 @@ menu "WellD Sensor"
             the firmware samples the loop once the rail is up and switches it
             straight off at >= 25 mA, confirmed by a second reading 5 ms
             later (a cable shorted to the signal wire - above NAMUR alarm
-            currents, below the PCB limiter's ~27-35 mA), so the limiter's
-            pass transistor is not held at ~0.5 W for the whole warm-up. Works
+            currents, below the PCB limiter's ~24-32 mA up to ~65 C), so the
+            limiter's pass transistor is not held at ~0.5 W for the whole
+            warm-up. Works
             for shunts up to ~115 ohm (above that 25 mA exceeds what AIN0 can
             measure). A cable shorted to ground reads 0 mA and looks like an
             open loop; the hardware limiter covers it.

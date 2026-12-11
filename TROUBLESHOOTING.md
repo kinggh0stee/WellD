@@ -2,6 +2,20 @@
 
 This guide helps diagnose common issues in the field and during bench testing.
 
+## Status LED (no laptop needed)
+
+From firmware 1.5.0 the green LED D4 flashes at every wakeup (unless built with `CONFIG_WELLD_STATUS_LED_ENABLED=n` or SJ3 is open):
+
+| What you see | Meaning | Go to |
+|--------------|---------|-------|
+| One short flash every few minutes | Waking and reading normally | — |
+| A short flash, then **3 short flashes** up to ~25 s later | The report didn't get through | [4](#4-zigbee-send-failed-n-consecutive-repeatedly) |
+| A short flash, then **2 long flashes** | Not on a network (factory-new or reset, joining failed) | Open permit join on the coordinator; it retries every wakeup |
+| **5 fast flashes**, then a restart | Factory reset done | — |
+| Nothing, even after pressing RESET | No power, a flat or protection-tripped cell, or SJ3 open | [1](#1-no-serial-output-at-all) |
+
+A wakeup can be forced with RESET (SW1) to see the pattern straight away.
+
 ## Serial Log Decision Tree
 
 Connect USB and open the serial monitor: `idf.py -p /dev/ttyACM0 monitor` for the PCB's USB-C (the ESP32-C6's native USB — Windows shows a COM port, macOS `/dev/cu.usbmodem…`). A dev board's separate UART port is usually `/dev/ttyUSB0`. The native USB port drops off the bus while the chip deep-sleeps; `idf.py monitor` waits and reconnects at the next wakeup.
@@ -25,11 +39,11 @@ Connect USB and open the serial monitor: `idf.py -p /dev/ttyACM0 monitor` for th
 - **Transducer polarity reversed:** Some two-wire transducers are polarity-sensitive.
 - **Shunt resistor missing:** Verify R2/R4 (100 Ω) are populated.
 - **TVS conducting:** If D9/D10 (SMAJ5.0A) has failed short, the loop current bypasses the shunt.
-- **Loop cable shorted to ground:** LOOP+ to GND bypasses the shunt, so it reads as an open loop. On the PCB the per-channel limiter holds it at ≈27–35 mA and the device keeps running; measure LOOP+ on J4/J5 while VLOOP is on (≈0 V = short to ground, ≈15 V with nothing connected = open).
+- **Loop cable shorted to ground:** LOOP+ to GND bypasses the shunt, so it reads as an open loop. On the PCB the per-channel limiter holds it at ≈24–32 mA and the device keeps running; measure LOOP+ on J4/J5 while VLOOP is on (≈0 V = short to ground, ≈15 V with nothing connected = open).
 
 ### 3a. `transducer short-circuit (voltage=... mV, ... µA > 21 mA)`
 
-More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈27–35 mA, so the reading sits at ≈2.7–3.5 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 10 ms a dead short is caught after 10 ms (`… at warm-up … loop switched off`).
+More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈24–32 mA, so the reading sits at ≈2.4–3.2 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 10 ms a dead short is caught after 10 ms (`… at warm-up … loop switched off`).
 
 ### 4. `Zigbee send failed (N consecutive)` repeatedly
 
@@ -89,6 +103,7 @@ This is invaluable for diagnosing devices that failed in the field and are later
 | `BROWNOUT` | Previous reset was a brownout |
 | `WATCHDOG` | Previous reset was a task/interrupt watchdog |
 | `BATT_INVALID` | Battery read failed or was implausible (see 5a): the low-battery guard was skipped and EP2 reported "unknown" |
+| `SETTINGS` | Settings written from Zigbee2MQTT (range, offset, report interval) were saved; the serial log shows `setting N = …` for each |
 | `NVS_WIPE` | Retired in 1.2.0 (the automatic 5-failure wipe was removed); appears only in logs written by older firmware |
 
 ## Diagnostic Mode (Bench Testing)
@@ -118,4 +133,6 @@ If your measurement is higher:
 - [ ] `idf.py monitor` shows the sensor lines and `zigbee: joined; reporting level=…` (or `rejoined; …`) within ~10 s of the wakeup
 - [ ] Zigbee2MQTT logs show `Device 'WellD-v1' joined` on first pairing
 - [ ] MQTT payload contains `water_level`, `battery_voltage`, `temperature`
+- [ ] The status LED gives one short flash per wakeup, with no 3-short or 2-long pattern after it
+- [ ] `transducer_range`, `level_offset` and `report_interval` in Zigbee2MQTT match the installation
 - [ ] OTA `.zigbee` file is picked up by Z2M (`z2m/OTA` log shows query response)

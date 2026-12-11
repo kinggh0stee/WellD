@@ -1,0 +1,184 @@
+blueprint:
+  name: WellD alerts
+  author: WellD
+  description: >-
+    Notifications for a WellD well-level monitor: low water, a fast level drop
+    (a leak, or the pump drawing the well down), a level-sensor fault (open or
+    shorted transducer loop), low battery, and a device that has gone silent.
+    Each alert fires once when its condition starts. Put your notification in
+    "Actions" and use {{ title }} and {{ message }} in it.
+  domain: automation
+  source_url: https://github.com/kinggh0stee/WellD/blob/master/homeassistant/blueprints/automation/welld_alerts.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    level_entity:
+      name: Water level
+      description: The device's water_level sensor (metres of water above the transducer).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    low_level:
+      name: Low-water threshold
+      description: Alert when the water column falls below this.
+      default: 1.0
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: 0.05
+          unit_of_measurement: m
+          mode: box
+    rate_entity:
+      name: Level rate of change
+      description: The device's water_level_rate sensor (cm/h, negative = falling).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    fast_drop:
+      name: Fast-drop threshold
+      description: >-
+        Alert when the level falls faster than this. The rate is measured
+        between two wakeups, so a pump cycle can show up here; set it above
+        your normal pumping draw-down.
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 1
+          unit_of_measurement: cm/h
+          mode: box
+    battery_entity:
+      name: Battery
+      description: The device's battery sensor (%).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    low_battery:
+      name: Low-battery threshold
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 90
+          step: 1
+          unit_of_measurement: "%"
+    heartbeat_entity:
+      name: Last-seen sensor
+      description: >-
+        Used to notice a silent device. Best: Zigbee2MQTT's last_seen sensor
+        for the device (turn on Zigbee2MQTT Settings > Advanced > Last seen,
+        then enable the sensor.<name>_last_seen entity in Home Assistant). Any
+        other WellD sensor works too, as long as its value changes at most
+        wakeups (battery_voltage is a good one).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    silent_hours:
+      name: Silent after
+      description: >-
+        Alert when nothing has arrived for this long. The device reports every
+        1-30 minutes (adaptive sleep), and after 3 failed sends every 30
+        minutes until one gets through.
+      default: 2
+      selector:
+        number:
+          min: 0.5
+          max: 48
+          step: 0.5
+          unit_of_measurement: h
+    notify_action:
+      name: Actions
+      description: >-
+        What to do on an alert, e.g. a notify action with
+        message "{{ message }}" and title "{{ title }}".
+      default: []
+      selector:
+        action: {}
+
+mode: queued
+max: 10
+
+trigger_variables:
+  level_entity: !input level_entity
+  rate_entity: !input rate_entity
+  fast_drop: !input fast_drop
+  heartbeat_entity: !input heartbeat_entity
+  silent_hours: !input silent_hours
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input level_entity
+    below: !input low_level
+    id: low_level
+  - trigger: template
+    value_template: >-
+      {% set r = states(rate_entity) %}
+      {{ is_number(r) and r | float < -(fast_drop | float) }}
+    id: fast_drop
+  # Zigbee2MQTT publishes water_level as null on an open or shorted loop,
+  # which Home Assistant shows as unknown. (unavailable = Zigbee2MQTT or the
+  # device offline: the silent alert covers that.)
+  - trigger: state
+    entity_id: !input level_entity
+    to: unknown
+    id: level_fault
+  - trigger: numeric_state
+    entity_id: !input battery_entity
+    below: !input low_battery
+    id: low_battery
+  - trigger: template
+    # now() makes Home Assistant re-check this every minute; it fires once
+    # when the device goes silent and again only after it has reported.
+    value_template: >-
+      {% set s = expand(heartbeat_entity) | first %}
+      {% if s is defined %}
+        {% if s.attributes.device_class == 'timestamp' %}
+          {% set t = as_datetime(s.state, none) %}
+        {% else %}
+          {% set t = s.last_reported if s.last_reported is defined else s.last_updated %}
+        {% endif %}
+        {{ t is not none and (now() - t).total_seconds() > silent_hours | float * 3600 }}
+      {% else %}
+        false
+      {% endif %}
+    id: silent
+
+variables:
+  low_level: !input low_level
+  low_battery: !input low_battery
+  fast_drop: !input fast_drop
+  silent_hours: !input silent_hours
+  device_name: >-
+    {{ device_attr(device_id(level_entity), 'name_by_user')
+       or device_attr(device_id(level_entity), 'name')
+       or state_attr(level_entity, 'friendly_name') or 'WellD' }}
+  title: "{{ device_name }}"
+  message: >-
+    {% if trigger.id == 'low_level' %}
+      Low water: {{ states(level_entity) }} m above the transducer (alert below {{ low_level }} m).
+    {% elif trigger.id == 'fast_drop' %}
+      The water level is falling fast: {{ states(rate_entity) }} cm/h (alert above {{ fast_drop }} cm/h). Check for a leak or a pump that won't stop.
+    {% elif trigger.id == 'level_fault' %}
+      The water-level reading failed: the transducer loop is open (cable cut, plug out) or shorted. See TROUBLESHOOTING.md.
+    {% elif trigger.id == 'low_battery' %}
+      Battery low: {{ states(trigger.entity_id) }} % (alert below {{ low_battery }} %). Check the solar panel or charge the cell.
+    {% elif trigger.id == 'silent' %}
+      No report for over {{ silent_hours }} h. Check the battery, the antenna and the Zigbee coordinator.
+    {% endif %}
+
+conditions:
+  # Restarting Home Assistant or Zigbee2MQTT makes entities briefly unknown:
+  # only a reading that was valid before counts as a fault.
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'level_fault'
+         or (trigger.from_state is not none
+             and trigger.from_state.state not in ['unknown', 'unavailable']) }}
+
+actions: !input notify_action

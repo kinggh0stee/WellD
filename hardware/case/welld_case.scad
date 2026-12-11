@@ -13,7 +13,7 @@
 // Views: part = "assembly" | "exploded" | "fitcheck" (needs board.stl).
 
 /* [View] */
-part = "assembly"; // [assembly, exploded, open, section, base, lid, fitcheck]
+part = "assembly"; // [assembly, exploded, open, section, base, lid, testfit, fitcheck]
 show_board = true;
 board_stl = "board.stl";   // made by kicad-cli, see README.md (not committed)
 $fn = 72;
@@ -204,6 +204,33 @@ module base() {
     }
 }
 
+// ---- test-fit print -------------------------------------------------------
+// About an hour of printing, cut from the real base so it can't drift from it:
+// the four board standoffs and the earth pillar on bars of back plate, plus two
+// pieces of wall with the SOLAR (M16), SPARE (M12) and USB (M20) holes. Checks
+// the board's hole spacing (and the ASA shrinkage setting), the inserts, the
+// M4 nut pocket and the gland threads before the full base goes on the printer.
+module testfit() {
+    pts = concat([for (h = board_holes) [board_x + h.x, board_y + h.y]],
+                 [[board_x + earth_lug.x, board_y + earth_lug.y]]);
+    bars = [[0, 1], [0, 2], [1, 3], [2, 3], [4, 0], [4, 1]];
+    top = in_d + tongue_h + 1;
+    intersection() {
+        base();
+        union() {
+            for (p = pts) translate([p.x, p.y, -back - 1]) cylinder(d = 14, h = back + standoff_h + 2);
+            translate([0, 0, -back - 1]) linear_extrude(back + 1)
+                for (b = bars) hull() { translate(pts[b[0]]) circle(d = 6); translate(pts[b[1]]) circle(d = 6); }
+            // bottom wall around SOLAR and SPARE, on a 10 mm foot of back plate
+            translate([glands[0][0] - 13, -wall - 1, -back - 1]) cube([glands[1][0] - glands[0][0] + 26, wall + 1.5, top + back + 1]);
+            translate([glands[0][0] - 13, -wall - 1, -back - 1]) cube([glands[1][0] - glands[0][0] + 26, wall + 11, back + 1]);
+            // left wall around the USB hole, on the same kind of foot
+            translate([-wall - 1, usb_gy - 16, -back - 1]) cube([wall + 1.5, 32, top + back + 1]);
+            translate([-wall - 1, usb_gy - 16, -back - 1]) cube([wall + 11, 32, back + 1]);
+        }
+    }
+}
+
 // ---- lid ------------------------------------------------------------------
 module lid2d() offset(r = lid_margin) hull() {
     irect(wall);
@@ -271,6 +298,8 @@ module keepouts() {
 // ---- views ----------------------------------------------------------------
 if (part == "base") {
     translate([0, 0, back]) base();
+} else if (part == "testfit") {
+    color("DimGray") translate([0, 0, back]) testfit();
 } else if (part == "lid") {
     translate([0, in_h, in_d + band_h + lid_t]) rotate([180, 0, 0]) lid();   // outer face on the bed
 } else if (part == "exploded") {

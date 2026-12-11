@@ -26,7 +26,7 @@ The current design is a purpose-built custom PCB: 115 × 116 mm, 4 layers, ENIG,
 | ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2, the fallback battery reading) |
 | MAX17048 (0x36) | Fuel gauge — cell voltage (±7.5 mV) and ModelGauge state of charge over I²C, no sense resistor, ≈4 µA in hibernate. The firmware's primary battery source (EP2 voltage, EP8 state of charge); the AIN2 divider takes over when it has no valid reading |
 | RT9080-33GJ5 | 3.3 V LDO in TSOT-23-5 (2 µA Iq, 600 mA, ≈0.5 Ω in dropout) — sized for the module's ≈305 mA full-power 802.15.4 TX peak, which the earlier HT7333-A (250 mA) could not supply. In dropout (a low cell during TX) the rail follows the battery minus ≈0.16 V; the ESP32-C6 runs down to 3.0 V |
-| MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈27–35 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
+| MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈24–32 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
 | CN3791 | 1S MPPT solar buck charge **controller** (external AO3407A P-FET stage; 500 mA charge current, fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM2903 charge-temperature window clamps charging below ≈+2 °C and above ≈+44 °C — zero battery draw at night |
 | TP4056 | USB-C linear charger, ≈580 mA (2026-07-19 1S conversion — replaced the IP2326 boost selection, which itself replaced the non-functional TP5100). Charges whenever VBUS is present **unless the solar charger is charging** — a hardware interlock (Q12/Q13) holds its CE low then, so the two chargers never add up; charge-temperature NTC window ≈ +8…+44 °C (computed) |
 | DW01A + 8205A | On-board 1S battery protection (supervisor U13 + HXY 8205A dual N-FET Q6 in the cell− path) — added 2026-07-19 with the generic-18650 carrier; a bare cell has no PCM |
@@ -65,13 +65,14 @@ The layout follows these thermal rules (full list in `hardware/pcb/placement_con
 | 22 | Input  | ADS1115 ALERT/DRDY (moved off GPIO12) |
 | 23 | Input  | Factory reset (hold LOW at boot → NVS + Zigbee network erase, re-pair with permit-join; via TP13; moved off GPIO13) |
 | 15 | Output | Battery-divider enable (`BATT_DIV_EN`) — drives the Q2 level-shifter that switches the Q5 high-side P-FET |
-| 14 | —      | Status LED (D4 via R14/SJ3 — moved off GPIO13, now native USB D+; no firmware support yet) |
+| 14 | Output | Status LED (D4 via R14/SJ3 — moved off GPIO13, now native USB D+): heartbeat flash every wakeup, failure patterns (see [Status LED](#status-led)) |
+| 3  | Input  | Spare terminal J7 SIG through R77 (D12 clamp) — contact input with `CONFIG_WELLD_SPARE_INPUT_ENABLED` (off by default) |
 
 ### Connections (screw terminals)
 
 | Terminal | Wire | ESD / surge protection |
 |----------|------|------------------------|
-| +V / SIG / GND (J4, J5) | 4–20 mA transducer, two-wire (+V = supply +, SIG = signal −, GND = shield) | GDT1 / GDT2 3-electrode 90 V tubes from +V and SIG to EARTH at the terminal, then R70–R73 10 Ω pulse-proof series resistors so the tube fires before the TVS is overloaded; D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 SS34 steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈27–35 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
+| +V / SIG / GND (J4, J5) | 4–20 mA transducer, two-wire (+V = supply +, SIG = signal −, GND = shield) | GDT1 / GDT2 3-electrode 90 V tubes from +V and SIG to EARTH at the terminal, then R70–R73 10 Ω pulse-proof series resistors so the tube fires before the TVS is overloaded; D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 SS34 steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈24–32 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
 | 1W VCC / DATA / GND (J6) | DS18B20 probe (5 m down the well) | GDT3 3-electrode 90 V tube to EARTH at the terminal; R75 220 Ω pulse-proof in DATA, then D12 PRTR5V0U2X rail clamp (SOT-143B, 0.5 pF — well below the 800 pF 1-Wire add limit); VCC fed through R28 100 Ω pulse-proof |
 | SPARE 3V3 / SIG / GND (J7) | Spare sensor on GPIO3 (ADC1_CH3) | Same as J6: GDT4 to EARTH, R77 220 Ω pulse-proof to GPIO3 clamped by D12's second channel, supply through R76 100 Ω pulse-proof (≤ 5 mA budget) |
 | EARTH (H5) | M4 lug: bond wire (≥ 2.5 mm²) to the well casing or a ground rod | Common return of all four gas tubes; R74 (0 Ω) ties board GND to it — remove R74 to float the board |
@@ -99,7 +100,7 @@ Connector placement (115 × 116 mm, 4-layer board; every terminal's name and pin
 
 ### 4–20 mA loop
 
-The MT3608B boost converter lifts VLOOP to **16 V** (R23 1.91 MΩ / R24 75 kΩ → 15.88 V) to power the transducer loop. Each channel's LOOP+ is fed through a two-transistor current limiter (sense resistor R52/R54, BCP53 pass Q8/Q10 in SOT-223, clamp Q9/Q11) that holds a shorted cable at ≈27–35 mA, so the firmware just reports the short — before design change #21 a short pulled amps from the cell and tripped the DW01A protection, leaving the device dead until a charger reconnected. The limiter costs ≈0.5 V at 20 mA, which is why VLOOP went from 12 V to 16 V: a transducer now gets ≈12.6 V at 20 mA (VLOOP −5 %), comfortable for 9–36 V types; 12 V-minimum types work with short cables (≤ ≈30 Ω loop resistance) and the 100 Ω shunt. The boost is asynchronous: D15 (SS34 Schottky) carries the switch node to VLOOP, and a Q3 (P-FET) / Q4 (level-shifter) load-disconnect switch in series with the inductor prevents VBAT from leaking through L1 + D15 to the loop terminals during deep sleep. GPIO5 drives both the MT3608B EN and the Q4 gate; R27 pulls the net low while GPIO5 is isolated in deep sleep.
+The MT3608B boost converter lifts VLOOP to **16 V** (R23 1.91 MΩ / R24 75 kΩ → 15.88 V) to power the transducer loop. Each channel's LOOP+ is fed through a two-transistor current limiter (sense resistor R52/R54, BCP53 pass Q8/Q10 in SOT-223, clamp Q9/Q11) that holds a shorted cable at ≈24–32 mA, so the firmware just reports the short — before design change #21 a short pulled amps from the cell and tripped the DW01A protection, leaving the device dead until a charger reconnected. The limiter costs ≈0.5 V at 20 mA, which is why VLOOP went from 12 V to 16 V: a transducer now gets ≈12.6 V at 20 mA (VLOOP −5 %), comfortable for 9–36 V types; 12 V-minimum types work with short cables (≤ ≈30 Ω loop resistance) and the 100 Ω shunt. The boost is asynchronous: D15 (SS34 Schottky) carries the switch node to VLOOP, and a Q3 (P-FET) / Q4 (level-shifter) load-disconnect switch in series with the inductor prevents VBAT from leaking through L1 + D15 to the loop terminals during deep sleep. GPIO5 drives both the MT3608B EN and the Q4 gate; R27 pulls the net low while GPIO5 is isolated in deep sleep.
 
 Firmware gates GPIO5 high for `CONFIG_WELLD_VLOOP_SETTLE_MS` — **10 ms** by default: MT3608B soft-start plus rail settling through the Q3 load-disconnect P-FET into C20/C22 (raised from 5 ms in the 2026-07 PCB review) — before reading, then drives it low immediately after. The transducer must also produce a valid output within that window: if its datasheet start-up (switch-on) time is longer, raise the option to match.
 
@@ -186,11 +187,11 @@ All options have sensible defaults. Only change what differs from your hardware.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `CONFIG_WELLD_SENSOR_SHUNT_MILLIOHMS` | `100000` | Loop shunt resistor value in milliohms (100 Ω = `100000`) |
-| `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` | `600` | Full-scale depth at 20 mA, in cm (10–50000: 10 cm to 500 m) |
-| `CONFIG_WELLD_SENSOR_OFFSET_CM` | `0` | Level offset in cm applied after conversion (±600). Persisted in NVS; runtime-writable via `sensor_set_offset_cm()` |
+| `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` | `600` | Full-scale depth at 20 mA, in cm (10–50000: 10 cm to 500 m). The default for `transducer_range`, which can be changed from Zigbee2MQTT ([Device settings](#5-device-settings)) |
+| `CONFIG_WELLD_SENSOR_OFFSET_CM` | `0` | Level offset in cm applied after conversion (±600). The default for `level_offset`, changeable from Zigbee2MQTT; persisted in NVS |
 | `CONFIG_WELLD_LOOP2_ENABLED` | `n` | Read the second 4–20 mA input (J5, ADS1115 AIN1) in the same loop-power window and report it on EP9 as `water_level_2`. Leave off when nothing is connected to J5 |
-| `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM` | `600` | Loop 2: full-scale depth at 20 mA, in cm (10–50000). Only with `CONFIG_WELLD_LOOP2_ENABLED` |
-| `CONFIG_WELLD_SENSOR2_OFFSET_CM` | `0` | Loop 2: level offset in cm (±600), build time only. Only with `CONFIG_WELLD_LOOP2_ENABLED` |
+| `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM` | `600` | Loop 2: full-scale depth at 20 mA, in cm (10–50000). The default for `transducer_range_2`. Only with `CONFIG_WELLD_LOOP2_ENABLED` |
+| `CONFIG_WELLD_SENSOR2_OFFSET_CM` | `0` | Loop 2: level offset in cm (±600). The default for `level_offset_2`. Only with `CONFIG_WELLD_LOOP2_ENABLED` |
 | `CONFIG_WELLD_DS18B20_GPIO` | `7` | GPIO connected to DS18B20 data pin |
 
 ### Battery
@@ -206,7 +207,7 @@ All options have sensible defaults. Only change what differs from your hardware.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `CONFIG_WELLD_SLEEP_DURATION_SEC` | `300` | Baseline sleep between readings (seconds). When adaptive sleep is enabled, this is the "normal rate" window; the heavy-pumping band targets default/2 (integer division), so very short base values fall below `WELLD_SLEEP_MIN_SEC` and are clamped, making that band unreachable |
+| `CONFIG_WELLD_SLEEP_DURATION_SEC` | `300` | Baseline sleep between readings (seconds); the default for `report_interval`, which can be changed from Zigbee2MQTT. When adaptive sleep is enabled, this is the "normal rate" window; the heavy-pumping band targets default/2 (integer division), so very short base values fall below `WELLD_SLEEP_MIN_SEC` and are clamped, making that band unreachable |
 | `CONFIG_WELLD_ADAPTIVE_SLEEP_ENABLED` | `y` | Scale sleep duration to the observed level rate-of-change |
 | `CONFIG_WELLD_SLEEP_MIN_SEC` | `60` | Lower bound on adaptive sleep (seconds) |
 | `CONFIG_WELLD_SLEEP_MAX_SEC` | `1800` | Upper bound on adaptive sleep (seconds) |
@@ -229,6 +230,11 @@ All options have sensible defaults. Only change what differs from your hardware.
 | `CONFIG_WELLD_SOLAR_DETECT_GPIO` | `6` | Solar charger /CHRG (CN3791) — solar-charging-active detect (active-low) |
 | `CONFIG_WELLD_BATT_DIV_EN_GPIO` | `15` | Battery-divider enable — Q2 level-shifter gate, switching the Q5 high-side P-FET |
 | `CONFIG_WELLD_ADS1115_DRDY_GPIO` | `22` | ADS1115 ALERT/DRDY interrupt input (moved off GPIO12, now native USB D−) |
+| `CONFIG_WELLD_STATUS_LED_ENABLED` | `y` | Blink the status LED D4: a 20 ms heartbeat every wakeup and patterns when a report fails ([Status LED](#status-led)). About 1.3 mA while lit — well under 0.1 mAh a day. Opening SJ3 disables the LED in hardware |
+| `CONFIG_WELLD_STATUS_LED_GPIO` | `14` | Status LED pin (GPIO14 → R14 → D4 → SJ3 → GND, active high) |
+| `CONFIG_WELLD_SPARE_INPUT_ENABLED` | `n` | Read a dry contact on the spare terminal J7 every wakeup and report it on EP10 as `spare_input` — a float switch as an independent water alarm, a pump-running relay contact, a door switch. The internal pull resistor is on for ~4 ms per wakeup only |
+| `CONFIG_WELLD_SPARE_INPUT_GPIO` | `3` | Spare input pin (J7 SIG through R77 220 Ω) |
+| `CONFIG_WELLD_SPARE_INPUT_ACTIVE_LOW` | `y` | `y`: contact between J7 SIG and J7 GND, active when closed (internal pull-up). `n`: contact or 3.3 V logic output between J7 3V3 and SIG, active when closed / high (internal pull-down) |
 
 ### Advanced / diagnostics
 
@@ -299,6 +305,8 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
 - `zb_fails` is the number of consecutive failed send attempts that preceded this report (0 = healthy). From 3 failures the device sleeps its maximum interval between attempts until one succeeds.
 - `device_lqi` is the link quality measured on the device side (EP6, 1–255) — the LQI of the device's parent entry in its own neighbor table. It is distinct from Zigbee2MQTT's own `linkquality` field, which comes from the coordinator side of the link. A value of 0 means "unknown" (no parent entry found) and is not published. Firmware ≤ 1.0.2 always sent 0, so the key only appears from firmware 1.0.3 onwards.
 - `solar_charging` is a **boolean** (binary expose): `true` = the solar MPPT charger (CN3791) is actively charging, `false` = not charging.
+- `spare_input` (EP10, firmware ≥ 1.5.0) is the contact on the spare terminal J7, `true` = active; only from devices built with `CONFIG_WELLD_SPARE_INPUT_ENABLED`.
+- `transducer_range`, `level_offset` and `report_interval` (plus `transducer_range_2` / `level_offset_2` with loop 2) are the [device settings](#5-device-settings) the device is using, reported every wakeup (firmware ≥ 1.5.0).
 - When previous sends failed, the buffered readings (up to 8, RTC store-and-forward) are burst-reported oldest-first before the current reading, so the coordinator receives the full history in order.
 - The converter rejects malformed reports: any non-numeric or non-finite `presentValue` is dropped instead of being published.
 
@@ -317,6 +325,41 @@ The Z2M–Home Assistant integration auto-creates these entities:
 | `sensor.<name>_zb_fails` | count, 0–255 |
 | `sensor.<name>_device_lqi` | device-side LQI, 1–255 (needs firmware ≥ 1.0.3; 0 = unknown is never published) |
 | `binary_sensor.<name>_solar_charging` | on / off |
+| `binary_sensor.<name>_spare_input` | on / off — only with `CONFIG_WELLD_SPARE_INPUT_ENABLED` |
+| `number.<name>_transducer_range`, `number.<name>_level_offset`, `number.<name>_report_interval` | settable — see [Device settings](#5-device-settings) |
+
+#### Alerts blueprint
+
+[`homeassistant/blueprints/automation/welld_alerts.yaml`](homeassistant/blueprints/automation/welld_alerts.yaml) is an automation blueprint for one WellD. It sends five alerts, each once when its condition starts:
+
+| Alert | When |
+|-------|------|
+| Low water | `water_level` falls below your threshold (default 1.0 m) |
+| Fast drop | `water_level_rate` falls faster than your threshold (default 30 cm/h): a leak, or a pump that won't stop |
+| Sensor fault | `water_level` turns unknown: the transducer loop is open or shorted ([TROUBLESHOOTING.md](TROUBLESHOOTING.md)) |
+| Low battery | `battery` falls below your threshold (default 20 %) |
+| Silent | Nothing has arrived for your chosen time (default 2 h) |
+
+Import it in Home Assistant under *Settings → Automations & scenes → Blueprints → Import blueprint* with the URL `https://github.com/kinggh0stee/WellD/blob/master/homeassistant/blueprints/automation/welld_alerts.yaml`. Then create an automation from it, pick the device's sensors, and add your notification as its action, using `{{ title }}` and `{{ message }}` (for example a `notify.mobile_app_<phone>` action). For the silent alert, pick Zigbee2MQTT's `last_seen` sensor: turn on *Settings → Advanced → Last seen* in Zigbee2MQTT and enable `sensor.<name>_last_seen` in Home Assistant. Without it, pick `battery_voltage`, which changes at most wakeups. Needs Home Assistant 2024.10 or newer.
+
+### 5. Device settings
+
+From firmware 1.5.0 the transducer range, the level offset and the report interval can be changed from Zigbee2MQTT (device page → *Exposes*, or the `number` entities in Home Assistant) instead of rebuilding the firmware:
+
+| Setting | Unit | Range | Default (Kconfig) |
+|---------|------|-------|-------------------|
+| `transducer_range` | m | 0.1–500 | `CONFIG_WELLD_SENSOR_MAX_DEPTH_CM` / 100 — the water column at 20 mA, e.g. 5 for a 0–5 m transducer |
+| `level_offset` | cm | −600–600 | `CONFIG_WELLD_SENSOR_OFFSET_CM` (see [Level offset calibration](#level-offset-calibration)) |
+| `report_interval` | s | 30–3600 | `CONFIG_WELLD_SLEEP_DURATION_SEC` |
+| `transducer_range_2`, `level_offset_2` | m, cm | as above | `CONFIG_WELLD_SENSOR2_*` — only on devices built with `CONFIG_WELLD_LOOP2_ENABLED` |
+
+The device sleeps between reports, so a change takes a wakeup or two:
+
+1. Zigbee2MQTT keeps the new value and sends it as soon as the device's next report arrives. The device collects it in the few seconds it stays awake and saves it.
+2. The device uses it from then on: a new `report_interval` from the sleep that follows, a new range or offset from the next reading. A new range or offset for J4 restarts the rate of change, so `water_level_rate` skips one report instead of showing a false jump.
+3. The device reports the settings it uses every wakeup; the value shown in Zigbee2MQTT changes once the device has applied it.
+
+With adaptive sleep on (the default), `report_interval` is the interval while the level moves 5–10 cm/h; the device still stays between `CONFIG_WELLD_SLEEP_MIN_SEC` and `CONFIG_WELLD_SLEEP_MAX_SEC` (see [Adaptive sleep](#adaptive-sleep--rate-of-change)). The values live in the device's NVS: they survive OTA updates and power loss, and a [factory reset](#factory-reset) returns to the Kconfig defaults. A value Zigbee2MQTT has not delivered yet is lost if Zigbee2MQTT restarts; set it again. The settings travel in cluster 0xFC10 on endpoint 1 (attributes 0–4, no manufacturer code).
 
 ---
 
@@ -336,7 +379,21 @@ The OTA file-version `0xMMmmPP00` (major << 24 | minor << 16 | patch << 8; e.g. 
 
 ### 2. Build the OTA image
 
-After `idf.py build`, wrap the binary with the in-repo packer (stdlib Python; same file layout as esp-zigbee-sdk's `image_builder_tool`):
+**From a GitHub Release (no local build):** commit the version bump to `master`, then tag it:
+
+```bash
+git tag v1.5.0 && git push origin v1.5.0
+```
+
+The *Release* workflow (`.github/workflows/release.yml`) checks that the tag equals `PROJECT_VER`, builds that commit in the same ESP-IDF container as CI, and publishes a GitHub Release with `welld-<ver>-unsigned.bin`, `welld-<ver>-unsigned.ota.zigbee` and `SHA256SUMS`. The images are **unsigned**, because the Secure Boot key never leaves your machine, and a board flashed from `sdkconfig.defaults` refuses an unsigned update. Download the `.bin` and sign it in an ESP-IDF terminal:
+
+```bash
+python tools/sign_ota.py --key secure_boot_signing_key.pem welld-1.5.0-unsigned.bin
+```
+
+That writes `welld-1.5.0-signed.bin` and `welld-1.5.0.ota.zigbee`, packed with the same manufacturer code, image type and file version as below. Deploy the `.ota.zigbee` (step 3). The release's own `-unsigned.ota.zigbee` is only for boards built without Secure Boot.
+
+**Locally:** after `idf.py build` (signed, on the machine whose `sdkconfig.defaults.local` enables `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES`), wrap the binary with the in-repo packer (stdlib Python; same file layout as esp-zigbee-sdk's `image_builder_tool`):
 
 ```bash
 python tools/ota_image_create.py \
@@ -359,6 +416,8 @@ cp welld-v1.0.2.zigbee /opt/zigbee2mqtt/data/ota/
 
 List the file in a local OTA override index (`ota: zigbee_ota_override_index_location:` in Zigbee2MQTT's `configuration.yaml` — see the Zigbee2MQTT OTA documentation for the index format), then request the update for the device in the frontend. The device sends a Query Next Image request on every wakeup (a sleepy device can't be reached by an Image Notify), so the download starts on its next wakeup after the request; it arrives in ≤ 128-byte blocks — expect many minutes for a ~650 KB image — and the device reboots into the new firmware.
 
+> **Upgrading to 1.5.0:** update the external converter first (the settings, `spare_input` and its tests are new), then OTA. The settings start at the values the device already uses (its Kconfig defaults and any stored offset), so nothing changes until you set one. Re-interview the device once if you build with `CONFIG_WELLD_SPARE_INPUT_ENABLED` (new endpoint 10). The status LED is on by default: a short flash every wakeup — open SJ3 or set `CONFIG_WELLD_STATUS_LED_ENABLED=n` to keep it dark.
+
 > **Upgrading to 1.4.0:** nothing changes unless you build with `CONFIG_WELLD_LOOP2_ENABLED` for a second transducer on J5. That adds endpoint 9: update the external converter and re-interview the device once (Z2M frontend → device → *Reconfigure/Interview*) so `water_level_2` appears. The store-and-forward buffer's RTC layout changed, so a backlog held across the OTA reboot is discarded once.
 
 > **Upgrading to 1.3.0:** the fuel-gauge state of charge arrives on a new endpoint (EP8). If `battery` keeps showing the voltage-derived percentage after the OTA on a board with the gauge, re-interview the device (Z2M frontend → device → *Reconfigure/Interview*) so Zigbee2MQTT learns the new endpoint, and update the external converter at the same time.
@@ -375,7 +434,7 @@ The firmware tracks consecutive boot failures in RTC memory. If 3 consecutive bo
 
 ### Level offset calibration
 
-Use `CONFIG_WELLD_SENSOR_OFFSET_CM` (or `sensor_set_offset_cm()` at runtime) to shift the reported level without moving the transducer. For example, if the transducer hangs 15 cm above the well bottom, set the offset to `+15` to report depth from the bottom of the well (`level = column above the transducer + offset`); use a negative offset when your zero point is above the transducer, e.g. `-50` when it hangs 50 cm below the outlet pipe you want to measure from.
+Set `level_offset` from Zigbee2MQTT ([Device settings](#5-device-settings), firmware ≥ 1.5.0) or `CONFIG_WELLD_SENSOR_OFFSET_CM` at build time to shift the reported level without moving the transducer. For example, if the transducer hangs 15 cm above the well bottom, set the offset to `+15` to report depth from the bottom of the well (`level = column above the transducer + offset`); use a negative offset when your zero point is above the transducer, e.g. `-50` when it hangs 50 cm below the outlet pipe you want to measure from.
 
 The offset is persisted in NVS (key `offset_cm` in namespace `welld`) and clamped to ±600 cm. It is added after the water-density correction, which applies to the measured water column only — the offset is geometry, not water. A reading that the offset would push below zero is reported as 0 m.
 
@@ -397,6 +456,19 @@ The device remembers its last valid reading and elapsed time in RTC slow memory 
    The middle bands scale from `WELLD_SLEEP_DURATION_SEC` (integer division for the /2 band); the result is always clamped to `[WELLD_SLEEP_MIN_SEC, WELLD_SLEEP_MAX_SEC]`, so a very short base value makes the heavy-pumping band collapse into the minimum.
 
 Set `CONFIG_WELLD_ADAPTIVE_SLEEP_ENABLED=n` for a fixed reporting cadence.
+
+### Status LED
+
+With `CONFIG_WELLD_STATUS_LED_ENABLED` (default on) the green LED D4 shows what the device is doing, so it can be checked on site without a laptop:
+
+| Pattern | Meaning |
+|---------|---------|
+| One short flash every report interval | Heartbeat: the device woke and took a reading |
+| 3 short flashes, up to ~25 s after the heartbeat | The report did not get through: the coordinator or the device's parent router is unreachable. The reading is kept and sent with the next successful report; from 3 failures in a row the device waits its maximum interval between attempts |
+| 2 long flashes, up to ~25 s after the heartbeat | Not on a network: the device is factory-new (or was reset) and could not join. Open permit-join on the coordinator; it tries again every wakeup |
+| 5 fast flashes, then a restart | Factory reset done (GPIO23 held LOW at boot) |
+
+No flash at all means no power, a flat cell (below `CONFIG_WELLD_BATT_EMPTY_MV` the device still flashes, then sleeps its maximum interval), or SJ3 open. Press RESET (SW1) to see a heartbeat straight away.
 
 ### Factory reset
 
@@ -477,7 +549,7 @@ Both power-control GPIOs (VLOOP, BATT_DIV_EN) are driven low and the GPIO matrix
 ### Project layout
 
 ```
-main/                    wakeup orchestration, NVS fail counter, RTC history
+main/                    wakeup orchestration, NVS fail counter, RTC history, settings, status LED
 components/sensor/       I²C (ADS1115), DS18B20, GPIO power control
 components/zigbee/       esp-zigbee-lib wrapper, OTA client, BDB commissioning task
 components/welld_core/   pure helpers (rate-of-change, adaptive sleep, ZCL encoding)
@@ -523,6 +595,8 @@ CI builds these to catch compile breaks but cannot execute them (real hardware n
 - **Host unit tests** — plain `ubuntu-latest`, ctest, fetches Unity v2.6.0
 - **On-device test build** — compile-only check for `test/sensor` and `test/welld_core`
 - **Z2M converter tests** — Node 20, `npm test` in `zigbee2mqtt/`
+
+The build steps live in `tools/ci_build.sh`, shared with `.github/workflows/release.yml`: pushing a `v*.*.*` tag that equals `PROJECT_VER` builds that commit and publishes a GitHub Release with the unsigned app image, its OTA file and checksums (see *OTA firmware updates*). It uses only the `gh` CLI that GitHub's runners already have.
 
 ---
 

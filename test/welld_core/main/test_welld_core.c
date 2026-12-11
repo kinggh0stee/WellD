@@ -791,9 +791,87 @@ static void test_ota_parse_sink_failure_aborts(void)
     TEST_ASSERT_FALSE(welld_ota_parser_complete(&p));
 }
 
+/* ── Settings over Zigbee ───────────────────────────────────────────────── */
+
+static void test_setting_ranges_match_kconfig(void)
+{
+    int32_t lo, hi;
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_MAX_DEPTH_CM, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(10, lo);
+    TEST_ASSERT_EQUAL_INT32(50000, hi);
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_OFFSET_CM, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(-600, lo);
+    TEST_ASSERT_EQUAL_INT32(600, hi);
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_SLEEP_SEC, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(30, lo);
+    TEST_ASSERT_EQUAL_INT32(3600, hi);
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_MAX_DEPTH2_CM, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(50000, hi);
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_OFFSET2_CM, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(-600, lo);
+}
+
+static void test_setting_valid_edges(void)
+{
+    TEST_ASSERT_TRUE(welld_setting_valid(WELLD_SETTING_MAX_DEPTH_CM, 10));
+    TEST_ASSERT_TRUE(welld_setting_valid(WELLD_SETTING_MAX_DEPTH_CM, 50000));
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_MAX_DEPTH_CM, 9));
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_MAX_DEPTH_CM, 50001));
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_MAX_DEPTH_CM, 0));
+    TEST_ASSERT_TRUE(welld_setting_valid(WELLD_SETTING_OFFSET_CM, -600));
+    TEST_ASSERT_TRUE(welld_setting_valid(WELLD_SETTING_OFFSET_CM, 0));
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_OFFSET_CM, 601));
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_SLEEP_SEC, 29));
+    TEST_ASSERT_TRUE(welld_setting_valid(WELLD_SETTING_SLEEP_SEC, 3600));
+}
+
+static void test_setting_unknown_id(void)
+{
+    int32_t lo = 1, hi = 2;
+    TEST_ASSERT_FALSE(welld_setting_range(-1, &lo, &hi));
+    TEST_ASSERT_FALSE(welld_setting_range(WELLD_SETTING_COUNT, &lo, &hi));
+    TEST_ASSERT_EQUAL_INT32(1, lo);   /* outputs untouched */
+    TEST_ASSERT_FALSE(welld_setting_valid(WELLD_SETTING_COUNT, 100));
+    TEST_ASSERT_FALSE(welld_setting_is_signed(WELLD_SETTING_COUNT));
+    TEST_ASSERT_EQUAL_INT32(12345, welld_setting_clamp(WELLD_SETTING_COUNT, 12345));
+    TEST_ASSERT_TRUE(welld_setting_range(WELLD_SETTING_SLEEP_SEC, NULL, NULL));
+}
+
+static void test_setting_signedness(void)
+{
+    TEST_ASSERT_FALSE(welld_setting_is_signed(WELLD_SETTING_MAX_DEPTH_CM));
+    TEST_ASSERT_TRUE(welld_setting_is_signed(WELLD_SETTING_OFFSET_CM));
+    TEST_ASSERT_FALSE(welld_setting_is_signed(WELLD_SETTING_SLEEP_SEC));
+    TEST_ASSERT_FALSE(welld_setting_is_signed(WELLD_SETTING_MAX_DEPTH2_CM));
+    TEST_ASSERT_TRUE(welld_setting_is_signed(WELLD_SETTING_OFFSET2_CM));
+}
+
+static void test_setting_clamp(void)
+{
+    TEST_ASSERT_EQUAL_INT32(10, welld_setting_clamp(WELLD_SETTING_MAX_DEPTH_CM, -5));
+    TEST_ASSERT_EQUAL_INT32(50000, welld_setting_clamp(WELLD_SETTING_MAX_DEPTH_CM, 70000));
+    TEST_ASSERT_EQUAL_INT32(600, welld_setting_clamp(WELLD_SETTING_MAX_DEPTH_CM, 600));
+    TEST_ASSERT_EQUAL_INT32(-600, welld_setting_clamp(WELLD_SETTING_OFFSET2_CM, -1000));
+    TEST_ASSERT_EQUAL_INT32(30, welld_setting_clamp(WELLD_SETTING_SLEEP_SEC, 1));
+}
+
+static void test_setting_level1_mask(void)
+{
+    TEST_ASSERT_TRUE(WELLD_SETTINGS_LEVEL1_MASK & (1U << WELLD_SETTING_MAX_DEPTH_CM));
+    TEST_ASSERT_TRUE(WELLD_SETTINGS_LEVEL1_MASK & (1U << WELLD_SETTING_OFFSET_CM));
+    TEST_ASSERT_FALSE(WELLD_SETTINGS_LEVEL1_MASK & (1U << WELLD_SETTING_SLEEP_SEC));
+    TEST_ASSERT_FALSE(WELLD_SETTINGS_LEVEL1_MASK & (1U << WELLD_SETTING_OFFSET2_CM));
+}
+
 static int run_tests(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_setting_ranges_match_kconfig);
+    RUN_TEST(test_setting_valid_edges);
+    RUN_TEST(test_setting_unknown_id);
+    RUN_TEST(test_setting_signedness);
+    RUN_TEST(test_setting_clamp);
+    RUN_TEST(test_setting_level1_mask);
     RUN_TEST(test_post_send_success_already_zero);
     RUN_TEST(test_post_send_success_after_failures);
     RUN_TEST(test_post_send_failure_increments);

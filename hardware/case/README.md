@@ -11,6 +11,7 @@ A sealed, 3D-printed ASA enclosure for the WellD board (rev A, 115 × 116 mm). C
 | `welld_case.scad` | The parametric design (OpenSCAD 2026.12 or newer; the Manifold backend renders it in seconds) |
 | `stl/welld_case_base.stl` | The base, already lying on its back for printing |
 | `stl/welld_case_lid.stl` | The lid, already lying on its outer face for printing |
+| `stl/welld_case_testfit.stl` | A one-hour test piece cut from the base; print it first (below) |
 | `img/` | The renders on this page |
 | `board.stl` | Not committed: the board model for the assembly views and the fit check (see below) |
 
@@ -59,7 +60,7 @@ openscad -D 'part="fitcheck"' -o fit.stl welld_case.scad
 
 `ERROR: Current top level object is empty.` is the pass: nothing in the case touches the board, the cell, the plugs or the nuts, and no nut or SMA body touches the board. Anything else it writes to `fit.stl` is a collision. Checked 2026-12-07; to confirm the check works, try `-D cell_gap=-2` or `-D sma_z=10`, which both collide.
 
-Other views: `part="assembly"`, `"exploded"`, `"open"` (no lid) and `"section"` (cut through the cell).
+Other views: `part="assembly"`, `"exploded"`, `"open"` (no lid), `"section"` (cut through the cell) and `"testfit"`.
 
 ## Before you print: three things to measure
 
@@ -70,6 +71,18 @@ The model is built from the board file, but three bought items vary by vendor. C
 | Top of the 18650 cell above the board, cell in its holder | ≤ 21 mm (the lid pads stop 1.5 mm higher) | `cell_top` |
 | USB-C plug plus its strain relief, straight out of J13 | ≤ 30 mm; the cable then bends 6 mm up to the gland | `gap_left` |
 | The USB split gland's lock nut, across the flats | ≤ 27 mm | `nut_r()` |
+
+## Test-fit print first
+
+`stl/welld_case_testfit.stl` is cut from the real base, so it matches it exactly: the four board standoffs and the earth pillar on thin bars, plus two short pieces of wall with the SOLAR (M16), SPARE (M12) and USB (M20) holes, standing on small feet. About 25 g of ASA and an hour on the printer, with the same settings as below.
+
+![Test-fit print](img/testfit.png)
+
+With it you can check, before the 10-hour base:
+1. **Hole spacing:** press two inserts in and lay the board on the standoffs. The holes must line up without pushing. If they're short by about 0.5 mm, the shrinkage compensation isn't set (see the table below).
+2. **Inserts:** they go in straight, flush, and hold an M3 screw.
+3. **Earth nut:** the M4 nut drops into the hex pocket and an M4 × 10 screw catches it through the earth lug.
+4. **Glands:** an M16, an M12 and the M20 split gland screw in by hand, and their lock nuts tighten flat against the wall.
 
 ## Print
 

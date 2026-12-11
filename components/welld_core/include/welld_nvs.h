@@ -16,6 +16,14 @@
  * the marker whenever a new image boots. */
 #define WELLD_NVS_KEY_IMG_OK    "img_ok"
 
+/* Settings written over Zigbee (main/settings.c, firmware >= 1.5.0). Absent
+ * key = the build-time Kconfig value. Loop 1's offset keeps using
+ * WELLD_NVS_KEY_OFFSET (owned by the sensor component). */
+#define WELLD_NVS_KEY_DEPTH     "depth_cm"
+#define WELLD_NVS_KEY_SLEEP     "sleep_sec"
+#define WELLD_NVS_KEY_DEPTH2    "depth2_cm"
+#define WELLD_NVS_KEY_OFFSET2   "offset2_cm"
+
 /* Label of the dedicated NVS partition (partitions.csv) holding the Zigbee
  * stack's network datasets. Separate from the default "nvs" partition that
  * holds the keys above, so erasing WellD's own keys never touches the
