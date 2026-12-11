@@ -125,7 +125,7 @@ These components must land on a specific board edge:
 - **BT1 placement (resolved 2026-07-19 — board size is unconstrained per user)**: put the carrier on the **top side, its own band along one long edge**, and grow the outline to fit — working target ≈**100 × 60 mm** (final dims set at layout; the case consumes them afterwards). Single-sided assembly, no back-side reflow. Keep the carrier band away from the antenna edge and off the MT3608B/CN3791 switching islands.
 - Protection cluster (U13/Q6/R_DW1/C38/R58) tight at BT1's **negative** terminal: the BATT_N → Q6 S1 → drains → S2 → GND path carries every load and charge ampere — short, wide copper (≥1 mm), no via detours if possible
 - R58's GND end on the **system** side (P−), R_DW1/C38 referenced to BATT_N — do not mix the two grounds around U13; the DW01A senses the FET-pair drop between them
-- D13 (SMAJ5.0A) within **5mm** of BT1 cell+ tab
+- D13 (SMAJ5.0CA) within **5mm** of BT1 cell+ tab
 - D5 and R31 between D13 and VBAT rail — R31 within **2mm** of D5 gate
 - RT1 (USB-path TEMP window) and RT2 (solar-path LM2903 cutoff) both thermally coupled to the carrier/cell body
 
