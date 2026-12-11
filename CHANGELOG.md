@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] – 2026-12-11
+
 ### Added (firmware 1.5.0)
 - **Settings from Zigbee2MQTT.** The transducer range, the level offset and the report interval (and loop 2's range and offset) can be set from Zigbee2MQTT or Home Assistant as `transducer_range` (m), `level_offset` (cm) and `report_interval` (s) instead of rebuilding the firmware. They travel in a new cluster 0xFC10 on endpoint 1; the device checks each value against the Kconfig range, saves it to NVS after its send (never on a flat battery) and uses it from then on — the interval from that sleep, the range and offset from the next reading. The Kconfig values become the defaults. A new J4 range or offset restarts the rate of change, so it skips one report instead of showing a false jump. The device reports the settings in use every wakeup, so Zigbee2MQTT shows what it actually uses.
 - **Status LED (D4) patterns.** `CONFIG_WELLD_STATUS_LED_ENABLED` (default on): a 20 ms heartbeat at every wakeup, 3 short flashes when a report fails, 2 long flashes when the device is not on a network (factory-new and joining failed), 5 fast flashes after a factory reset. About 1.3 mA while lit, well under 0.1 mAh a day.
@@ -18,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Upgrading to 1.5.0:** update the external converter first, then OTA. The settings start at the values the device already uses, so nothing changes until you set one. The status LED now flashes every wakeup; open SJ3 or set `CONFIG_WELLD_STATUS_LED_ENABLED=n` to keep it dark. With `CONFIG_WELLD_SPARE_INPUT_ENABLED`, re-interview the device once (new endpoint 10).
 
 ### Added (tools and integration, 2026-12-07)
-- **Release workflow** (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` that matches `PROJECT_VER` builds the firmware and attaches the unsigned app image, its Zigbee OTA file, the bootloader / partition table and `SHA256SUMS` to a GitHub Release, with the version's changelog section as notes. Uses the `gh` CLI only, like the rest of CI.
+- **Release workflow** (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` that matches `PROJECT_VER` builds the firmware and attaches the unsigned app image, its Zigbee OTA file and `SHA256SUMS` to a GitHub Release (no bootloader or partition table: with Secure Boot those are built and signed on your own machine and flashed over USB), with the version's changelog section as notes. Uses the `gh` CLI only, like the rest of CI.
 - **`tools/sign_ota.py`** signs a released image with your Secure Boot V2 key on your own machine and packs the matching `.ota.zigbee` file; the key never leaves it. The CI build steps moved into `tools/ci_build.sh`, shared by both workflows.
 - **Home Assistant alerts blueprint** (`homeassistant/blueprints/automation/welld_alerts.yaml`): low water, fast level drop, level-sensor fault, low battery and a silent device, each once when it starts.
 - **Case test-fit print** (`part="testfit"`, `hardware/case/stl/welld_case_testfit.stl`): the four standoffs and one hole of each gland size in about an hour of printing, to check hole spacing, shrinkage, inserts and gland threads before the full base.
@@ -28,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (enclosure, 2026-12-07)
 - **3D-printed case** (`hardware/case/`): a sealed ASA enclosure designed in OpenSCAD, with print-ready STLs, print settings, a hardware list and assembly steps. Six cable glands in the bottom wall, an M20 split gland in the left wall for a USB-C cable that stays plugged into J13, an ePTFE breather vent, the antenna's SMA bulkhead on top, a silicone-cord lid seal with hard stops, a captive M4 nut under the earth lug and four ears for screws or hose clamps. A fit check renders it against the board's own 3D export; it is clean.
+
+## [1.4.0] – 2026-12-07
 
 ### Added (firmware 1.4.0)
 - **Second 4–20 mA input (J5) read by the firmware.** `CONFIG_WELLD_LOOP2_ENABLED` (default off) reads the transducer on J5 (ADS1115 AIN1) in the same loop-power window as J4, which adds one ≈1.2 ms conversion and no second warm-up, and reports it on Zigbee endpoint 9. The converter publishes it as `water_level_2` (`null` on an open loop, a short or a failed read). It has its own full scale and offset (`CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`, `CONFIG_WELLD_SENSOR2_OFFSET_CM`) and is kept in the store-and-forward buffer like loop 1. It gets no temperature correction (the DS18B20 sits with the J4 transducer) and no rate of change. During a long warm-up, a dead short on either loop switches the shared 16 V supply off and the other loop reports no reading for that wakeup.
@@ -87,6 +91,8 @@ Every LCSC number was re-checked against a JLCPCB parts snapshot (830,688 parts)
 - AO3407A → AO3401A was rejected: its ±12 V V_GS rating is below D13's 13.4 V surge clamp seen by D5's gate.
 - BOM sourcing table refreshed: F2 (C210838) has only 200 in stock; the VBsemi SI2319 second source (C558254) is gone. Checks: 83 nets / 0 mismatches; 168 symbols match their footprints.
 
+## [1.3.0] – 2026-12-02
+
 ### Hardware (2026-12-02 — original-plan restoration, design change #24)
 A recheck of every part against the first design brief found five of its choices dropped along the way. All five are back:
 - **Charger interlock — solar has priority.** While the CN3791 is charging (/CHRG_SOLAR low), Q12 (AO3407A, source on +3V3) drives the new CHG_INH net high and Q13 (AO3400A) pulls the TP4056's CE low (new USB_CE net; R56 100 k and R57 10 k set the defaults), so the two chargers never add up on the cell. It is done in hardware rather than from GPIO4 as first planned: the firmware sleeps more than 99 % of the time, and with a flat cell the interlock is unpowered, so USB charging always works. GPIO4 stays spare.
@@ -130,6 +136,8 @@ A recheck of every part against the first design brief found five of its choices
 - Superseded 2S-era documents moved to `hardware/pcb/history/` (alternatives review, component selection and verification reviews, the two early senior reviews, the old KiCad guide), with an index.
 - README: thermal paragraph (the CN3791 is a controller; no board exists yet), TP5/TP6 are the shunt tops, NTC window +8…+44 °C, D12 is SOT-143B, BT1 is an SMD holder, battery protection chain, RF decision. CLAUDE.md / AGENTS.md hardware sections and the pcb/case agent briefs updated (layout not started, `hardware/case/` not created yet).
 
+## [1.2.1] – 2026-11-27
+
 ### Added (2026-11-27 follow-up — firmware 1.2.1)
 - **`CONFIG_WELLD_VLOOP_SETTLE_MS`** (WellD Sensor, 10–1000 ms, default 10 — unchanged behaviour): the loop warm-up before the 4–20 mA reading was hard-coded to the 10 ms the PCB's 12 V rail needs, with no room for a transducer whose own start-up time is longer. Set it to the datasheet start-up / switch-on time. With a setting above 10 ms the firmware samples the loop once the rail is up and switches it straight off at ≥ 25 mA, confirmed by a second reading 5 ms later (a cable shorted to the signal wire — above NAMUR alarm currents, below the PCB limiter's ≈27–35 mA; works for shunts up to ≈115 Ω), so the limiter's pass transistor is not held at ≈0.5 W for the whole warm-up.
 - **`CONFIG_WELLD_TEMP_COMPENSATION_REF_C`** (0–40 °C, default **4**): the water temperature the transducer's metre scale assumes. 4 °C is the conventional metre of water column (9.80665 kPa = 1000 kg/m³) that nearly every datasheet uses.
@@ -157,6 +165,8 @@ A recheck of every part against the first design brief found five of its choices
 - README / `sdkconfig.defaults.local.example`: the level-offset example had its sign backwards (a transducer 15 cm above the well bottom needs **+15** to report depth from the bottom).
 - TROUBLESHOOTING, README, CLAUDE.md and AGENTS.md: stale GPIO numbers, parts and designators corrected; the PCB's native USB enumerates as `/dev/ttyACM0`, not `/dev/ttyUSB0`.
 
+## [1.2.0] – 2026-11-27
+
 ### Fixed (2026-11 full recheck — firmware 1.2.0)
 The firmware has never run on WellD hardware; these were found by checking the code against the TI ADS1115 datasheet, the esp-zigbee-sdk v2.0.1 examples/headers and library disassembly, and the ds18b20 0.3.1 driver source.
 - **The Zigbee stack aborted on start-up**: esp-zigbee-lib 2.x keeps its network datasets in an NVS partition (`zb_storage` by default) and calls `abort()` if it cannot open it — the partition table had none and nothing initialised it. Added `zb_storage` (16 KB, in the unused gap before `ota_0` — **reflash the partition table over serial once**), initialised in `app_main` and passed as `storage_partition_name`; if it is unavailable the wakeup skips the send instead of crash-looping.
@@ -181,6 +191,10 @@ The firmware has never run on WellD hardware; these were found by checking the c
 - **Failure backoff** (user decision): from 3 consecutive failed sends the device sleeps `CONFIG_WELLD_SLEEP_MAX_SEC` (default 30 min) between attempts until one succeeds. A failed wakeup keeps the radio searching for up to ~25 s, so retrying every 5 min drained an 18650 in ~2–3 weeks of coordinator outage. New pure helper `welld_fail_backoff_sleep_sec()`.
 - Removed the dead `CONFIG_WELLD_SENSOR_ADC_CHANNEL` option (there is no internal-ADC code path) and the unused `esp_adc` dependency; README's dev-board notes now describe an ADS1115 breakout (`docs/wiring.md` still needs a full rewrite — it carries a warning banner).
 - Docs: TROUBLESHOOTING's 2S-era `< 6.00 V` low-battery log line, README's D9/D10 TVS part (SMAJ5.0A since 2026-07-14), C34/C35 refdes and the shunt-bypass corner (~160 kHz, not 1.6 MHz) corrected.
+
+## 1.0.1 – 1.1.0 (2026-05-24 – 2026-07-22)
+
+These versions were not given changelog sections of their own; their entries are collected here, newest first.
 
 ### Hardware
 - **USB-C console/programming enabled** (user decision): the USB-C data lines — previously dead-ended at the USBLC6 ESD clamp (power-only port) — are routed through to the ESP32's native USB pins (U11.6→GPIO12 D−, U11.4→GPIO13 D+), so the same USB-C used for charging now also provides serial console, programming, and USB-DFU. To free the native USB pins, `ADS_DRDY` moved GPIO12→**GPIO22** and factory-reset moved GPIO13→**GPIO23** (both clean pins — no strap/USB/JTAG). Firmware defaults + comments, schematic (2 pins added to the ESP32 symbol; U11.4/U11.6 no-connects removed), and docs updated; `PROJECT_VER` → 1.1.3. Netlist re-verified: 393 pins / 75 nets / 0 mismatches.
