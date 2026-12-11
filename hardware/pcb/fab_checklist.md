@@ -63,7 +63,7 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 **Loop current limiters + 16 V loop (design change #21):**
 
 - VLOOP at TP2 with GPIO5 forced HIGH: 15.1–16.7 V. With a 20 mA calibrator in the loop, VLOOP ≥ 15.1 V and the reading settled within ±20 µA at the 10 ms sample (a 12 V-minimum transducer at 20 mA needs VLOOP ≥ ≈14.5 V)
-- J4 LOOP+ shorted to SIG through an ammeter: ≈24–32 mA (≈29 mA at room temperature, simulated with the MMBT5401 clamp; outside ≈26–32 mA at room temperature, the CJ part's V_BE differs from the model, so recheck the hot end against the firmware's 21 mA short threshold); the firmware logs `transducer short-circuit`; the device keeps running (no DW01A trip)
+- J4 LOOP+ shorted to SIG through an ammeter: ≈26–36 mA (≈32 mA at room temperature, simulated with the MMBT5401 clamp and 20 Ω R52/R54; outside ≈29–35 mA at room temperature the CJ part's V_BE differs from the model, so recheck the hot end: it must stay above 21 mA for short detection, and above 25 mA for the firmware's early cut with a raised `CONFIG_WELLD_VLOOP_SETTLE_MS` — simulated ≈26 mA at 85 °C); the firmware logs `transducer short-circuit`; the device keeps running (no DW01A trip)
 - J4 LOOP+ shorted to GND: same current, no DW01A trip; the firmware logs `transducer open loop` (the shunt sees nothing)
 - 20 mA calibrator: LOOP+ ≥ VLOOP − 0.55 V (limiter drop ≈0.5 V); repeat on J5 with SJ2 bridged
 - With SJ2 open: J5 LOOP+ ≈0 V while VLOOP is on (channel 2 isolated) — leave J5 LOOP+ unconnected in that state

@@ -152,8 +152,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 2.54)
-						(xy 0.8636 2.54)
+						(xy 1.27 2.54) (xy 0.8636 2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -165,8 +164,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 0.8636 0)
+						(xy 1.27 0) (xy 0.8636 0)
 					)
 					(stroke
 						(width 0.1524)
@@ -178,8 +176,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -2.54)
-						(xy 0.8636 -2.54)
+						(xy 1.27 -2.54) (xy 0.8636 -2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -191,8 +188,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -5.08)
-						(xy 0.8636 -5.08)
+						(xy 1.27 -5.08) (xy 0.8636 -5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -441,8 +437,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 5.08)
-						(xy 0.8636 5.08)
+						(xy 1.27 5.08) (xy 0.8636 5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -454,8 +449,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 2.54)
-						(xy 0.8636 2.54)
+						(xy 1.27 2.54) (xy 0.8636 2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -467,8 +461,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 0.8636 0)
+						(xy 1.27 0) (xy 0.8636 0)
 					)
 					(stroke
 						(width 0.1524)
@@ -480,8 +473,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -2.54)
-						(xy 0.8636 -2.54)
+						(xy 1.27 -2.54) (xy 0.8636 -2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -493,8 +485,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -5.08)
-						(xy 0.8636 -5.08)
+						(xy 1.27 -5.08) (xy 0.8636 -5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -506,8 +497,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -7.62)
-						(xy 0.8636 -7.62)
+						(xy 1.27 -7.62) (xy 0.8636 -7.62)
 					)
 					(stroke
 						(width 0.1524)
@@ -814,8 +804,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 7.62)
-						(xy 0.8636 7.62)
+						(xy 1.27 7.62) (xy 0.8636 7.62)
 					)
 					(stroke
 						(width 0.1524)
@@ -827,8 +816,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 5.08)
-						(xy 0.8636 5.08)
+						(xy 1.27 5.08) (xy 0.8636 5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -840,8 +828,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 2.54)
-						(xy 0.8636 2.54)
+						(xy 1.27 2.54) (xy 0.8636 2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -853,8 +840,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 0.8636 0)
+						(xy 1.27 0) (xy 0.8636 0)
 					)
 					(stroke
 						(width 0.1524)
@@ -866,8 +852,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -2.54)
-						(xy 0.8636 -2.54)
+						(xy 1.27 -2.54) (xy 0.8636 -2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -879,8 +864,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -5.08)
-						(xy 0.8636 -5.08)
+						(xy 1.27 -5.08) (xy 0.8636 -5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -892,8 +876,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -7.62)
-						(xy 0.8636 -7.62)
+						(xy 1.27 -7.62) (xy 0.8636 -7.62)
 					)
 					(stroke
 						(width 0.1524)
@@ -905,8 +888,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 -10.16)
-						(xy 0.8636 -10.16)
+						(xy 1.27 -10.16) (xy 0.8636 -10.16)
 					)
 					(stroke
 						(width 0.1524)
@@ -1305,8 +1287,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.254 1.016)
-						(xy -0.254 -1.016)
+						(xy -0.254 1.016) (xy -0.254 -1.016)
 					)
 					(stroke
 						(width 0.1524)
@@ -1342,8 +1323,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.254 1.016)
-						(xy 0.254 -1.016)
+						(xy 0.254 1.016) (xy 0.254 -1.016)
 					)
 					(stroke
 						(width 0.1524)
@@ -1485,8 +1465,7 @@
 			(symbol "SolderJumper_2_Open_0_1"
 				(polyline
 					(pts
-						(xy -0.254 1.016)
-						(xy -0.254 -1.016)
+						(xy -0.254 1.016) (xy -0.254 -1.016)
 					)
 					(stroke
 						(width 0.1524)
@@ -1522,8 +1501,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.254 1.016)
-						(xy 0.254 -1.016)
+						(xy 0.254 1.016) (xy 0.254 -1.016)
 					)
 					(stroke
 						(width 0.1524)
@@ -1672,10 +1650,48 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "SOLDER JUMPERS"
+		(exclude_from_sim no)
+		(at 177.8 20.32 0)
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "2b863806-7010-49bf-85c1-f57e37c5f06b")
+	)
+	(text "HEADERS  (I²C with 4.7 kΩ pull-ups, GPIO, PROG/UART)"
+		(exclude_from_sim no)
+		(at 17.78 20.32 0)
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "620431a3-f64f-4b80-9932-310c588e84ed")
+	)
+	(text "TEST POINTS"
+		(exclude_from_sim no)
+		(at 17.78 67.945 0)
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "b04a04f7-3b4f-4948-93c2-679969deb745")
+	)
 	(wire
 		(pts
-			(xy 120.65 91.44)
-			(xy 118.11 91.44)
+			(xy 120.65 91.44) (xy 118.11 91.44)
 		)
 		(stroke
 			(width 0)
@@ -1685,8 +1701,7 @@
 	)
 	(wire
 		(pts
-			(xy 24.13 41.91)
-			(xy 26.67 41.91)
+			(xy 24.13 41.91) (xy 26.67 41.91)
 		)
 		(stroke
 			(width 0)
@@ -1696,8 +1711,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 40.64)
-			(xy 52.07 43.18)
+			(xy 52.07 40.64) (xy 52.07 43.18)
 		)
 		(stroke
 			(width 0)
@@ -1707,8 +1721,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 39.37)
-			(xy 68.58 39.37)
+			(xy 66.04 39.37) (xy 68.58 39.37)
 		)
 		(stroke
 			(width 0)
@@ -1718,8 +1731,7 @@
 	)
 	(wire
 		(pts
-			(xy 24.13 39.37)
-			(xy 26.67 39.37)
+			(xy 24.13 39.37) (xy 26.67 39.37)
 		)
 		(stroke
 			(width 0)
@@ -1729,8 +1741,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 44.45)
-			(xy 68.58 44.45)
+			(xy 66.04 44.45) (xy 68.58 44.45)
 		)
 		(stroke
 			(width 0)
@@ -1740,8 +1751,7 @@
 	)
 	(wire
 		(pts
-			(xy 43.18 33.02)
-			(xy 43.18 30.48)
+			(xy 43.18 33.02) (xy 43.18 30.48)
 		)
 		(stroke
 			(width 0)
@@ -1751,8 +1761,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 34.29)
-			(xy 68.58 34.29)
+			(xy 66.04 34.29) (xy 68.58 34.29)
 		)
 		(stroke
 			(width 0)
@@ -1762,8 +1771,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 31.75)
-			(xy 92.71 31.75)
+			(xy 90.17 31.75) (xy 92.71 31.75)
 		)
 		(stroke
 			(width 0)
@@ -1773,8 +1781,7 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 39.37)
-			(xy 226.06 39.37)
+			(xy 228.6 39.37) (xy 226.06 39.37)
 		)
 		(stroke
 			(width 0)
@@ -1784,8 +1791,7 @@
 	)
 	(wire
 		(pts
-			(xy 26.67 76.2)
-			(xy 24.13 76.2)
+			(xy 26.67 76.2) (xy 24.13 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1795,8 +1801,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 31.75)
-			(xy 68.58 31.75)
+			(xy 66.04 31.75) (xy 68.58 31.75)
 		)
 		(stroke
 			(width 0)
@@ -1806,8 +1811,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 76.2)
-			(xy 72.39 76.2)
+			(xy 74.93 76.2) (xy 72.39 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1817,8 +1821,7 @@
 	)
 	(wire
 		(pts
-			(xy 43.18 40.64)
-			(xy 43.18 43.18)
+			(xy 43.18 40.64) (xy 43.18 43.18)
 		)
 		(stroke
 			(width 0)
@@ -1828,8 +1831,7 @@
 	)
 	(wire
 		(pts
-			(xy 236.22 26.67)
-			(xy 238.76 26.67)
+			(xy 236.22 26.67) (xy 238.76 26.67)
 		)
 		(stroke
 			(width 0)
@@ -1839,8 +1841,7 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 91.44)
-			(xy 142.24 91.44)
+			(xy 144.78 91.44) (xy 142.24 91.44)
 		)
 		(stroke
 			(width 0)
@@ -1850,8 +1851,7 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 91.44)
-			(xy 72.39 91.44)
+			(xy 74.93 91.44) (xy 72.39 91.44)
 		)
 		(stroke
 			(width 0)
@@ -1861,8 +1861,7 @@
 	)
 	(wire
 		(pts
-			(xy 118.11 76.2)
-			(xy 115.57 76.2)
+			(xy 118.11 76.2) (xy 115.57 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1872,8 +1871,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 76.2)
-			(xy 92.71 76.2)
+			(xy 95.25 76.2) (xy 92.71 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1883,8 +1881,7 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 76.2)
-			(xy 142.24 76.2)
+			(xy 144.78 76.2) (xy 142.24 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1894,8 +1891,7 @@
 	)
 	(wire
 		(pts
-			(xy 24.13 34.29)
-			(xy 26.67 34.29)
+			(xy 24.13 34.29) (xy 26.67 34.29)
 		)
 		(stroke
 			(width 0)
@@ -1905,8 +1901,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 46.99)
-			(xy 68.58 46.99)
+			(xy 66.04 46.99) (xy 68.58 46.99)
 		)
 		(stroke
 			(width 0)
@@ -1916,8 +1911,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 36.83)
-			(xy 68.58 36.83)
+			(xy 66.04 36.83) (xy 68.58 36.83)
 		)
 		(stroke
 			(width 0)
@@ -1927,8 +1921,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 44.45)
-			(xy 92.71 44.45)
+			(xy 90.17 44.45) (xy 92.71 44.45)
 		)
 		(stroke
 			(width 0)
@@ -1938,8 +1931,7 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 39.37)
-			(xy 199.39 39.37)
+			(xy 198.12 39.37) (xy 199.39 39.37)
 		)
 		(stroke
 			(width 0)
@@ -1949,8 +1941,7 @@
 	)
 	(wire
 		(pts
-			(xy 24.13 36.83)
-			(xy 26.67 36.83)
+			(xy 24.13 36.83) (xy 26.67 36.83)
 		)
 		(stroke
 			(width 0)
@@ -1960,8 +1951,7 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 26.67)
-			(xy 189.23 26.67)
+			(xy 191.77 26.67) (xy 189.23 26.67)
 		)
 		(stroke
 			(width 0)
@@ -1971,8 +1961,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 91.44)
-			(xy 43.18 91.44)
+			(xy 45.72 91.44) (xy 43.18 91.44)
 		)
 		(stroke
 			(width 0)
@@ -1982,8 +1971,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 41.91)
-			(xy 68.58 41.91)
+			(xy 66.04 41.91) (xy 68.58 41.91)
 		)
 		(stroke
 			(width 0)
@@ -1993,8 +1981,7 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 52.07)
-			(xy 203.2 52.07)
+			(xy 200.66 52.07) (xy 203.2 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2004,8 +1991,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 29.21)
-			(xy 68.58 29.21)
+			(xy 66.04 29.21) (xy 68.58 29.21)
 		)
 		(stroke
 			(width 0)
@@ -2015,8 +2001,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 26.67)
-			(xy 223.52 26.67)
+			(xy 226.06 26.67) (xy 223.52 26.67)
 		)
 		(stroke
 			(width 0)
@@ -2026,8 +2011,7 @@
 	)
 	(wire
 		(pts
-			(xy 201.93 26.67)
-			(xy 203.2 26.67)
+			(xy 201.93 26.67) (xy 203.2 26.67)
 		)
 		(stroke
 			(width 0)
@@ -2037,8 +2021,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 76.2)
-			(xy 170.18 76.2)
+			(xy 172.72 76.2) (xy 170.18 76.2)
 		)
 		(stroke
 			(width 0)
@@ -2048,8 +2031,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 39.37)
-			(xy 92.71 39.37)
+			(xy 90.17 39.37) (xy 92.71 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2059,8 +2041,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 41.91)
-			(xy 92.71 41.91)
+			(xy 90.17 41.91) (xy 92.71 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2070,8 +2051,7 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 52.07)
-			(xy 187.96 52.07)
+			(xy 190.5 52.07) (xy 187.96 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2081,8 +2061,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 34.29)
-			(xy 92.71 34.29)
+			(xy 90.17 34.29) (xy 92.71 34.29)
 		)
 		(stroke
 			(width 0)
@@ -2092,8 +2071,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 39.37)
-			(xy 185.42 39.37)
+			(xy 187.96 39.37) (xy 185.42 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2103,8 +2081,7 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 36.83)
-			(xy 92.71 36.83)
+			(xy 90.17 36.83) (xy 92.71 36.83)
 		)
 		(stroke
 			(width 0)
@@ -2114,8 +2091,7 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 91.44)
-			(xy 167.64 91.44)
+			(xy 170.18 91.44) (xy 167.64 91.44)
 		)
 		(stroke
 			(width 0)
@@ -2125,8 +2101,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 33.02)
-			(xy 52.07 30.48)
+			(xy 52.07 33.02) (xy 52.07 30.48)
 		)
 		(stroke
 			(width 0)
@@ -2136,8 +2111,7 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 76.2)
-			(xy 44.45 76.2)
+			(xy 46.99 76.2) (xy 44.45 76.2)
 		)
 		(stroke
 			(width 0)
@@ -2147,8 +2121,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 91.44)
-			(xy 25.4 91.44)
+			(xy 27.94 91.44) (xy 25.4 91.44)
 		)
 		(stroke
 			(width 0)
@@ -2158,8 +2131,7 @@
 	)
 	(wire
 		(pts
-			(xy 97.79 91.44)
-			(xy 95.25 91.44)
+			(xy 97.79 91.44) (xy 95.25 91.44)
 		)
 		(stroke
 			(width 0)
@@ -2169,8 +2141,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 39.37)
-			(xy 241.3 39.37)
+			(xy 238.76 39.37) (xy 241.3 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2884,30 +2855,17 @@
 		)
 		(uuid "f2cb041c-937c-4ea7-a94a-0b4c6754149e")
 	)
-	
-  (text "HEADERS  (I²C with 4.7 kΩ pull-ups, GPIO, PROG/UART)"
-    (at 17.78 20.32 0)
-    (effects (font (size 2 2) (thickness 0.4) (bold yes)) (justify left bottom))
-    (uuid "620431a3-f64f-4b80-9932-310c588e84ed")
-  )
-  (text "SOLDER JUMPERS"
-    (at 177.8 20.32 0)
-    (effects (font (size 2 2) (thickness 0.4) (bold yes)) (justify left bottom))
-    (uuid "2b863806-7010-49bf-85c1-f57e37c5f06b")
-  )
-  (text "TEST POINTS"
-    (at 17.78 67.945 0)
-    (effects (font (size 2 2) (thickness 0.4) (bold yes)) (justify left bottom))
-    (uuid "b04a04f7-3b4f-4948-93c2-679969deb745")
-  )(symbol
+	(symbol
 		(lib_id "welld:TestPoint_Pad")
 		(at 123.19 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "0680bd0a-f95c-5c4b-ba01-80569c971ad7")
 		(property "Reference" "TP10"
 			(at 123.19 87.63 0)
@@ -2963,8 +2921,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "3c202eb1-3b00-4436-81ab-c3e9bde1a2bf")
 		)
@@ -2981,11 +2937,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 147.32 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "08d4bc62-bc26-5622-8fae-7553cf57e1a7")
 		(property "Reference" "TP12"
 			(at 147.32 87.63 0)
@@ -3041,8 +2999,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "0276ddfe-9b6c-42bf-9a22-07d60f9e3f82")
 		)
@@ -3059,11 +3015,13 @@
 		(lib_id "Jumper:SolderJumper_2_Bridged")
 		(at 195.58 52.07 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "1eb46d8f-19a1-53f7-a846-b72b89bfb2e6")
 		(property "Reference" "SJ5"
 			(at 195.58 50.038 0)
@@ -3119,8 +3077,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "2af9991c-c09a-4a70-80b7-050984c896d9")
 		)
@@ -3140,11 +3096,13 @@
 		(lib_id "Jumper:SolderJumper_2_Bridged")
 		(at 233.68 39.37 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "2a36a959-27a0-55ce-9ee2-811dba60018d")
 		(property "Reference" "SJ4"
 			(at 233.68 37.338 0)
@@ -3200,8 +3158,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "2"
 			(uuid "5ba0bf07-3cfa-4238-b201-51c7a0ff75c1")
 		)
@@ -3221,11 +3177,13 @@
 		(lib_id "Connector:Conn_01x06_Pin")
 		(at 85.09 36.83 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
+		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "3ed63cd2-35b1-5028-b7d3-34dfe8bc3ad8")
 		(property "Reference" "J10"
 			(at 85.09 29.21 0)
@@ -3292,8 +3250,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files yes)
 		(pin "1"
 			(uuid "ed522a27-23a6-49aa-9de9-f3d69ca202a2")
 		)
@@ -3325,11 +3281,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 30.48 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "4129a6b2-2611-5726-a688-44919036792e")
 		(property "Reference" "TP2"
 			(at 30.48 87.63 0)
@@ -3385,8 +3343,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "1b1e70d1-0d6c-4bdf-a10b-3e4ddcd3768e")
 		)
@@ -3403,11 +3359,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 147.32 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "4481f1e4-5681-5af8-bc30-ef7cc6a1866b")
 		(property "Reference" "TP11"
 			(at 147.32 72.39 0)
@@ -3463,8 +3421,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "a8b58cc9-4803-43ca-b0fa-5b176131ca0a")
 		)
@@ -3481,11 +3437,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 120.65 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "4d787b79-b348-5ad7-8942-8de1d7d62d6d")
 		(property "Reference" "TP9"
 			(at 120.65 72.39 0)
@@ -3541,8 +3499,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "2b273030-16da-4c46-87c2-2f1be546a12c")
 		)
@@ -3559,11 +3515,13 @@
 		(lib_id "Jumper:SolderJumper_2_Open")
 		(at 196.85 26.67 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "5a0bedfa-693f-5398-9fbc-dd5495bd822c")
 		(property "Reference" "SJ1"
 			(at 196.85 24.638 0)
@@ -3619,8 +3577,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "2"
 			(uuid "5ee385fc-fcdf-487e-a145-4148f783284a")
 		)
@@ -3640,11 +3596,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 175.26 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "7fc6ad76-2f8f-5c46-897e-a2ae89aeae56")
 		(property "Reference" "TP14"
 			(at 175.26 72.39 0)
@@ -3700,8 +3658,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "285d876c-9c71-48eb-82fb-8566af5b95d9")
 		)
@@ -3718,11 +3674,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 29.21 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "87303134-bb22-5fd0-9e2d-72ce37dd0ed8")
 		(property "Reference" "TP1"
 			(at 29.21 72.39 0)
@@ -3778,8 +3736,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "2cc63af1-eb34-4161-aa2c-4746389cd83c")
 		)
@@ -3796,11 +3752,13 @@
 		(lib_id "Device:R")
 		(at 43.18 36.83 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
+		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "8831fd34-e9e3-5d9e-9ffd-98feed6b8c0a")
 		(property "Reference" "R9"
 			(at 45.212 36.83 90)
@@ -3856,8 +3814,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files yes)
 		(pin "1"
 			(uuid "cef7f37a-d58f-4d67-b2d2-4cd8ae8bf099")
 		)
@@ -3877,11 +3833,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 49.53 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "8adeca66-b46c-58ea-be4f-278f849b4408")
 		(property "Reference" "TP3"
 			(at 49.53 72.39 0)
@@ -3937,8 +3895,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "41f8a568-00a0-4ffe-9d89-712b9ef7aa98")
 		)
@@ -3955,11 +3911,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 100.33 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "94f91907-7a9f-5c25-b7f0-726617481b5f")
 		(property "Reference" "TP8"
 			(at 100.33 87.63 0)
@@ -4015,8 +3973,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "bb2e0309-6497-4d10-b1ab-00657571ad7b")
 		)
@@ -4033,11 +3989,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 172.72 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "97c24f72-af40-5fc7-be2a-b95f7b614f7a")
 		(property "Reference" "TP15"
 			(at 172.72 87.63 0)
@@ -4093,8 +4051,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "6f3487f6-94f4-4f8d-b53b-45a114e5c161")
 		)
@@ -4111,11 +4067,13 @@
 		(lib_id "Jumper:SolderJumper_2_Bridged")
 		(at 193.04 39.37 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "998c751a-d428-5ed6-87cb-836cec5d3b90")
 		(property "Reference" "SJ2"
 			(at 193.04 37.338 0)
@@ -4171,8 +4129,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "71f88ad0-e509-4642-bc5b-2fb7f777b7ac")
 		)
@@ -4192,11 +4148,13 @@
 		(lib_id "Jumper:SolderJumper_2_Bridged")
 		(at 231.14 26.67 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "9b1dbc13-4d9b-510b-9a63-d0a618984478")
 		(property "Reference" "SJ3"
 			(at 231.14 24.638 0)
@@ -4252,8 +4210,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "4a5e2a81-674f-4fd2-8701-bdc11533651d")
 		)
@@ -4273,11 +4229,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 77.47 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "aa1fc3f0-99aa-5a4d-bc85-73c3aa90cd0f")
 		(property "Reference" "TP6"
 			(at 77.47 87.63 0)
@@ -4333,8 +4291,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "ea109782-6a65-4c6a-b4d8-790ab667bb12")
 		)
@@ -4351,11 +4307,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 48.26 91.44 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "b3a43193-220a-5278-9e71-26ff65b69617")
 		(property "Reference" "TP4"
 			(at 48.26 87.63 0)
@@ -4411,8 +4369,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "a2725879-053d-4004-820d-979c8c7ce7f9")
 		)
@@ -4429,11 +4385,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 77.47 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "c71a4a16-44da-5f09-aa83-b2b60b21d1d3")
 		(property "Reference" "TP5"
 			(at 77.47 72.39 0)
@@ -4489,8 +4447,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "bda81039-df43-4695-be5e-2248f05d8e5c")
 		)
@@ -4507,11 +4463,13 @@
 		(lib_id "Device:R")
 		(at 52.07 36.83 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
+		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "cc2f3bc0-23d2-5d49-8e65-bf5827c1df04")
 		(property "Reference" "R10"
 			(at 54.102 36.83 90)
@@ -4567,8 +4525,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files yes)
 		(pin "1"
 			(uuid "46340f5c-9780-49a5-9a79-37bce483f088")
 		)
@@ -4588,11 +4544,13 @@
 		(lib_id "welld:TestPoint_Pad")
 		(at 97.79 76.2 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
+		(in_pos_files no)
 		(dnp no)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "dfd0b73c-7c08-51fe-97a6-0104c5515e58")
 		(property "Reference" "TP7"
 			(at 97.79 72.39 0)
@@ -4648,8 +4606,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files no)
 		(pin "1"
 			(uuid "98ec199a-7023-46d3-8512-c65894ffa64e")
 		)
@@ -4666,11 +4622,13 @@
 		(lib_id "Connector:Conn_01x08_Pin")
 		(at 60.96 36.83 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
+		(in_pos_files yes)
 		(dnp yes)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "ecfff79c-808c-51b2-afa3-0714fae96e6a")
 		(property "Reference" "J9"
 			(at 60.96 26.67 0)
@@ -4726,8 +4684,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files yes)
 		(pin "1"
 			(uuid "87e0e58b-e237-4a89-b809-e4311b1d3056")
 		)
@@ -4765,11 +4721,13 @@
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 19.05 36.83 0)
 		(unit 1)
+		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
+		(in_pos_files yes)
 		(dnp yes)
-		(fields_autoplaced)
+		(fields_autoplaced yes)
 		(uuid "ef0ac8b9-2f7d-5de6-ac49-54ffb925d99a")
 		(property "Reference" "J8"
 			(at 19.05 31.75 0)
@@ -4825,8 +4783,6 @@
 				)
 			)
 		)
-		(body_style 1)
-		(in_pos_files yes)
 		(pin "3"
 			(uuid "90ff8fe7-bd31-4561-aa4e-3659cdd79946")
 		)

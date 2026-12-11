@@ -2,7 +2,7 @@
 *
 * Run:  ngspice -b hardware/pcb/sim/loop_limiter.cir
 *
-* Topology (sensors sheet): VLOOP -> R52 22R -> LIM_E -> Q8 BCP53-16 (PNP pass,
+* Topology (sensors sheet): VLOOP -> R52 20R -> LIM_E -> Q8 BCP53-16 (PNP pass,
 * SOT-223 1=B 2=C 3=E 4=C) -> LOOP_PWR = J4 LOOP+; Q9 MMBT5401 (PNP clamp)
 * E=VLOOP, B=LIM_E, C=LIM_B; R53 15k LIM_B -> GND. VT stands for the load:
 * 0 V = LOOP+ shorted to GND, swept up to VLOOP for the drop at 20 / 23 mA.
@@ -15,19 +15,24 @@
 * barely depends on the pass-transistor model (the senior review got
 * 27.2-35.0 mA with NXP's BCX53 model and the MMBT3906 clamp).
 *
-* Results recorded 2026-12-07 (MMBT5401 clamp), VLOOP 15.1 / 15.88 / 16.7 V:
-*   short-circuit current  32.3 mA @ -20 C, 28.7 mA @ 25 C, 25.8 mA @ 60 C,
-*                          23.7 mA @ 85 C (within 0.2 mA across VLOOP)
-*   drop at 20 mA          0.50 V;  at 23 mA 0.57 V (0.59-0.60 V at 85 C, where
-*                          23 mA is near the limit)
-*   pass dissipation into a dead short: 0.34-0.52 W
-* With the MMBT3906 clamp (2026-11-27): 34.9 / 31.8 / 29.3 / 27.5 mA, 0.40-0.56 W.
+* Results recorded 2026-12-11 (MMBT5401 clamp, R52 20R — design change #26),
+* VLOOP 15.1 / 15.88 / 16.7 V:
+*   short-circuit current  35.5 mA @ -20 C, 31.6 mA @ 25 C, 28.4 mA @ 60 C,
+*                          27.5 mA @ 70 C, 26.1 mA @ 85 C (within 0.2 mA
+*                          across VLOOP) — above the firmware's 25 mA early cut
+*                          at every temperature
+*   drop at 20 mA          0.46 V;  at 23 mA 0.53 V
+*   pass dissipation into a dead short: 0.38-0.57 W
+* With R52 22R (until 2026-12-11): 32.3 / 28.7 / 25.8 / 25.0 / 23.7 mA, drop
+* 0.50 V at 20 mA, 0.34-0.52 W — below 25 mA from about +70 C.
+* With the MMBT3906 clamp and 22R (2026-11-27): 34.9 / 31.8 / 29.3 / - / 27.5 mA,
+* 0.40-0.56 W.
 *
 * KiCad ships ngspice only as a library (bin/ngspice.dll); any ngspice 40+
 * runs this deck.
 
 VLOOP vl 0 DC 15.88
-R52 vl e 22
+R52 vl e 20
 Q8  c b e QPASS
 Q9  b e vl Q5401
 R53 b 0 15k
@@ -45,7 +50,7 @@ VT  c 0 DC 0
 
 .control
 set vlist = ( 15.1 15.88 16.7 )
-set tlist = ( -20 25 60 85 )
+set tlist = ( -20 25 60 70 85 )
 foreach v $vlist
   alter VLOOP dc = $v
   foreach t $tlist

@@ -39,11 +39,11 @@ Connect USB and open the serial monitor: `idf.py -p /dev/ttyACM0 monitor` for th
 - **Transducer polarity reversed:** Some two-wire transducers are polarity-sensitive.
 - **Shunt resistor missing:** Verify R2/R4 (100 Ω) are populated.
 - **TVS conducting:** If D9/D10 (SMAJ5.0A) has failed short, the loop current bypasses the shunt.
-- **Loop cable shorted to ground:** LOOP+ to GND bypasses the shunt, so it reads as an open loop. On the PCB the per-channel limiter holds it at ≈24–32 mA and the device keeps running; measure LOOP+ on J4/J5 while VLOOP is on (≈0 V = short to ground, ≈15 V with nothing connected = open).
+- **Loop cable shorted to ground:** LOOP+ to GND bypasses the shunt, so it reads as an open loop. On the PCB the per-channel limiter holds it at ≈26–36 mA and the device keeps running; measure LOOP+ on J4/J5 while VLOOP is on (≈0 V = short to ground, ≈15 V with nothing connected = open).
 
 ### 3a. `transducer short-circuit (voltage=... mV, ... µA > 21 mA)`
 
-More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈24–32 mA, so the reading sits at ≈2.4–3.2 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 10 ms a dead short is caught after 10 ms (`… at warm-up … loop switched off`).
+More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈26–36 mA, so the reading sits at ≈2.6–3.6 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 10 ms a dead short is caught after 10 ms (`… at warm-up … loop switched off`).
 
 ### 4. `Zigbee send failed (N consecutive)` repeatedly
 

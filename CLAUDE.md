@@ -95,7 +95,7 @@ All in `main/main.c`, each guarded by its own magic constant:
   |------|---------------|
   | 3 | Spare terminal J7 SIG through R77 (D12 clamp) — contact input with `CONFIG_WELLD_SPARE_INPUT_ENABLED` (default off), reported on EP10 |
   | 4 | Spare — no schematic connection (the solar-priority charger interlock is hardware-only: Q12/Q13 drive the TP4056 CE) |
-  | 5 | MT3608B VLOOP boost enable — HIGH → 16 V VLOOP active (each LOOP+ through a ≈24–32 mA limiter, design change #21) |
+  | 5 | MT3608B VLOOP boost enable — HIGH → 16 V VLOOP active (each LOOP+ through a ≈26–36 mA limiter, design changes #21/#26) |
   | 6 | Solar charging detect input (/CHRG from the CN3791 MPPT charger, active-low — LOW = solar charging in progress) |
   | 7 | DS18B20 1-Wire data (external power mode required; parasite power unsupported) |
   | 18 | I2C SDA (ADS1115 + MAX17048) — moved off GPIO10, which is **not bonded out on the ESP32-C6-MINI-1 module** (2026-07-21) |
@@ -174,7 +174,7 @@ espressif/ds18b20:        "==0.3.1"
 - Failed sends are buffered (8 entries, RTC memory) and burst-reported after the next successful send, preserving rate accuracy.
 - DS18B20 missing or out-of-range → temperature omitted from report, retried next wake. Temperature compensation is skipped when the probe read fails.
 - Pressure-loop current < 3.5 mA → `water_level = -1.0` reported (converter forwards as `null`, HA marks unavailable).
-- Shorted loop cable (PCB) → each LOOP+ is current-limited to ≈24–32 mA in hardware (design change #21): LOOP+→SIG reads as a short-circuit (> 21 mA), LOOP+→GND as an open loop; both report `null` and the device keeps running (before #21 a short tripped the DW01A and killed the device until a charger reconnected).
+- Shorted loop cable (PCB) → each LOOP+ is current-limited to ≈26–36 mA in hardware (design changes #21/#26): LOOP+→SIG reads as a short-circuit (> 21 mA), LOOP+→GND as an open loop; both report `null` and the device keeps running (before #21 a short tripped the DW01A and killed the device until a charger reconnected).
 - Battery at/below `CONFIG_WELLD_BATT_EMPTY_MV` → send and NVS writes skipped entirely; device sleeps the maximum interval.
 - Task watchdog (30 s) and brownout detection are enabled in `sdkconfig.defaults`; the reset reason is logged into the RTC event ring on the next boot.
 - Field recovery without tools: hold GPIO23 LOW at boot for a factory reset (NVS + Zigbee network erase; re-pairing needs permit-join).
