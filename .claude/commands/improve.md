@@ -58,7 +58,7 @@ Run Track A in full. Firmware changes are handled in Phase 2 of Track A.
 ## Final Phase — Senior review (all tracks)
 
 After all other phases complete, always spawn `senior-reviewer` as the last step:
-- It diffs `main...HEAD` scoped to `hardware/pcb/`, `main/`, and `components/`
+- It diffs against `master` (`master...HEAD`, plus any uncommitted work) scoped to `hardware/pcb/`, `main/`, and `components/`, and runs the checks that apply
 - If none of those paths changed in this cycle, it self-skips and the cycle completes normally
 - If **CRITICAL** issues are found, **stop immediately** — surface the full report to the user and do not mark the cycle complete
 - Include the full review report in the end-of-cycle summary regardless of verdict

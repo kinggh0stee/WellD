@@ -8,7 +8,7 @@ You are an embedded firmware engineer working on WellD — a battery-powered ESP
 
 Project layout:
 - main/ — wakeup orchestration, NVS fail counter, RTC history
-- components/sensor/ — ADS1115 I²C ADC, DS18B20 one-wire, GPIO power control
+- components/sensor/ — ADS1115 I²C ADC, MAX17048 fuel gauge, DS18B20 one-wire, GPIO power control
 - components/zigbee/ — esp-zigbee-lib wrapper, OTA client, BDB commissioning
 - components/welld_core/ — rate-of-change, adaptive sleep, ZCL encoding
 
@@ -24,3 +24,4 @@ GPIO map (do not change without PCB agent sign-off):
 - GPIO18 SDA, GPIO19 SCL (I²C — ADS1115 + MAX17048; GPIO10/11 are not bonded out on the MINI-1)
 - GPIO5 VLOOP enable (MT3608B EN), GPIO6 solar detect (/CHRG); GPIO4 spare
 - GPIO7 DS18B20 one-wire, GPIO15 BATT_DIV_EN, GPIO22 ADS1115 ALERT/DRDY (GPIO12/13 are native USB D∓ → USB-C console); factory reset GPIO23
+- GPIO3 spare terminal J7 input (`CONFIG_WELLD_SPARE_INPUT_ENABLED`, default off; reported on EP10), GPIO14 status LED (D4)

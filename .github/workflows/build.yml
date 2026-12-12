@@ -216,3 +216,43 @@ jobs:
       - name: Run converter tests
         working-directory: zigbee2mqtt
         run: npm test
+
+  hardware-checks:
+    name: Schematic checks (KiCad ERC / netlist / footprints)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+
+      # Same KiCad release the design is maintained with. The image carries
+      # KiCad's symbol and footprint libraries; a fresh config has no global
+      # library tables, so they are seeded from the image's templates (without
+      # them ERC reports every KiCad library symbol as missing).
+      - name: ERC, netlist vs the net table, symbol pins vs footprint pads
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/project" \
+            -w /project \
+            kicad/kicad:10.0.8 \
+            bash -c 'set -e
+              CFG="$HOME/.config/kicad/10.0"; mkdir -p "$CFG"
+              for t in sym-lib-table fp-lib-table; do
+                [ -f "$CFG/$t" ] || cp "/usr/share/kicad/template/$t" "$CFG/$t"
+              done
+              kicad-cli sch erc --severity-all --exit-code-violations \
+                -o /tmp/erc.rpt hardware/pcb/welld.kicad_sch || { cat /tmp/erc.rpt; exit 1; }
+              python3 hardware/pcb/netlist_check.py
+              FP=/usr/share/kicad/footprints
+              if [ -d "$FP" ]; then
+                python3 hardware/pcb/footprint_check.py --kicad-footprints "$FP"
+              else
+                python3 hardware/pcb/footprint_check.py
+              fi'

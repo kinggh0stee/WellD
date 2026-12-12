@@ -1,6 +1,6 @@
 # WellD PCB — Placement Constraints
 
-These are **rules and groupings only** — no positions dictated. Place components wherever you want in KiCad, but respect these constraints. `kicad_place_script.py` gives a rough starting spread; the board outline is free (working target ≈100 × 60 mm).
+These are **rules and groupings only** — no positions dictated. Place components wherever you want in KiCad, but respect these constraints. The current layout (4 layers, 115 × 116 mm) follows them. Board size is still not a constraint: grow the outline rather than crowd parts (the case is then refitted). `kicad_place_script.py`, which gave the first layout its rough starting spread, is retired.
 
 ---
 

@@ -95,7 +95,7 @@ cd zigbee2mqtt && npm test
 
 ## CI
 
-`.github/workflows/build.yml` runs seven jobs:
+`.github/workflows/build.yml` runs eight jobs:
 1. ESP-IDF build (esp32c6, v6.0.1) — builds firmware and packs `build/welld.ota.zigbee` with `tools/ota_image_create.py` (no artifact uploads — no third-party actions policy)
 2. ESP-IDF build variants (matrix `features_on` / `features_off`, `.github/ci/sdkconfig.*` overlays) — compiles the non-default Kconfig paths
 3. C static analysis (cppcheck) — fails on any warning across `main/` and `components/`
@@ -103,3 +103,4 @@ cd zigbee2mqtt && npm test
 5. Host unit tests (plain ubuntu-latest, ctest) — no ESP-IDF or hardware required
 6. On-device test build (compile-only for `test/sensor` and `test/welld_core`)
 7. Zigbee2MQTT converter tests (Node 20, `npm test`)
+8. Schematic checks (`kicad/kicad:10.0.8` Docker image) — KiCad ERC at all severities, `hardware/pcb/netlist_check.py` and `hardware/pcb/footprint_check.py`

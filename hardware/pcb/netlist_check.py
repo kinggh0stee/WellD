@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """WellD schematic netlist verifier (senior-review "netlist-vs-doc diff").
 
-Re-extracts pin->net connectivity from the *written* .kicad_sch files by pure
+Re-extracts pin->net connectivity from the saved .kicad_sch files by pure
 geometry — pin endpoints (recomputed via the symbol transforms), wire segments,
 label anchors (local / global / hierarchical), sheet pins and root-level joins
 on welld.kicad_sch — and diffs the resulting partition against the intended
 netlist table (NETS / NC_PINS in kicad_wire_script.py, which is derived
 net-by-net from schematic_connections.md).
 
-The extraction path shares only the low-level s-expression/transform helpers
-with the generator; connectivity itself is rebuilt from the file geometry
-(wires + point-on-segment label association + union-find), so a transform,
-collision, or label-placement bug in the generator would surface here as a
-merged/split/misnamed net.
+The schematic is edited in KiCad. This check shares only the low-level
+s-expression/transform helpers with kicad_wire_script.py; connectivity itself
+is rebuilt from the file geometry (wires + point-on-segment label association
++ union-find), so an edit that merges, splits or renames a net, or leaves a
+pin unconnected, surfaces here as a mismatch against the table.
 
 Checks performed:
   1. every symbol pin is either in exactly one extracted net or carries an
