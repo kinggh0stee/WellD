@@ -1,8 +1,8 @@
 # WellD PCB — Bill of Materials
 
-**Board:** 2-layer, 1.6 mm FR-4, 1 oz copper; outline set at layout (working target ≈100 × 60 mm, driven by the top-side 18650 carrier).
+**Board:** 4 layers (signal / GND / power / signal), 115 × 116 mm, 1.6 mm FR-4 Tg 170, 1 oz copper on all four layers, ENIG, conformal-coated (`fab_checklist.md` section 3).
 **Assembly:** PCBWay PCBA, parts ordered by the LCSC numbers below; every fitted part is stocked at LCSC (2026-12-06). Single-sided (top) SMT plus THT connectors.
-**Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (168 parts) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
+**Source of truth:** the Value / Footprint / LCSC fields in the schematic. This document mirrors them one row per reference (181 references, test points grouped) and adds the MPN and the reason for each choice. Every LCSC number was looked up in LCSC's catalogue on **2026-11-28** and stock re-checked on **2026-12-01** (several older numbers pointed at unrelated parts — pin headers, a 10 kV diode — and were replaced); the parts added by design change #24 on **2026-12-02** (U1 RT9080-33GJ5 C841192, U10 MAX17048G+T10 C2682616, R19 RTT06R240FTP C104937) were looked up that day, all in stock. "Generic" means any LCSC part of that value, tolerance and size.
 
 **Fit legend:** **DNF** = footprint placed, part not fitted (schematic DNP flag). *Footprint only* = bare pads with no part (test points, solder jumpers) — excluded from the BOM and placement files.
 
@@ -235,7 +235,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R10 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | SCL pull-up (GPIO19) |
 | R61 | 4.7k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ALERT/RDY open-drain pull-up (GPIO22) |
 
-## MCU (ESP32-C6-MINI-1)
+## MCU (ESP32-C6-MINI-1U)
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|

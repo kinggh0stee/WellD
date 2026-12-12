@@ -166,7 +166,7 @@ The level is right when it matches a tape measure: if it is off by a constant am
 | TP14 | Solar charging status | ≈0 V while solar charges, 3.3 V otherwise |
 | TP15 | USB charging status | ≈0 V while USB charges, 3.3 V otherwise |
 
-The whole board draws about 30 µA between readings.
+The whole board draws about 30–50 µA between readings.
 
 **Solder jumpers** (factory settings are right for a normal install):
 

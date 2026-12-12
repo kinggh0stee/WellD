@@ -1,6 +1,6 @@
 # Path to fabrication — ordered checklist
 
-Updated 2026-12-06. The schematic is machine-checked (`netlist_check.py`: 491 pins / 92 nets / 0 mismatches; `footprint_check.py`: 178 symbols, every pin has its pad) and the board is laid out: 4 layers, 115 × 116 mm, fully routed, KiCad DRC 0 errors / 0 unconnected. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
+Updated 2026-12-12. The schematic is machine-checked (`netlist_check.py`: 497 pins / 92 nets / 0 mismatches; `footprint_check.py`: 181 symbols, every pin has its pad; KiCad ERC 0 violations) and the board is laid out: 4 layers, 115 × 116 mm, fully routed, KiCad DRC 0 errors / 0 unconnected. Everything below is what still stands between this repo and boards on the bench. The background for each step is in [`README.md`](README.md).
 
 ## 0. Decisions before layout — settled 2026-12-01
 
@@ -31,11 +31,11 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 
 ## 3. Order
 
-- [ ] PCBWay board options: **4 layers, 1.6 mm, FR-4 Tg 170 (high-Tg)**, 1 oz outer / 0.5 oz inner copper, **ENIG** (≥ 2 µin gold), green mask, white silkscreen, **vias tented** (covered with mask on both sides, so the coating seals them and no solder wicks into them), IPC Class 2, electrical test
+- [ ] PCBWay board options: **4 layers, 1.6 mm, FR-4 Tg 170 (high-Tg)**, **1 oz copper outer and inner** (matches the stackup in the board file and its Gerber job file: no impedance control, but the In1 GND and In2 VBAT planes spread the charger heat better), **ENIG** (≥ 2 µin gold), green mask, white silkscreen, **vias tented** (covered with mask on both sides, so the coating seals them and no solder wicks into them), IPC Class 2, electrical test
 - [ ] PCBWay assembly options: **conformal coating** (acrylic or silicone; mask-off list: J4–J7, J10, J12, J13, BT1 contacts, SW1/SW2, every TP pad, H1–H5 and the U.FL socket on U6), and THT assembly for GDT1–GDT4, J4–J7, J10 and J12 (or hand-solder them); BT1 is SMD with two unplated locating pegs
 - [ ] Three global fiducials (FID1–FID3) are on the board for the pick-and-place camera — confirm PCBWay sees them in the CPL
 - [ ] Run `fab_prep.py` once on the board (scripting console; inner antenna keep-out, drill/place origin at the bottom-left corner, H5 out of the position file), save, then `python3 make_fab_outputs.py`: it writes `pcbway_production/` (Gerber zip, CPL, BOM, DRC report) and refuses on a DRC error or a BOM/CPL mismatch. Upload `welld-gerbers.zip`, `welld-pos.csv` and `pcbway_bom.csv`, and check every part's rotation in PCBWay's placement preview — the script cannot
-- [x] Export the BOM and placement (CPL) files with DNP parts excluded (`make_fab_outputs.py` checks this; first package 2026-12-06: 152 parts + 3 fiducials, matching the BOM), then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT4 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
+- [x] Export the BOM and placement (CPL) files with DNP parts excluded (`make_fab_outputs.py` checks this; package of 2026-12-12: 155 parts + 3 fiducials, matching the BOM, plus 10 loose items on SHIP1–SHIP5), then check that **C4, C6, R22, J8, J9** are absent (GDT1–GDT4 are fitted since #25) and no TP or SJ appears. A fitted C4/C6 slows the AIN0/AIN1 inputs to τ ≈ 11 ms and reads the level 10–40 % low at the default 10 ms warm-up — invisible to the firmware's range checks
 - [ ] LCSC numbers were verified against LCSC's catalogue on 2026-11-28; re-check stock at order time, especially the parts in the BOM's *Sourcing risks* table
 - [ ] Q8/Q10: if any vendor other than Nexperia or onsemi is substituted, check its BCP53 datasheet for B=1, C=2, E=3 (never an SOT-89 BCX53)
 - [ ] Loose items (BOM lines SHIP1–SHIP5: field plugs, antenna pigtail, antenna, three M12 glands): confirm in the quote that PCBWay buys them and ships them loose with the boards, and that the pigtail is an SMA-female bulkhead and the antenna SMA-male, both standard polarity. If they decline, order the same LCSC numbers from LCSC

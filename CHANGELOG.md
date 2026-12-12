@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation (2026-12-12 — final pre-order check)
+- **Copper weight:** the order spec now says 1 oz copper on all four layers, matching the board's stackup and its Gerber job file (the docs said 0.5 oz inner).
+- **Stale figures fixed:** README's battery row still named D13 SMAJ5.0A and D5 AO3407A (now SMAJ5.0CA and AO3401A, #27), and said the field plugs were not on the PCBWay BOM (they ship loose, SHIP1/SHIP2); the net table's D5/Q3 pin rows now name AO3401A; the sleep budget in README, TROUBLESHOOTING and the installation guide now includes the D16/D21 Schottky leakage (≈30–50 µA, flag above ≈60 µA), as bench check 5 does; the BOM document's header said 2-layer, ≈100 × 60 mm; the fab checklist and PCB README carry the current check counts and status.
+
 ### Branding (2026-12-12)
 - **gh0stee.com** on the board's top silkscreen, beside the name and revision in the ID block (`silk_field.py` draws it, so a re-run keeps it), and debossed on the case lid under "well-level monitor". Lid STL and the closed and exploded renders re-exported.
 
