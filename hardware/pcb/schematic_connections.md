@@ -220,14 +220,14 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 
 | Component | Pin | Note |
 |-----------|-----|------|
-| D5 AO3407 | S (source) | Load-switch output |
+| D5 AO3401A | S (source) | Load-switch output |
 | U1 RT9080 | VIN (1) + EN (3) | LDO input; EN tied to VIN (always enabled) |
 | U7 CN3791 | BAT (7) | Charge-current sense negative input + 4.2 V CV regulation point (pack side of R19/R_CS) |
 | R19 (R_CS, 0.24 Ω) | pin 2 | Sense resistor output → VBAT (pin 1 → CN_CS node / U7 CSP) |
 | U10 MAX17048 | VDD (3) + CELL (2) | Fuel-gauge supply **and** cell-voltage sense (VCELL is measured VDD–GND); CELL is not connected inside the MAX17048 (#24) |
 | C37 (100 nF) | pin 1 | MAX17048 VDD bypass, at the pin |
 | U8 MT3608B | IN | Boost controller supply (stays connected; <1 µA when EN low) |
-| Q3 AO3407 | S (source) | Boost inductor disconnect switch input |
+| Q3 AO3401A | S (source) | Boost inductor disconnect switch input |
 | Q5 AO3407 | S (source) | Battery divider disconnect switch input |
 | R29 | pin 1 | Q3 gate pull-up |
 | R16 | pin 1 | Q5 gate pull-up |
@@ -244,8 +244,8 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | BT1 18650 carrier | + (pin 1) | Cell positive (J1 XT30 deleted 2026-07-19 — the carrier is the battery connection) |
 | R_DW1 (100Ω) | pin 1 | DW01A VCC filter feed (pin 2 → DW_VCC) |
 | D13 SMAJ5.0CA | terminal 1 | Battery TVS, bidirectional (other terminal GND) |
-| D5 AO3407 | D (drain) | Load-switch input (body diode conducts drain→source at first connect, then channel enhances: gate held at GND by R31, Vgs = −VBAT) |
-| D5 AO3407 | G (gate) | → R31 pin 1 (R31 pin 2 → GND) |
+| D5 AO3401A | D (drain) | Load-switch input (body diode conducts drain→source at first connect, then channel enhances: gate held at GND by R31, Vgs = −VBAT) |
+| D5 AO3401A | G (gate) | → R31 pin 1 (R31 pin 2 → GND) |
 | TP11 | pad | Before D5 |
 
 ### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 8205A — new 2026-07-19)
@@ -273,9 +273,9 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 
 | Component | Pin | Net segment | Note |
 |-----------|-----|-------------|------|
-| Q3 AO3407 | S | VBAT | Disconnect switch |
-| Q3 AO3407 | D | VLOOP_L | To inductor |
-| Q3 AO3407 | G | Q3_GATE | R29 (100k) to VBAT; Q4 drain pulls low to turn on |
+| Q3 AO3401A | S | VBAT | Disconnect switch |
+| Q3 AO3401A | D | VLOOP_L | To inductor |
+| Q3 AO3401A | G | Q3_GATE | R29 (100k) to VBAT; Q4 drain pulls low to turn on |
 | Q4 AO3400A | D | Q3_GATE | Level shifter |
 | Q4 AO3400A | G | VBOOST_EN | With R27 pull-down |
 | Q4 AO3400A | S | GND | |

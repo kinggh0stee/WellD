@@ -118,7 +118,7 @@ Use this to verify sensor readings, Zigbee join behavior, and OTA query/response
 
 ## Power Measurements
 
-Target deep-sleep current: **< 50 µA**. The PCB's budget is ≈27–32 µA at 4.2 V — ESP32-C6 ≈7 µA, RT9080 LDO ≈2 µA, MAX17048 fuel gauge ≈4 µA (hibernate), CN3791 ≈9 µA, DW01A ≈3 µA plus small leakages (bench check 5 in [`hardware/pcb/fab_checklist.md`](hardware/pcb/fab_checklist.md)); flag anything above ≈37 µA.
+Target deep-sleep current: **≈30–50 µA** at 4.2 V, panel dark. That is ≈27–32 µA of IC current — ESP32-C6 ≈7 µA, RT9080 LDO ≈2 µA, MAX17048 fuel gauge ≈4 µA (hibernate), CN3791 ≈9 µA, DW01A ≈3 µA plus small leakages — plus the reverse leakage of the solar Schottkys D16/D21 (a few µA each at 25 °C, roughly doubling every 10 °C) (bench check 5 in [`hardware/pcb/fab_checklist.md`](hardware/pcb/fab_checklist.md)); flag anything above ≈60 µA and find the part by lifting D16/D21.
 
 If your measurement is higher:
 
