@@ -586,7 +586,7 @@ CI builds these to catch compile breaks but cannot execute them (real hardware n
 
 ### CI
 
-`.github/workflows/build.yml` runs seven jobs:
+`.github/workflows/build.yml` runs eight jobs:
 
 - **ESP-IDF build** — v6.0.1, `esp32c6`, builds the firmware and packs the `.zigbee` OTA image with `tools/ota_image_create.py` (nothing is uploaded — no third-party actions)
 - **ESP-IDF build variants** — matrix `features_on` / `features_off`: compiles the code behind non-default Kconfig options
@@ -595,6 +595,7 @@ CI builds these to catch compile breaks but cannot execute them (real hardware n
 - **Host unit tests** — plain `ubuntu-latest`, ctest, fetches Unity v2.6.0
 - **On-device test build** — compile-only check for `test/sensor` and `test/welld_core`
 - **Z2M converter tests** — Node 20, `npm test` in `zigbee2mqtt/`
+- **Schematic checks** — KiCad 10.0.8 ERC plus `hardware/pcb/netlist_check.py` and `footprint_check.py`, in KiCad's Docker image: a schematic change that breaks a net, a footprint or ERC fails CI
 
 The build steps live in `tools/ci_build.sh`, shared with `.github/workflows/release.yml`: pushing a `v*.*.*` tag that equals `PROJECT_VER` builds that commit and publishes a GitHub Release with the unsigned app image, its OTA file and checksums (see *OTA firmware updates*). It uses only the `gh` CLI that GitHub's runners already have.
 

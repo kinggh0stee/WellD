@@ -14,7 +14,7 @@ Key tables that go stale fast and must stay in sync with source:
 - GPIO map (cross-reference components/sensor/ and sdkconfig.defaults)
 - Configuration options table (cross-reference Kconfig files)
 - MQTT payload fields (cross-reference zigbee2mqtt/welld.js)
-- Hardware IC table (cross-reference hardware/pcb/bom.csv)
+- Hardware IC table (cross-reference hardware/pcb/bom_footprints.md)
 - Screw terminal table (cross-reference hardware/pcb/)
 
 Rules:

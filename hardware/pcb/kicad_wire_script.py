@@ -1,46 +1,43 @@
 #!/usr/bin/env python3
-"""WellD schematic wiring generator (2026-07-13 wiring pass).
+"""WellD intended-net table, checked against the schematic by netlist_check.py.
 
-Gives every symbol pin in power/mcu/sensors/interfaces.kicad_sch its electrical
-connectivity using *stub + label* connectivity (a 2.54 mm grid-aligned wire stub
-from each pin endpoint plus a net label on the stub), which is electrically
-identical to point-to-point wiring for netlisting/ERC purposes.
+NETS and NC_PINS give, sheet by sheet, every symbol pin's intended net and every
+pin left unconnected on purpose. They are derived net by net from
+schematic_connections.md, the design's wiring reference. netlist_check.py
+rebuilds the connectivity of the .kicad_sch files from their geometry and diffs
+it against this table; it shares the low-level s-expression, transform and
+point-on-segment helpers below.
 
-Authoritative source for the net table below: schematic_connections.md.
+The schematic is maintained in KiCad. This file first generated its stub + label
+wiring (2026-07-13 wiring pass). That generator was removed on 2026-12-12 so it
+can no longer overwrite edits made in KiCad: it stripped and rebuilt every wire,
+label, no_connect, junction and power symbol on the sheets. It stays in git
+history.
 
-Connectivity scheme
--------------------
-* Power rails  -> global labels on every stub  (GLOBAL_NETS)
-* Cross-sheet signals -> hierarchical labels on every stub + matching sheet
-  pins on welld.kicad_sch, joined at the root by short stubs + local labels
-  (computed automatically: any non-global net used in >1 sheet)
+Connectivity scheme the table follows
+-------------------------------------
+* Power rails -> global labels (GLOBAL_NETS)
+* Cross-sheet signals -> hierarchical labels plus matching sheet pins on
+  welld.kicad_sch (any non-global net used on more than one sheet)
 * Sheet-local nets -> local labels
-* Unused pins -> explicit (no_connect) markers  (NC_PINS)
+* Unused pins -> explicit (no_connect) markers (NC_PINS)
 * Pins whose electrical type is no_connect (e.g. the module's NC pads, USB-C
-  SBU) need nothing and are left alone
+  SBU) need nothing
 * Stacked pins (several pin numbers at one point, e.g. the module's GND pads
-  or the USB-C B-row mirror pins) are joined by that point: one stub + label
+  or the USB-C B-row mirror pins) share that point
 
-The script is idempotent: it first strips every top-level wire / label /
-no_connect / junction element (and the decorative #PWR power symbols) from the
-four sub-sheets, and rebuilds the sheet-pin lists on welld.kicad_sch, then
-regenerates everything from the table.
-
-Run:  python3 hardware/pcb/kicad_wire_script.py [sheet ...]
-      (naming sheets regenerates only those, plus the top-sheet pins, so the
-      other sheets keep their element UUIDs and the git diff stays small)
-Then: python3 hardware/pcb/netlist_check.py   (verifies files vs the table)
+When a schematic change made in KiCad adds, removes or moves a connection,
+update NETS / NC_PINS (and schematic_connections.md) to match, then run
+    python3 hardware/pcb/netlist_check.py
 """
 
 import math
 import os
 import re
-import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = ["power", "mcu", "sensors", "interfaces"]
 TOP = "welld"
-STUB = 2.54  # mm
 
 # ---------------------------------------------------------------------------
 # NET TABLE  (sheet -> net -> ["REF.PIN", ...])  — from schematic_connections.md
@@ -325,232 +322,6 @@ NC_PINS = {
     ],
 }
 
-# Sheet-pin sides on the top sheet (cosmetic): pins face the sheet's neighbour
-SHEET_PIN_SIDE = {"power": "right", "mcu": "left",
-                  "sensors": "right", "interfaces": "left"}
-
-# PWR_FLAG placement: rails that carry power_in pins but no power_out driver
-# (KiCad ERC "power input not driven" would fire otherwise).  One flag per
-# rail, on the sheet that sources the rail.  (x, y) are free sheet areas.
-PWR_FLAGS = {
-    "power": [("GND", 40.64, 205.74), ("+3V3", 60.96, 205.74),
-              ("VUSB", 81.28, 205.74), ("VSOLAR", 101.6, 205.74)],
-    "sensors": [("+3V3_ADS", 40.64, 205.74)],
-}
-# Added later with Konnect on power.kicad_sch (2026-12-06), with local labels
-# because these nets are sheet-local: #FLG06 on DW_VCC at (121.92, 205.74) and
-# #FLG07 on BATT_N at (142.24, 205.74) -- the DW01A's VCC and GND pins are
-# power inputs that only the (passive) cell drives.
-
-ROOT_UUID = "58c9365f-ec30-52a7-98fc-0e15b15bee29"
-SHEET_UUIDS = {
-    "power": "64fba67a-e021-5c3c-b6fb-14c5c55ee35f",
-    "mcu": "2b6726ca-47e0-5ff0-b8ba-45087cce0cf4",
-    "sensors": "0c45da4f-3a65-5906-aac7-f973a0770f80",
-    "interfaces": "605e54e1-9b70-5889-bd12-97a0469e9e42",
-}
-
-PWR_FLAG_LIB = '''\t\t(symbol "power:PWR_FLAG"
-\t\t\t(power global)
-\t\t\t(pin_numbers
-\t\t\t\t(hide yes)
-\t\t\t)
-\t\t\t(pin_names
-\t\t\t\t(offset 0)
-\t\t\t\t(hide yes)
-\t\t\t)
-\t\t\t(exclude_from_sim no)
-\t\t\t(in_bom yes)
-\t\t\t(on_board yes)
-\t\t\t(in_pos_files yes)
-\t\t\t(duplicate_pin_numbers_are_jumpers no)
-\t\t\t(property "Reference" "#FLG"
-\t\t\t\t(at 0 1.905 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(hide yes)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(property "Value" "PWR_FLAG"
-\t\t\t\t(at 0 3.81 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(property "Footprint" ""
-\t\t\t\t(at 0 0 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(hide yes)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(property "Datasheet" ""
-\t\t\t\t(at 0 0 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(hide yes)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(property "Description" "Special symbol for telling ERC where power comes from"
-\t\t\t\t(at 0 0 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(hide yes)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(property "ki_keywords" "flag power"
-\t\t\t\t(at 0 0 0)
-\t\t\t\t(show_name no)
-\t\t\t\t(do_not_autoplace no)
-\t\t\t\t(hide yes)
-\t\t\t\t(effects
-\t\t\t\t\t(font
-\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(symbol "PWR_FLAG_0_0"
-\t\t\t\t(pin power_out line
-\t\t\t\t\t(at 0 0 90)
-\t\t\t\t\t(length 0)
-\t\t\t\t\t(name ""
-\t\t\t\t\t\t(effects
-\t\t\t\t\t\t\t(font
-\t\t\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t\t\t)
-\t\t\t\t\t\t)
-\t\t\t\t\t)
-\t\t\t\t\t(number "1"
-\t\t\t\t\t\t(effects
-\t\t\t\t\t\t\t(font
-\t\t\t\t\t\t\t\t(size 1.27 1.27)
-\t\t\t\t\t\t\t)
-\t\t\t\t\t\t)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(symbol "PWR_FLAG_1_1"
-\t\t\t\t(polyline
-\t\t\t\t\t(pts
-\t\t\t\t\t\t(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
-\t\t\t\t\t)
-\t\t\t\t\t(stroke
-\t\t\t\t\t\t(width 0)
-\t\t\t\t\t\t(type default)
-\t\t\t\t\t)
-\t\t\t\t\t(fill
-\t\t\t\t\t\t(type none)
-\t\t\t\t\t)
-\t\t\t\t)
-\t\t\t)
-\t\t\t(embedded_fonts no)
-\t\t)
-'''
-
-
-def emit_pwr_flag(ref, x, y, sheet_uuid):
-    return (
-        '(symbol\n'
-        '\t\t(lib_id "power:PWR_FLAG")\n'
-        '\t\t(at %s %s 0)\n'
-        '\t\t(unit 1)\n'
-        '\t\t(body_style 1)\n'
-        '\t\t(exclude_from_sim no)\n'
-        '\t\t(in_bom yes)\n'
-        '\t\t(on_board yes)\n'
-        '\t\t(in_pos_files yes)\n'
-        '\t\t(dnp no)\n'
-        '\t\t(fields_autoplaced yes)\n'
-        '\t\t(uuid "%s")\n'
-        '\t\t(property "Reference" "%s"\n'
-        '\t\t\t(at %s %s 0)\n'
-        '\t\t\t(show_name no)\n'
-        '\t\t\t(do_not_autoplace no)\n'
-        '\t\t\t(hide yes)\n'
-        '\t\t\t(effects\n'
-        '\t\t\t\t(font\n'
-        '\t\t\t\t\t(size 1.27 1.27)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t\t(property "Value" "PWR_FLAG"\n'
-        '\t\t\t(at %s %s 0)\n'
-        '\t\t\t(show_name no)\n'
-        '\t\t\t(do_not_autoplace no)\n'
-        '\t\t\t(effects\n'
-        '\t\t\t\t(font\n'
-        '\t\t\t\t\t(size 1.27 1.27)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t\t(property "Footprint" ""\n'
-        '\t\t\t(at 0 0 0)\n'
-        '\t\t\t(hide yes)\n'
-        '\t\t\t(show_name no)\n'
-        '\t\t\t(do_not_autoplace no)\n'
-        '\t\t\t(effects\n'
-        '\t\t\t\t(font\n'
-        '\t\t\t\t\t(size 1.27 1.27)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t\t(property "Datasheet" ""\n'
-        '\t\t\t(at 0 0 0)\n'
-        '\t\t\t(hide yes)\n'
-        '\t\t\t(show_name no)\n'
-        '\t\t\t(do_not_autoplace no)\n'
-        '\t\t\t(effects\n'
-        '\t\t\t\t(font\n'
-        '\t\t\t\t\t(size 1.27 1.27)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t\t(property "Description" ""\n'
-        '\t\t\t(at 0 0 0)\n'
-        '\t\t\t(hide yes)\n'
-        '\t\t\t(show_name no)\n'
-        '\t\t\t(do_not_autoplace no)\n'
-        '\t\t\t(effects\n'
-        '\t\t\t\t(font\n'
-        '\t\t\t\t\t(size 1.27 1.27)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t\t(pin "1"\n'
-        '\t\t\t(uuid "%s")\n'
-        '\t\t)\n'
-        '\t\t(instances\n'
-        '\t\t\t(project "welld"\n'
-        '\t\t\t\t(path "/%s/%s"\n'
-        '\t\t\t\t\t(reference "%s")\n'
-        '\t\t\t\t\t(unit 1)\n'
-        '\t\t\t\t)\n'
-        '\t\t\t)\n'
-        '\t\t)\n'
-        '\t)'
-        % (fmt(x), fmt(y), uid(), ref, fmt(x), fmt(y - 4), fmt(x), fmt(y - 6),
-           uid(), ROOT_UUID, sheet_uuid, ref)
-    )
 
 # ---------------------------------------------------------------------------
 # s-expression helpers (self-contained, quote-aware)
@@ -666,25 +437,16 @@ class Sheet:
     def _parse(self):
         text = self.text
         rs, re_ = root_span(text)
-        self.keep = []       # spans to keep verbatim
         self.symbol_spans = []
-        strip_tags = {"wire", "label", "global_label", "hierarchical_label",
-                      "no_connect", "junction", "bus", "bus_entry"}
         for tag, s, e in scan_children(text, rs, re_ - 1):
             chunk = text[s:e]
             if tag == "lib_symbols":
                 self._parse_libs(chunk, s)
-                self.keep.append((s, e))
             elif tag == "symbol":
                 lib_id = get_str(chunk, "lib_id")
                 if lib_id and lib_id.startswith("power:"):
-                    continue  # drop decorative #PWR symbols
+                    continue  # power symbols (#PWR) are not in the net table
                 self.symbol_spans.append((s, e))
-                self.keep.append((s, e))
-            elif tag in strip_tags:
-                continue
-            else:
-                self.keep.append((s, e))
 
     def _parse_libs(self, chunk, offs):
         rs, re_ = root_span(chunk)
@@ -726,85 +488,10 @@ class Sheet:
                 self.pins[f"{ref}.{p['num']}"] = dict(x=x, y=y, dir=d,
                                                       etype=p["etype"])
 
-    def rebuild(self, new_elements):
-        """Rewrite file: kept children + new elements, inside original root."""
-        text = self.text
-        rs, re_ = root_span(text)
-        gen = list(scan_children(text, rs, re_ - 1))
-        first_any = gen[0][1]
-        parts = [text[:first_any]]
-        for s, e in self.keep:
-            parts.append(text[s:e])
-            parts.append("\n\t")
-        for el in new_elements:
-            parts.append(el)
-            parts.append("\n\t")
-        out = "".join(parts).rstrip() + "\n)\n"
-        return out
-
 
 # ---------------------------------------------------------------------------
-# element emitters
-# ---------------------------------------------------------------------------
-
-
-def uid():
-    return str(uuid.uuid4())
-
-
-def fmt(v):
-    s = f"{v:.4f}".rstrip("0").rstrip(".")
-    return s if s else "0"
-
-
-def emit_wire(x1, y1, x2, y2):
-    return ("(wire\n\t\t(pts\n\t\t\t(xy %s %s) (xy %s %s)\n\t\t)\n"
-            "\t\t(stroke\n\t\t\t(width 0)\n\t\t\t(type default)\n\t\t)\n"
-            "\t\t(uuid \"%s\")\n\t)" % (fmt(x1), fmt(y1), fmt(x2), fmt(y2), uid()))
-
-
-def _justify(rot):
-    return {0: "left", 90: "left", 180: "right", 270: "right"}[rot]
-
-
-def emit_local_label(name, x, y, rot):
-    return ("(label \"%s\"\n\t\t(at %s %s %d)\n\t\t(effects\n"
-            "\t\t\t(font\n\t\t\t\t(size 1.27 1.27)\n\t\t\t)\n"
-            "\t\t\t(justify %s bottom)\n\t\t)\n\t\t(uuid \"%s\")\n\t)"
-            % (name, fmt(x), fmt(y), rot, _justify(rot), uid()))
-
-
-def emit_global_label(name, x, y, rot):
-    return ("(global_label \"%s\"\n\t\t(shape passive)\n\t\t(at %s %s %d)\n"
-            "\t\t(fields_autoplaced yes)\n\t\t(effects\n"
-            "\t\t\t(font\n\t\t\t\t(size 1.27 1.27)\n\t\t\t)\n"
-            "\t\t\t(justify %s)\n\t\t)\n\t\t(uuid \"%s\")\n"
-            "\t\t(property \"Intersheetrefs\" \"${INTERSHEET_REFS}\"\n"
-            "\t\t\t(at %s %s 0)\n\t\t\t(hide yes)\n\t\t\t(show_name no)\n"
-            "\t\t\t(do_not_autoplace no)\n\t\t\t(effects\n"
-            "\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n"
-            "\t\t)\n\t)"
-            % (name, fmt(x), fmt(y), rot, _justify(rot), uid(), fmt(x), fmt(y)))
-
-
-def emit_hier_label(name, x, y, rot):
-    return ("(hierarchical_label \"%s\"\n\t\t(shape bidirectional)\n"
-            "\t\t(at %s %s %d)\n\t\t(effects\n"
-            "\t\t\t(font\n\t\t\t\t(size 1.27 1.27)\n\t\t\t)\n"
-            "\t\t\t(justify %s)\n\t\t)\n\t\t(uuid \"%s\")\n\t)"
-            % (name, fmt(x), fmt(y), rot, _justify(rot), uid()))
-
-
-def emit_no_connect(x, y):
-    return "(no_connect\n\t\t(at %s %s)\n\t\t(uuid \"%s\")\n\t)" % (fmt(x), fmt(y), uid())
-
-
-def dir_rot(d):
-    return {(1, 0): 0, (-1, 0): 180, (0, -1): 90, (0, 1): 270}[d]
-
-
-# ---------------------------------------------------------------------------
-# collision guard: no cross-net stub/label contact
+# point on segment: KiCad connects a wire end, label anchor or pin end that
+# lies on a wire
 # ---------------------------------------------------------------------------
 
 
@@ -817,246 +504,8 @@ def seg_contains(p, a, b):
     return False
 
 
-class Islands:
-    """Track per-net stub geometry and all pin endpoints for collision checks."""
-
-    def __init__(self):
-        self.segs = []    # (net, a, b)
-        self.points = []  # (net, p)  — pin endpoints and stub ends
-
-    def ok(self, net, a, b):
-        for n2, p in self.points:
-            if n2 != net and (seg_contains(p, a, b)):
-                return False
-        for n2, a2, b2 in self.segs:
-            if n2 == net:
-                continue
-            if seg_contains(a, a2, b2) or seg_contains(b, a2, b2) or \
-               seg_contains(a2, a, b) or seg_contains(b2, a, b):
-                return False
-        return True
-
-    def add_seg(self, net, a, b):
-        self.segs.append((net, a, b))
-        self.points.append((net, a))
-        self.points.append((net, b))
-
-    def add_point(self, net, p):
-        self.points.append((net, p))
-
-
-# ---------------------------------------------------------------------------
-# main generation
-# ---------------------------------------------------------------------------
-
-
-def cross_sheet_nets():
-    seen = {}
-    for sheet, nets in NETS.items():
-        for net in nets:
-            seen.setdefault(net, set()).add(sheet)
-    return {n: s for n, s in seen.items() if len(s) > 1 and n not in GLOBAL_NETS}
-
-
-def generate(only=None):
-    """Regenerate stubs/labels on every sheet (or only the sheets named in `only`)."""
-    hier = cross_sheet_nets()
-    report = {}
-    for name in SHEETS:
-        if only and name not in only:
-            continue
-        sh = Sheet(name)
-        sh.resolve_pins()
-
-        # sanity: full pin coverage, no unknown pins in the table
-        table_pins = set()
-        for net, plist in NETS[name].items():
-            for p in plist:
-                if p in table_pins:
-                    raise SystemExit(f"{name}: duplicate table entry {p}")
-                table_pins.add(p)
-        nc = set(NC_PINS.get(name, []))
-        overlap = table_pins & nc
-        if overlap:
-            raise SystemExit(f"{name}: pins both wired and NC: {overlap}")
-        nc_type = {p for p, i in sh.pins.items() if i["etype"] == "no_connect"}
-        if table_pins & nc_type:
-            raise SystemExit(f"{name}: no_connect-type pins in the table: {sorted(table_pins & nc_type)}")
-        missing = set(sh.pins) - table_pins - nc - nc_type
-        unknown = (table_pins | nc) - set(sh.pins)
-        if missing:
-            raise SystemExit(f"{name}: pins with no net assignment: {sorted(missing)}")
-        if unknown:
-            raise SystemExit(f"{name}: table references unknown pins: {sorted(unknown)}")
-
-        isl = Islands()
-        # register every pin endpoint first (so stubs can't cross foreign pins)
-        pin_net = {}
-        for net, plist in NETS[name].items():
-            for p in plist:
-                pin_net[p] = net
-        for p in nc:
-            pin_net[p] = f"__NC_{p}"
-        for p, info in sh.pins.items():
-            isl.add_point(pin_net.get(p, f"__NCTYPE_{p}"), (info["x"], info["y"]))
-
-        els = []
-        counts = dict(wire=0, label=0, glabel=0, hlabel=0, nc=0)
-        done = set()  # (net, x, y): stacked pins share one stub + label
-        for net, plist in sorted(NETS[name].items()):
-            for p in plist:
-                info = sh.pins[p]
-                x, y, d = info["x"], info["y"], info["dir"]
-                if (net, round(x, 3), round(y, 3)) in done:
-                    continue
-                done.add((net, round(x, 3), round(y, 3)))
-                ln = STUB
-                ex, ey = x + d[0] * ln, y + d[1] * ln
-                while ln > 0 and not isl.ok(net, (x, y), (ex, ey)):
-                    ln -= 1.27
-                    ex, ey = x + d[0] * ln, y + d[1] * ln
-                if ln > 0:
-                    els.append(emit_wire(x, y, ex, ey))
-                    isl.add_seg(net, (x, y), (ex, ey))
-                    counts["wire"] += 1
-                else:
-                    ex, ey = x, y
-                rot = dir_rot(d)
-                if net in GLOBAL_NETS:
-                    els.append(emit_global_label(net, ex, ey, rot))
-                    counts["glabel"] += 1
-                elif net in hier:
-                    els.append(emit_hier_label(net, ex, ey, rot))
-                    counts["hlabel"] += 1
-                else:
-                    els.append(emit_local_label(net, ex, ey, rot))
-                    counts["label"] += 1
-        for p in sorted(nc):
-            info = sh.pins[p]
-            els.append(emit_no_connect(info["x"], info["y"]))
-            counts["nc"] += 1
-
-        # PWR_FLAG drivers for otherwise-undriven power rails
-        counts["flag"] = 0
-        for fnet, fx, fy in PWR_FLAGS.get(name, []):
-            flag_n = sum(len(v) for k, v in PWR_FLAGS.items()
-                         if SHEETS.index(k) < SHEETS.index(name))
-            ref = f"#FLG0{flag_n + counts['flag'] + 1}"
-            els.append(emit_pwr_flag(ref, fx, fy, SHEET_UUIDS[name]))
-            els.append(emit_wire(fx, fy, fx, fy + STUB))
-            els.append(emit_global_label(fnet, fx, fy + STUB, 270))
-            counts["flag"] += 1
-
-        out = sh.rebuild(els)
-        if PWR_FLAGS.get(name) and '(symbol "power:PWR_FLAG"' not in out:
-            out = out.replace("\t(lib_symbols\n", "\t(lib_symbols\n" + PWR_FLAG_LIB, 1)
-        if not balanced(out):
-            raise SystemExit(f"{name}: generated file unbalanced")
-        with open(sh.path, "w") as f:
-            f.write(out)
-        report[name] = counts
-
-    rebuild_top(hier)
-    return report, hier
-
-
-# ---------------------------------------------------------------------------
-# top sheet: sheet pins + root-level stub/label joins
-# ---------------------------------------------------------------------------
-
-SHEET_GEOM = {}  # filled from file
-
-
-def emit_sheet_pin(name, x, y, rot):
-    just = "right" if rot == 180 else "left"
-    return ("\t(pin \"%s\" bidirectional\n\t\t\t(at %s %s %d)\n"
-            "\t\t\t(uuid \"%s\")\n\t\t\t(effects\n"
-            "\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n"
-            "\t\t\t\t(justify %s)\n\t\t\t)\n\t\t)"
-            % (name, fmt(x), fmt(y), rot, uid(), just))
-
-
-def rebuild_top(hier):
-    path = os.path.join(HERE, f"{TOP}.kicad_sch")
-    with open(path) as f:
-        text = f.read()
-    rs, re_ = root_span(text)
-    kept = []
-    sheets = []
-    gen = list(scan_children(text, rs, re_ - 1))
-    first_any = gen[0][1]
-    for tag, s, e in gen:
-        if tag in ("wire", "label", "global_label", "hierarchical_label",
-                   "junction", "no_connect"):
-            continue
-        if tag == "sheet":
-            sheets.append((s, e))
-            continue
-        kept.append((s, e))
-
-    new_els = []
-    for s, e in sheets:
-        chunk = text[s:e]
-        crs, cre = root_span(chunk)
-        keep_children = []
-        for tag, cs, ce in scan_children(chunk, crs, cre - 1):
-            if tag == "pin":
-                continue
-            keep_children.append((cs, ce))
-        m = re.search(r'\(property\s+"Sheetname"\s+"((?:[^"\\]|\\.)*)"', chunk)
-        sname = m.group(1)
-        at = get_at(chunk)
-        msz = re.search(r"\(size\s+([-\d.]+)\s+([-\d.]+)\)", chunk)
-        sx, sy = at[0], at[1]
-        w, h = float(msz.group(1)), float(msz.group(2))
-        side = SHEET_PIN_SIDE[sname]
-        nets = sorted(n for n, sset in hier.items() if sname in sset)
-        # rebuild sheet chunk
-        first_c = keep_children[0][0]
-        parts = [chunk[:first_c]]
-        for cs, ce in keep_children:
-            parts.append(chunk[cs:ce])
-            parts.append("\n\t")
-        px = sx + w if side == "right" else sx
-        rot = 0 if side == "right" else 180
-        y0 = sy + 12.7
-        for i, net in enumerate(nets):
-            y = y0 + i * 6.35
-            parts.append(emit_sheet_pin(net, px, y, rot))
-            parts.append("\n\t")
-            # root-level stub + local label
-            d = 1 if side == "right" else -1
-            ex = px + d * STUB
-            new_els.append(emit_wire(px, y, ex, y))
-            new_els.append(emit_local_label(net, ex, y, 0 if d > 0 else 180))
-        sheet_out = "".join(parts).rstrip() + "\n\t)"
-        new_els.insert(0, sheet_out)  # sheets first, then wires/labels
-
-    parts = [text[:first_any]]
-    for s, e in kept:
-        parts.append(text[s:e])
-        parts.append("\n\t")
-    for el in new_els:
-        parts.append(el)
-        parts.append("\n\t")
-    out = "".join(parts).rstrip() + "\n)\n"
-    if not balanced(out):
-        raise SystemExit("top: generated file unbalanced")
-    with open(path, "w") as f:
-        f.write(out)
-
-
 if __name__ == "__main__":
-    import sys
-    bad = [a for a in sys.argv[1:] if a not in SHEETS]
-    if bad:
-        raise SystemExit(f"unknown sheet(s) {bad}; choose from {SHEETS}")
-    report, hier = generate(set(sys.argv[1:]) or None)
-    print("cross-sheet (hierarchical) nets:")
-    for n, s in sorted(hier.items()):
-        print(f"  {n:16s} {sorted(s)}")
-    print("\nper-sheet element counts:")
-    for name, c in report.items():
-        print(f"  {name:11s} wires={c['wire']:3d} global={c['glabel']:3d} "
-              f"hier={c['hlabel']:3d} local={c['label']:3d} nc={c['nc']:2d} "
-              f"pwr_flags={c['flag']}")
+    raise SystemExit(
+        "kicad_wire_script.py no longer writes the schematic: the sheets are maintained\n"
+        "in KiCad. This file is the intended-net table; check the schematic against it with\n"
+        "    python3 hardware/pcb/netlist_check.py")
