@@ -16,7 +16,7 @@ Constraints:
 KiCad files (`*.kicad_sch`, `*.kicad_pcb`, `*.kicad_pro`, `*.kicad_sym`, `*.kicad_mod`, library tables) are never edited as text. Change them with the Konnect MCP tools (PCB edits need the board open in KiCad), or hand the change to the user to make in KiCad. Lessons from this board:
 - Close the Schematic Editor before Konnect edits the schematic: its stale copy otherwise feeds the next Update PCB from Schematic and overwrites the edits when saved.
 - Konnect's schematic-to-PCB update skips custom fields such as LCSC and the parts excluded from the BOM (test points TP*, solder jumpers SJ*): use KiCad's own Update PCB from Schematic (F8) for those, then check with `kicad-cli pcb drc --schematic-parity`.
-- `kicad_wire_script.py` holds the intended-net table only; it no longer generates wiring.
+- `kicad_wire_script.py` holds the intended-net table only (it no longer generates wiring), and `kicad_place_script.py` is retired (it no longer moves parts).
 
 When making changes, always output:
 1. Summary of what changed and why
