@@ -52,6 +52,7 @@ HEADERS = [
     ("J10", "PROG", ["TX", "RX", "GND", "3V3", "BOOT", "EN"], "left", "above"),
 ]
 
+BRAND = "gh0stee.com"
 ID_BLOCK = (138.0, 126.3)  # left edge and first-line centre, mm (free board, checked 2026-12-06)
 
 TITLE_BLOCK = {"title": "WellD Well-Level Monitor", "rev": "A", "date": "2026-12-06",
@@ -70,6 +71,11 @@ def build(board):
         for it in items:
             board.Remove(it)
         board.Remove(g)
+    # The brand text was first placed by hand outside the group (2026-12-12):
+    # drop any loose copy so a re-run does not print it twice.
+    for d in list(board.GetDrawings()):
+        if d.GetClass() == "PCB_TEXT" and d.GetText() == BRAND and d.GetParentGroup() is None:
+            board.Remove(d)
 
     group = pcbnew.PCB_GROUP(board)
     group.SetName(GROUP)
@@ -150,7 +156,7 @@ def build(board):
          pcbnew.ToMM(holder.GetBottom()) + 1.55, th=0.18, hj="l")
 
     # Identification block in the free area left of the 1-Wire stage:
-    # name, revision and date (KiCad fills them from the title block), serial box.
+    # name, revision, brand and date (KiCad fills them from the title block), serial box.
     tb = board.GetTitleBlock()
     if not tb.GetTitle():
         tb.SetTitle(TITLE_BLOCK["title"])
@@ -160,6 +166,7 @@ def build(board):
     ix, iy = ID_BLOCK
     text("WellD", ix, iy, h=2.0, th=0.3, hj="l")
     text("rev ${REVISION}", ix + 9.0, iy + 0.4, th=0.18, hj="l")
+    text(BRAND, ix + 21.2, iy + 0.4, h=1.2, th=0.18)
     text("well-level monitor", ix, iy + 2.3, hj="l")
     text("${ISSUE_DATE}", ix, iy + 4.0, hj="l")
     sy = iy + 6.9

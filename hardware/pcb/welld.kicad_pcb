@@ -41818,6 +41818,17 @@
 			(justify right)
 		)
 	)
+	(gr_text "gh0stee.com"
+		(at 159.2 126.7 0)
+		(layer "F.SilkS")
+		(uuid "10ccff9c-6c23-4e0c-bd1d-1b8c61e72c35")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
 	(gr_text "WellD"
 		(at 138 126.3 0)
 		(layer "F.SilkS")

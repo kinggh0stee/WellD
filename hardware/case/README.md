@@ -38,7 +38,7 @@ A sealed, 3D-printed ASA enclosure for the WellD board (rev A, 115 × 116 mm). C
 - **Earth lug:** the pillar under H5 holds a captive M4 nut, so the earth ring lug bolts on from the top.
 - **The cell stays put:** three pads on the lid stop 1.5 mm above the top of the 18650 cell.
 - **Mounting:** four ears on the back plate. Each has a 5.5 mm screw hole (M5 / #10, wall or post) and a 14 × 4 mm slot for a stainless hose clamp around the well casing or a pipe. Mount the case with the glands facing down.
-- **Lid labels:** WellD, and the name of each opening above it (debossed).
+- **Lid labels:** WellD, gh0stee.com, and the name of each opening above it (debossed).
 
 ![Section through the cell: board on its standoffs, holder, lid pads](img/section.png)
 
