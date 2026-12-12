@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Branding (2026-12-12)
+- **gh0stee.com** on the board's top silkscreen, beside the name and revision in the ID block (`silk_field.py` draws it, so a re-run keeps it), and debossed on the case lid under "well-level monitor". Lid STL and the closed and exploded renders re-exported.
+
 ### Ordering (2026-12-11)
 - **The PCBWay BOM now includes the parts that ship loose with the boards** (lines SHIP1–SHIP5, Type `Loose`, "DO NOT ASSEMBLE"): the five DEGSON field plugs, the U.FL→SMA bulkhead pigtail, a 5 dBi 2.4 GHz antenna and the case's three M12 cable glands, all from LCSC's catalogue. `make_fab_outputs.py` keeps them out of its BOM/placement cross-check. Still bought separately: the 18650 cell and the case hardware LCSC does not carry (M16 glands, the USB split gland, breather vent, inserts, screws, seal cord).
 

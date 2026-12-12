@@ -241,6 +241,7 @@ module lid_text() {
     f = "Liberation Sans:style=Bold";
     translate([in_w / 2, in_h * 0.60]) text("WellD", size = 16, font = f, halign = "center", valign = "center");
     translate([in_w / 2, in_h * 0.60 - 15]) text("well-level monitor", size = 5, font = f, halign = "center", valign = "center");
+    translate([in_w / 2, in_h * 0.60 - 25]) text("gh0stee.com", size = 4.5, font = f, halign = "center", valign = "center");
     for (g = glands) translate([g[0], 7]) text(g[2], size = 3.6, font = f, halign = "center", valign = "center");
     translate([8, usb_gy]) text("USB", size = 4, font = f, halign = "left", valign = "center");
     translate([sma_x, in_h - 6]) text("ANTENNA", size = 3.6, font = f, halign = "center", valign = "center");

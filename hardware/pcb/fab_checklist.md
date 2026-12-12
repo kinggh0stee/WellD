@@ -27,7 +27,7 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 - [ ] Mounting holes agreed with the enclosure design (placed: H1/H2 bottom corners, H3 top-left, H4 right edge, all M3); TP13 (factory reset) reachable with the lid off
 - [x] Q8/Q10 collector tabs on ≈1 cm² of copper (F.Cu heat-spreader zones: 1.17 / 0.97 cm²); TP4056 EP: 4 vias between the paste windows into the In1 GND plane; pours under L1/L4: the outer-layer rule is superseded by the solid In1 plane on 4 layers (`placement_constraints.md`, Group A)
 - [x] DRC clean: 0 errors, 0 unconnected (2026-12-06). Only warnings: U6's outline over the top edge (intended, 2×). Every footprint matches its library (D1, D12, U7, Q8, Q10 and U6 refreshed in KiCad)
-- [x] Field silkscreen: terminal and header pinouts, battery polarity, Li-ion-only warning, ID block with serial box, every reference label shown (`silk_field.py`)
+- [x] Field silkscreen: terminal and header pinouts, battery polarity, Li-ion-only warning, ID block (name, revision, gh0stee.com, date) with serial box, every reference label shown (`silk_field.py`)
 
 ## 3. Order
 
