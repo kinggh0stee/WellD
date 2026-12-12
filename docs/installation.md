@@ -6,15 +6,15 @@ This guide takes an assembled WellD board (rev A, 115 × 116 mm) from the box to
 
 ## 1. What you need
 
-The PCBWay order is the assembled board only. Everything below is bought separately.
+The PCBWay order brings the assembled board plus the parts marked **(PCBWay)** below, shipped loose: they are lines SHIP1–SHIP5 of the BOM. Everything else is bought separately.
 
 | Item | Qty | What to buy | Notes |
 |------|-----|-------------|-------|
 | Battery | 1 | 18650 **Li-ion** cell, name brand (e.g. Samsung 35E, LG MJ1), unprotected, ≈65 mm long | **Never LiFePO4**: both chargers charge to 4.2 V. The board has its own protection (DW01A + 8205A); a longer "protected" cell may not fit the holder |
-| Field plugs, 3-pole | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441) | For J4, J5, J6, J7. Push-in spring terminals; keep the same brand as the headers |
-| Field plug, 2-pole | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440) | For J12 (solar) |
-| Antenna pigtail | 1 | U.FL (IPEX MHF1) to **SMA** female bulkhead, 1.13 mm cable, 100–150 mm | Check SMA vs RP-SMA: the pigtail and the antenna must match |
-| Antenna | 1 | 2.4 GHz, SMA male, 2–5 dBi | Outside the case, vertical, clear of the metal casing if possible |
+| Field plugs, 3-pole **(PCBWay)** | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441) | For J4, J5, J6, J7. Push-in spring terminals; keep the same brand as the headers |
+| Field plug, 2-pole **(PCBWay)** | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440) | For J12 (solar) |
+| Antenna pigtail **(PCBWay)** | 1 | U.FL (IPEX MHF1) to **SMA** female bulkhead, 1.13 mm cable, 100–150 mm (BAT WIRELESS BWIPX1-SMA-1.13L150, LCSC C784404) | Check SMA vs RP-SMA: the pigtail and the antenna must match |
+| Antenna **(PCBWay)** | 1 | 2.4 GHz, SMA male, 2–5 dBi (ZIISOR TX2400-JKS-20, 5 dBi, LCSC C54321736) | Outside the case, vertical, clear of the metal casing if possible |
 | Level transducer | 1 or 2 | Submersible 4–20 mA, **2-wire**, supply range including 12 V (9–36 V types are ideal), **vented cable** | Pick the range to cover the deepest water column you expect; you enter it in the firmware (section 8). Input 2 (J5) is read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (see the J5 wiring row below) |
 | Temperature probe | 1 | DS18B20 waterproof probe, 3-wire, 5 m cable | Hangs down the well beside the transducer (used for the water-density correction) |
 | Solar panel | 1 | **6 V** nominal, 3–6 W, open-circuit voltage **≤ 10 V** | A "12 V" panel (Voc ≈ 21 V) would destroy the input protection |

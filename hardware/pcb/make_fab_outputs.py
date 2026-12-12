@@ -119,7 +119,10 @@ def main():
     with open(bom, encoding="utf-8") as f:
         brow = list(csv.DictReader(f))
     in_bom = set()
+    loose = [r for r in brow if r["Type"] == "Loose"]
     for r in brow:
+        if r["Type"] == "Loose":
+            continue   # shipped with the boards, never placed
         in_bom.update(x for x in re.split(r"[,\s]+", r["Designator"].strip()) if x)
     fid = {r for r in placed if r.startswith("FID")}
     if placed - fid != in_bom:
@@ -144,7 +147,8 @@ def main():
     print("  welld-gerbers.zip  %d files" % len(zipfile.ZipFile(zpath).namelist()))
     print("  welld-pos.csv      %d placements %s (incl. %d fiducials)" % (
         len(prow), sides, len(fid)))
-    print("  pcbway_bom.csv     %d lines, %d parts" % (len(brow), len(in_bom)))
+    print("  pcbway_bom.csv     %d lines, %d parts + %d loose items (%d lines, not assembled)" % (
+        len(brow), len(in_bom), sum(int(r["Qty"]) for r in loose), len(loose)))
     print("  DRC: 0 errors, 0 unconnected; warnings %s" % (warns or "none"))
 
 

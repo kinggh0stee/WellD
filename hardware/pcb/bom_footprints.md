@@ -8,13 +8,22 @@
 
 ## Not on the board
 
+**Shipped loose with the PCBWay order** (2026-12-11): the BOM's `Loose` lines, designators SHIP1–SHIP5, marked "DO NOT ASSEMBLE - ship loose with the boards". Quantities are per board. Ask PCBWay to confirm at the quote stage that they buy and ship them; if they decline, the same LCSC numbers can be ordered from LCSC directly.
+
+| BOM line | Item | Qty | Part (LCSC) | Notes |
+|----------|------|-----|-------------|-------|
+| SHIP1 | Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers. Keep plug and header the same brand |
+| SHIP2 | Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (C7603440), push-in spring | Mates with J12 |
+| SHIP3 | Antenna pigtail | 1 | BAT WIRELESS BWIPX1-SMA-1.13L150 (C784404), IPEX Gen 1 (U.FL) → SMA, 15 cm | Plugs into U6's U.FL socket; the SMA end goes through the case's top wall. LCSC's listing does not state the SMA gender or bulkhead style: it must be an **SMA-female (jack) bulkhead with nut, standard polarity** — confirmed by PCBWay at the quote, or check on arrival |
+| SHIP4 | Antenna | 1 | ZIISOR TX2400-JKS-20 (C54321736), 2.4 GHz, 5 dBi, 195 mm | Must be **SMA-male, standard polarity** (not RP-SMA) to mate with SHIP3. Rated −30 °C; below that it still works, the rubber jacket only stiffens |
+| SHIP5 | Cable glands M12×1.5 | 3 | HIWA M12*1.5 (C128868), nylon, IP68 | The case's SPARE, PROBE and EARTH holes. The M16 glands are not in LCSC's catalogue |
+
+**Bought separately:**
+
 | Item | Qty | Part | Notes |
 |------|-----|------|-------|
-| Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers; not on the PCBWay BOM — order them separately (installation guide shopping list). Keep plug and header the same brand |
-| Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440), push-in spring | Mates with J12 |
-| 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up |
-| Antenna pigtail + antenna | 1 + 1 | U.FL (IPX) → SMA-jack bulkhead pigtail (≈100–150 mm, 1.13 mm cable) + 2.4 GHz SMA antenna | Plugs into U6's U.FL socket; the bulkhead goes through the case wall. Not needed if a board is built with the internal-antenna MINI-1 |
-| Enclosure | 1 | 3D-printed WellD case and its hardware | Print files, cable glands, the USB split gland, breather vent, inserts, screws and seal cord: `hardware/case/README.md` |
+| 18650 cell | 1 | generic quality 18650, ≈3–3.4 Ah | Charge current ≤ 0.58 A from USB or 0.5 A from solar (≈0.2C) — the interlock stops the two chargers adding up. Lithium cells cannot ship with the boards |
+| Enclosure | 1 | 3D-printed WellD case and the rest of its hardware | Print files, the M16 glands, the USB split gland, breather vent, inserts, screws and seal cord: `hardware/case/README.md` |
 
 ## Project library parts (`WellD.pretty`, `welld.kicad_sym`)
 
@@ -296,7 +305,7 @@ Every fitted line was checked for rating against its circuit, operating temperat
 
 ### PCBWay turnkey BOM
 
-`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. It comes to 67 lines and 155 parts (10 THT: J4–J7, J12, J10 and GDT1–GDT4), about $22.90 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06, after the cost-down below and the #25 surge parts).
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. The last five lines (Type `Loose`, SHIP1–SHIP5) are bought with the order and shipped loose, never placed — see *Not on the board*; `make_fab_outputs.py` leaves them out of its BOM/CPL cross-check. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. It comes to 67 lines and 155 parts (10 THT: J4–J7, J12, J10 and GDT1–GDT4), about $22.90 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06, after the cost-down below and the #25 surge parts).
 
 ### Cost-down for PCBWay (2026-12-05)
 

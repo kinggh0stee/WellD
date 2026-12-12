@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Ordering (2026-12-11)
+- **The PCBWay BOM now includes the parts that ship loose with the boards** (lines SHIP1–SHIP5, Type `Loose`, "DO NOT ASSEMBLE"): the five DEGSON field plugs, the U.FL→SMA bulkhead pigtail, a 5 dBi 2.4 GHz antenna and the case's three M12 cable glands, all from LCSC's catalogue. `make_fab_outputs.py` keeps them out of its BOM/placement cross-check. Still bought separately: the 18650 cell and the case hardware LCSC does not carry (M16 glands, the USB split gland, breather vent, inserts, screws, seal cord).
+
 ### Hardware (2026-12-11 — design change #27, pre-production review)
 - **Battery TVS D13 is now bidirectional: SMAJ5.0A → SMAJ5.0CA-TR** (ST, C123776, same footprint). D13 sits across the holder ahead of the reverse-polarity FET, so the unidirectional part was forward-biased by a cell inserted backwards and, through the protection FETs, shorted it. A reversed cell now draws about 30 mA and nothing else happens.
 - **D5 (reverse-polarity FET) and Q3 (boost input switch): AO3407A → AO3401A** (AOS, C15127, same SOT-23 pinout). Both are driven with only the cell voltage on the gate; the AO3401A is specified at −2.5 V (≤ 85 mΩ), the AO3407A only from −4.5 V with a threshold of up to −2.4 V. Q5, Q12 and Q14 stay AO3407A.

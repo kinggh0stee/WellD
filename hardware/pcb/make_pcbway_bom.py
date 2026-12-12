@@ -8,6 +8,9 @@ Usage:  python3 make_pcbway_bom.py [--kicad-cli PATH] [--db PATH]
    through the JLCPCB parts snapshot (Konnect's `download_jlcpcb_database`).
 3. A "generic" line (no LCSC field) takes the part chosen in GENERIC below.
 4. Parts LCSC does not carry come from OFF_LCSC (PCBWay global sourcing).
+5. LOOSE adds the parts that are bought with the order but not soldered (field
+   plugs, antenna parts, M12 glands): Type "Loose", designators SHIP1..n, a
+   "DO NOT ASSEMBLE - ship loose with the boards" note. They are per board.
 
 PCBWay prices and buys by manufacturer part number; the LCSC number is given
 as the distributor part number so they can source from LCSC directly.
@@ -76,6 +79,22 @@ OFF_LCSC = {
     ("18650 holder", "WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650"):
         ("MYOUNG", "BH-18650-B1BA002", "C2988620"),
 }
+
+# Bought with the order, not soldered: (designator, qty per board, LCSC, what it is for).
+# Everything else the case needs is not in LCSC's catalogue (M16 glands, the
+# M20 split gland, the breather vent, inserts, seal cord) or cannot ship with
+# the boards (the 18650 cell) - see hardware/case/README.md.
+LOOSE = [
+    ("SHIP1", 4, "C7603441", "Field plug, 3-pos, for J4-J7 (push onto the headers or ship loose)"),
+    ("SHIP2", 1, "C7603440", "Field plug, 2-pos, for J12 (push onto the header or ship loose)"),
+    ("SHIP3", 1, "C784404", "Antenna pigtail, IPEX (U.FL) to SMA, 15 cm: must be an SMA-female (jack) "
+                            "BULKHEAD with nut, standard polarity (not RP-SMA) - confirm with the seller"),
+    ("SHIP4", 1, "C54321736", "2.4 GHz antenna, 5 dBi, 195 mm: must be SMA-male standard polarity to mate "
+                              "with SHIP3 - confirm with the seller"),
+    ("SHIP5", 3, "C128868", "Cable gland M12x1.5, nylon IP68, for the case's SPARE / PROBE / EARTH holes "
+                            "(with lock nut)"),
+]
+LOOSE_NOTE = "DO NOT ASSEMBLE - ship loose with the boards. "
 
 THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_",
                 "WellD:GDT_")
@@ -174,6 +193,17 @@ def main():
                 r[9] = (r[9] + "; " if r[9] else "") + f"LCSC stock {stock} at snapshot time"
     rows.sort(key=lambda r: (r[7] != "SMD", r[0]))
 
+    for ref, qty, lcsc, what in LOOSE:
+        r = db.execute("select Manufacturer, MFR_Part, Description, Stock from components "
+                       "where LCSC=?", (lcsc,)).fetchone()
+        if not r:
+            sys.exit(f"loose part {ref}: {lcsc} not in the parts snapshot")
+        mfr, mpn, desc, stock = r
+        note = LOOSE_NOTE + what
+        if stock < qty * 10:
+            note += f"; LCSC stock {stock} at snapshot time"
+        rows.append([ref, qty, mfr, mpn, desc[:120], mpn, "-", "Loose", lcsc, note])
+
     cost = 0.0
     for r in rows:
         if r[8]:
@@ -186,8 +216,9 @@ def main():
         w.writerow([i] + r)
     with open(args.output, "w", encoding="utf-8", newline="") as f:
         f.write(buf.getvalue())
-    print(f"{args.output}: {len(rows)} lines, {sum(r[1] for r in rows)} parts "
-          f"({sum(r[1] for r in rows if r[7] == 'THT')} THT)")
+    print(f"{args.output}: {len(rows)} lines, {sum(r[1] for r in rows if r[7] != 'Loose')} parts "
+          f"({sum(r[1] for r in rows if r[7] == 'THT')} THT) + "
+          f"{sum(r[1] for r in rows if r[7] == 'Loose')} loose")
 
 
 if __name__ == "__main__":
