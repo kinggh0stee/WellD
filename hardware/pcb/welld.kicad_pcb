@@ -2751,7 +2751,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 0 2.6 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -2786,7 +2786,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3597,7 +3597,7 @@
 				)
 			)
 		)
-		(property "Value" "PTC 2.5A hold"
+		(property "Value" "PTC 1.5A hold"
 			(at 0 2.65 0)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -3644,7 +3644,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19078727"
+		(property "LCSC" "C78695"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3982,7 +3982,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C279936"
+		(property "LCSC" "C2889049"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6222,7 +6222,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "STPS1L40A"
 			(at 0 2.6 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -6257,7 +6257,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C165940"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -7945,7 +7945,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C320526"
+		(property "LCSC" "C132953"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -11940,7 +11940,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "STPS1L40A"
 			(at 0 2.6 180)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -11975,7 +11975,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C165940"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -14604,7 +14604,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160225"
+		(property "LCSC" "C3584780"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -17237,7 +17237,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 0 2.6 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -17272,7 +17272,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22094,7 +22094,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C320526"
+		(property "LCSC" "C132953"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22399,7 +22399,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8326"
+		(property "LCSC" "C21488"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -27464,7 +27464,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C279936"
+		(property "LCSC" "C2889049"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -27846,7 +27846,7 @@
 				)
 			)
 		)
-		(property "Value" "8205A"
+		(property "Value" "AO8810"
 			(at 0 2.45 90)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -27893,7 +27893,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5148694"
+		(property "LCSC" "C21426"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29135,7 +29135,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 0 2.6 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -29170,7 +29170,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29428,7 +29428,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 0 2.6 180)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -29463,7 +29463,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -30690,7 +30690,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -33812,7 +33812,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -35142,7 +35142,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1002"
+		(property "LCSC" "C85833"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37511,7 +37511,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -38464,7 +38464,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8326"
+		(property "LCSC" "C21488"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -39169,7 +39169,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
