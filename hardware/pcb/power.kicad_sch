@@ -10784,7 +10784,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 181.61 226.06 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10827,7 +10827,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at 29.21 82.28 0)
 			(hide yes)
 			(show_name no)
@@ -12172,7 +12172,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C279936"
+		(property "LCSC" "C2889049"
 			(at -194.31 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12625,7 +12625,7 @@
 				)
 			)
 		)
-		(property "Value" "PTC 2.5A hold"
+		(property "Value" "PTC 1.5A hold"
 			(at 127 142.24 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12668,7 +12668,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19078727"
+		(property "LCSC" "C78695"
 			(at -43.18 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -13473,7 +13473,7 @@
 				)
 			)
 		)
-		(property "Value" "8205A"
+		(property "Value" "AO8810"
 			(at 339.09 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13516,7 +13516,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5148694"
+		(property "LCSC" "C21426"
 			(at 82.55 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -13583,7 +13583,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "STPS1L40A"
 			(at 68.58 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13626,7 +13626,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C165940"
 			(at -83.82 -34.29 0)
 			(hide yes)
 			(show_name no)
@@ -13675,7 +13675,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 67.31 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13718,7 +13718,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at -16.51 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -14674,7 +14674,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C279936"
+		(property "LCSC" "C2889049"
 			(at -59.69 -20.32 0)
 			(hide yes)
 			(show_name no)
@@ -15482,7 +15482,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "STPS1L40A"
 			(at 33.02 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15525,7 +15525,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C165940"
 			(at -238.76 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -16321,7 +16321,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C320526"
+		(property "LCSC" "C132953"
 			(at -16.51 13.97 0)
 			(hide yes)
 			(show_name no)
@@ -16742,7 +16742,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160225"
+		(property "LCSC" "C3584780"
 			(at -45.72 15.24 0)
 			(hide yes)
 			(show_name no)
@@ -17343,7 +17343,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C320526"
+		(property "LCSC" "C132953"
 			(at -30.48 15.24 0)
 			(hide yes)
 			(show_name no)

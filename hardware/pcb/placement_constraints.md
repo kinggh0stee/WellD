@@ -12,7 +12,7 @@ These components must land on a specific board edge:
 |-----------|------|-----|
 | J13 (USB-C) | Any short edge | Connector body extends off-board; case cutout is on this wall |
 | U6 (ESP32-C6-MINI-1) — antenna end | Any edge | The antenna end sits flush with (ideally overhangs) Edge.Cuts. The fitted MINI-1U uses an external antenna through its U.FL port; the position and the 15 mm keep-out in KiCad's footprint courtyard are kept so a MINI-1, with its antenna on the module, still fits |
-| J4, J5, J6, J7, J12 (DEGSON 15EDGRC-3.5 pluggable headers, `WellD:DEGSON_15EDGRC-3.5-0xP` footprints) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
+| J4, J5, J6, J7, J12 (Phoenix Contact MC 1,5 pluggable headers, `WellD:DEGSON_15EDGRC-3.5-0xP` footprints) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
 | BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`, MYOUNG BH-18650-B1BA002, pads 79.38 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
 | J10 (programming header) | Any edge or interior — but keep accessible | Pogo-pin fixture needs vertical clearance; keep clear of large caps |
 
@@ -25,7 +25,7 @@ These components must land on a specific board edge:
 ### Group A — MT3608B boost hot loop
 `Q3 → L1 → U8 SW → D15 → C20/C22` — the SW→D15→C20/C22 loop must be tight.
 - L1 within **3mm** of U8 SW pin
-- D15 (SS34 rectifier) within **3mm** of U8 SW pin; C20/C22 within **3mm** of D15 cathode
+- D15 (MBRA340T3G rectifier) within **3mm** of U8 SW pin; C20/C22 within **3mm** of D15 cathode
 - U8 pin 6 is NC (MT3608B datasheet); its unfitted cap C43 was removed 2026-12-06
 - C19 within **2mm** of U8 IN pin
 - Q3/Q4/R29 (VLOOP disconnect) upstream of L1 — not timing-critical, keep within ~10mm
@@ -74,7 +74,7 @@ These components must land on a specific board edge:
 ### Group E2 — Loop current limiters (design change #21, one per channel)
 `VLOOP → R52 → Q8 → J4 LOOP+` (CH2: `VLOOP_CH2 → R54 → Q10 → J5 LOOP+`), clamp Q9/Q11 and base resistor R53/R55 beside them.
 - **D18/D20 (SMAJ18A) within 3 mm of R70/R72** (the inner side of the LOOP+ surge resistor), short fat return to GND
-- **D17/D19 (SS34 steering) with short, ≥ 0.5 mm traces** — surge current flows LOOP+ → D17 → VLOOP → D11 (CH1) and LOOP+ → D19 → VLOOP_CH2 → **SJ2** → VLOOP → D11 (CH2, ≈45 A at 2 kV): place SJ2 next to D19 and D11, keep the whole path short and ≥ 0.5 mm, and D11 close to where they meet VLOOP
+- **D17/D19 (MBRA340T3G steering) with short, ≥ 0.5 mm traces** — surge current flows LOOP+ → D17 → VLOOP → D11 (CH1) and LOOP+ → D19 → VLOOP_CH2 → **SJ2** → VLOOP → D11 (CH2, ≈45 A at 2 kV): place SJ2 next to D19 and D11, keep the whole path short and ≥ 0.5 mm, and D11 close to where they meet VLOOP
 - Q9/Q11 next to R52/R54 (it senses their drop; no other current in that trace)
 - **Q8/Q10 (BCP53, SOT-223) collector tab on ≥ 1 cm² of LOOP_PWR copper** — up to ≈0.55 W into a dead short while VLOOP is on (see the thermal table)
 
