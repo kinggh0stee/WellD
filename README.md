@@ -22,12 +22,12 @@ The current design is a purpose-built custom PCB: 115 × 116 mm, 4 layers, ENIG,
 
 | IC | Role |
 |----|------|
-| ESP32-C6-MINI-1U-H4 | MCU + Zigbee radio (U.FL antenna port → external antenna on the case) |
+| ESP32-C6-MINI-1U-H4 | MCU + Zigbee radio (W.FL / MHF3 antenna port → external antenna on the case) |
 | ADS1115 (0x48) | 16-bit I²C ADC — shunt voltage (AIN0) + battery divider (AIN2, the fallback battery reading) |
 | MAX17048 (0x36) | Fuel gauge — cell voltage (±7.5 mV) and ModelGauge state of charge over I²C, no sense resistor, ≈4 µA in hibernate. The firmware's primary battery source (EP2 voltage, EP8 state of charge); the AIN2 divider takes over when it has no valid reading |
 | RT9080-33GJ5 | 3.3 V LDO in TSOT-23-5 (2 µA Iq, 600 mA, ≈0.5 Ω in dropout) — sized for the module's ≈305 mA full-power 802.15.4 TX peak, which the earlier HT7333-A (250 mA) could not supply. In dropout (a low cell during TX) the rail follows the battery minus ≈0.16 V; the ESP32-C6 runs down to 3.0 V |
 | MT3608B | 16 V **asynchronous** boost for the 4–20 mA loop supply (VLOOP, GPIO5-gated; 12 V until design change #21). Each loop channel is fed through a ≈26–36 mA current limiter (Q8–Q11). D15 (SS34 Schottky) rectifies the switch node; a Q3/Q4 load-disconnect switch in series with L1 blocks the permanent VBAT leak to the loop terminals during deep sleep |
-| CN3791 | 1S MPPT solar buck charge **controller** (external AO3407A P-FET stage; 500 mA charge current, fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM2903 charge-temperature window clamps charging below ≈+2 °C and above ≈+44 °C — zero battery draw at night |
+| CN3791 | 1S MPPT solar buck charge **controller** (external AO3407A P-FET stage; 500 mA charge current, fixed 4.2 V CV, MPPT ≈5.0 V for 6 V-nominal panels; panel Voc limited to **10 V** by the SMAJ10CA input TVS). A solar-powered LM2903 charge-temperature window clamps charging below ≈+4 °C (until it is back above ≈+7 °C) and above ≈+44 °C — zero battery draw at night |
 | TP4056 | USB-C linear charger, ≈580 mA (2026-07-19 1S conversion — replaced the IP2326 boost selection, which itself replaced the non-functional TP5100). Charges whenever VBUS is present **unless the solar charger is charging** — a hardware interlock (Q12/Q13) holds its CE low then, so the two chargers never add up; charge-temperature NTC window ≈ +8…+44 °C (computed) |
 | DW01A + 8205A | On-board 1S battery protection (supervisor U13 + HXY 8205A dual N-FET Q6 in the cell− path) — added 2026-07-19 with the generic-18650 carrier; a bare cell has no PCM |
 
@@ -81,7 +81,7 @@ The layout follows these thermal rules (full list in `hardware/pcb/placement_con
 
 ### RF / antenna
 
-The board uses the **ESP32-C6-MINI-1U-H4**: no RF trace or connector on the board — the module's own U.FL (IPX) socket takes a U.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna on the case wall, for range at a wellhead (metal casing, pits, distance). The module sits in the top-right corner, opposite the cable edge, and the board keeps Espressif's copper keep-out at that end, so the internal-antenna **ESP32-C6-MINI-1-H4** (same pads) still fits for a site that doesn't need the external antenna. Firmware is identical for both modules.
+The board uses the **ESP32-C6-MINI-1U-H4**: no RF trace or connector on the board — the module's own W.FL / MHF3 socket (third generation; a U.FL plug doesn't fit) takes a W.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna on the case wall, for range at a wellhead (metal casing, pits, distance). The module sits in the top-right corner, opposite the cable edge, and the board keeps Espressif's copper keep-out at that end, so the internal-antenna **ESP32-C6-MINI-1-H4** (same pads) still fits for a site that doesn't need the external antenna. Firmware is identical for both modules.
 
 ### Assembly notes (PCBWay)
 
@@ -96,7 +96,7 @@ Connector placement (115 × 116 mm, 4-layer board; every terminal's name and pin
 - **J4, J5, J6, J7, J12** — DEGSON 15EDGRC-3.5 THT pluggable headers (project footprint, Ø1.40 mm drill), wave-soldered. The mating DEGSON 15EDGKN-3.5 push-in plugs are not soldered: they are on the PCBWay BOM as ship-loose lines SHIP1/SHIP2 (see the installation guide's shopping list).
 - **J10** — 1.27 mm pitch THT vertical programming header (6-pin), wave-soldered.
 - **J8, J9** (expansion headers) — **DNF** (do not populate) on all production boards. Footprints are present on the PCB for future use; no components are installed.
-- **Antenna:** the U.FL → SMA bulkhead pigtail and the antenna are not on the BOM; the pigtail is clipped onto U6's U.FL socket by hand when the board goes into the case.
+- **Antenna:** the W.FL → SMA bulkhead pigtail and the antenna are not soldered (they ship loose, BOM lines SHIP3 and SHIP4); the pigtail is clipped onto U6's W.FL socket by hand when the board goes into the case.
 
 ### 4–20 mA loop
 
@@ -140,7 +140,7 @@ The case is in [`hardware/case/`](hardware/case/README.md): a sealed, 3D-printed
 What the board gives the case (mounting drawing [`docs/install/mounting.png`](docs/install/mounting.png)):
 
 - **Board:** 115 × 116 × 1.6 mm, all parts on top; tallest is the 18650 holder with its cell, ≈21 mm. Four M3 holes (H1 (4, 4), H2 (111, 4), H3 (4, 112), H4 (111, 64) mm from the bottom-left corner).
-- **Connectors:** the five pluggable terminals and the earth lug along the bottom edge; USB-C (J13) on the left edge, 102 mm up; the antenna's U.FL socket at (94.2, 110.4).
+- **Connectors:** the five pluggable terminals and the earth lug along the bottom edge; USB-C (J13) on the left edge, 102 mm up; the antenna's W.FL socket at (94.2, 110.4).
 - **No battery bay:** the single 18650 lives in the on-board holder (BT1); the lid has to clear it and let it be swapped.
 - **Reachable with the lid off:** TP13 / TP4 (factory reset), the RESET and BOOT buttons and the J10 PROG header in the top-right corner.
 

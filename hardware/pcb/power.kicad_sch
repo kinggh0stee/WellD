@@ -4848,7 +4848,7 @@
 		)
 		(uuid "ad441658-4c7b-43c3-94cb-19aacce78f53")
 	)
-	(text "SOLAR CHARGE TEMPERATURE WINDOW  (LM2903: charge only +2 to +44 °C)"
+	(text "SOLAR CHARGE TEMPERATURE WINDOW  (LM2903: charge only +4 to +44 °C)"
 		(exclude_from_sim no)
 		(at 226.06 20.32 0)
 		(effects
@@ -17739,7 +17739,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "82k"
 			(at 254 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)

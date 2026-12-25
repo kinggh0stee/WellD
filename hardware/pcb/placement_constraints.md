@@ -184,13 +184,13 @@ These components must land on a specific board edge:
 
 ## RF Layout Rules (U6)
 
-U6 is the **ESP32-C6-MINI-1U** (decision 2026-12-06): its U.FL socket feeds an external antenna through a bulkhead pigtail. The board carries no RF trace or connector, and the layout keeps the MINI-1's antenna rules so the internal-antenna module still fits.
+U6 is the **ESP32-C6-MINI-1U** (decision 2026-12-06): its W.FL / MHF3 socket feeds an external antenna through a bulkhead pigtail. The board carries no RF trace or connector, and the layout keeps the MINI-1's antenna rules so the internal-antenna module still fits.
 
 - Put the module at a board edge with the antenna end facing out — flush with Edge.Cuts or overhanging it (Espressif's preferred placement).
 - KiCad's `RF_Module:ESP32-C6-MINI-1` courtyard marks the 15 mm keep-out around the antenna; keep every other part out of it, and add a **rule area (no tracks, vias or pours, all layers)** over the antenna and that region — copper anywhere under or beside the antenna detunes it.
 - Solid GND under the module body (not under the antenna), stitched with vias around the module's GND pads.
 - The enclosure must be RF-transparent (plastic) over the antenna; keep the 18650 cell, the boost and the solar buck ≥ 15 mm away.
-- Leave hand access to the module's top surface so the U.FL plug can be fitted, and room in the case for the pigtail to reach the bulkhead without a tight bend. The keep-out stays empty.
+- Leave hand access to the module's top surface so the W.FL / MHF3 plug can be fitted, and room in the case for the pigtail to reach the bulkhead without a tight bend. The keep-out stays empty.
 
 ---
 

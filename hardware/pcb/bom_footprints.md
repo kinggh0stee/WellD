@@ -14,8 +14,8 @@
 |----------|------|-----|-------------|-------|
 | SHIP1 | Field plugs, 3-pos | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (C7603441), push-in spring | Mate with the J4–J7 DEGSON 15EDGRC headers. Keep plug and header the same brand |
 | SHIP2 | Field plug, 2-pos | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (C7603440), push-in spring | Mates with J12 |
-| SHIP3 | Antenna pigtail | 1 | BAT WIRELESS BWIPX1-SMA-1.13L150 (C784404), IPEX Gen 1 (U.FL) → SMA, 15 cm | Plugs into U6's U.FL socket; the SMA end goes through the case's top wall. LCSC's listing does not state the SMA gender or bulkhead style: it must be an **SMA-female (jack) bulkhead with nut, standard polarity** — confirmed by PCBWay at the quote, or check on arrival |
-| SHIP4 | Antenna | 1 | ZIISOR TX2400-JKS-20 (C54321736), 2.4 GHz, 5 dBi, 195 mm | Must be **SMA-male, standard polarity** (not RP-SMA) to mate with SHIP3. Rated −30 °C; below that it still works, the rubber jacket only stiffens |
+| SHIP3 | Antenna pigtail | 1 | kinghelm KH-IPEX3-SMA-RG081-150mm (C709347), IPEX Gen 3 (W.FL / MHF3) → SMA-female bulkhead, 0.81 mm cable, 150 ± 5 mm | Plugs into U6's socket, which is the **third-generation** size (Espressif datasheet section 10.2: Hirose W.FL, I-PEX MHF III, Amphenol AMMC); a U.FL / IPEX 1 plug doesn't fit it. The SMA end goes through the case's top wall. The maker's drawing gives a female shell with a female contact (standard polarity, not RP-SMA) and an 11 mm thread with washers and nut. It shows a D-flat without a dimension and the listing gives no temperature rating: check the flat against the case's 5.9 mm hole on arrival. 125 in stock (LCSC, 2026-12-25). Replaced BAT WIRELESS BWIPX1-SMA-1.13L150 (C784404, IPEX Gen 1) on 2026-12-25 |
+| SHIP4 | Antenna | 1 | ZIISOR TX2400-JKS-20 (C54321736), 2.4 GHz, 5 dBi, 195 mm | **SMA-male, standard polarity**: the datasheet gives SMA-J, internal thread with an inner pin, which mates with SHIP3. Accept no RP-SMA substitute. Rated −30 °C; below that it still works, the rubber jacket only stiffens |
 | SHIP5 | Cable glands M12×1.5 | 3 | HIWA M12*1.5 (C128868), nylon, IP68 | The case's SPARE, PROBE and EARTH holes. The M16 glands are not in LCSC's catalogue |
 
 **Bought separately:**
@@ -110,12 +110,12 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
 | U14 | LM2903 | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | LM2903DR2G (onsemi, −40…+105 °C) | C57474 | Solar cold-charge cutoff, powered from VSOLAR (zero draw at night) |
-| RT2 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +2 °C falling, release ≈ +4 °C |
-| R_NT1 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Cutoff temperature divider top (≈ NTC at +2 °C) |
-| R_NT2 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
-| R_NT3 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider (½·VSOLAR) |
+| RT2 | NTC 10k B3950 | `Resistor_SMD:R_0603_1608Metric` | SDNT1608X103F3950FTF (Sunlord) | C279936 | Thermally couple to the cell; trip ≈ +4.3 °C falling, release ≈ +7.2 °C |
+| R_NT1 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Cutoff temperature divider top |
+| R_NT2 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Reference divider top (0.45·VSOLAR) |
+| R_NT3 | 82k | `Resistor_SMD:R_0402_1005Metric` | 0402WGF8202TCE (UNI-ROYAL, 1 %, 100 ppm/°C) | generic → C4142 | Reference divider bottom: **sets the cold limit** (design change #28; was 100 k, which tripped at about 0 °C). 383,800 in stock (LCSC, 2026-12-25) |
 | R59 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | OUT1 pull-up to VSOLAR |
-| R63 | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈2 °C hysteresis |
+| R63 | 330k | `Resistor_SMD:R_0402_1005Metric` | — | generic | ≈3 °C hysteresis on the cold limit |
 | C39 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U14 supply bypass |
 | Q7 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Clamps the CN3791 MPPT pin when cold |
 | R66 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Hot-cutoff OUT2 pull-up to VSOLAR (#25) |
@@ -239,7 +239,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| U6 | ESP32-C6-MINI-1U-H4 | `RF_Module:ESP32-C6-MINI-1` | ESP32-C6-MINI-1U-H4 (Espressif) | C20627095 | U.FL socket for the external antenna (pigtail off-board); same pads as the MINI-1, footprint courtyard keeps the antenna keep-out. Internal-antenna option: ESP32-C6-MINI-1-H4 (C6553337) |
+| U6 | ESP32-C6-MINI-1U-H4 | `RF_Module:ESP32-C6-MINI-1` | ESP32-C6-MINI-1U-H4 (Espressif) | C20627095 | W.FL / MHF3 socket (third generation, not U.FL) for the external antenna (pigtail off-board); same pads as the MINI-1, footprint courtyard keeps the antenna keep-out. Internal-antenna option: ESP32-C6-MINI-1-H4 (C6553337) |
 | C13 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Module decoupling |
 | C15 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | Module bulk |
 | R15 | 10k | `Resistor_SMD:R_0402_1005Metric` | — | generic | EN pull-up |
@@ -305,7 +305,7 @@ Every fitted line was checked for rating against its circuit, operating temperat
 
 ### PCBWay turnkey BOM
 
-`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. The last five lines (Type `Loose`, SHIP1–SHIP5) are bought with the order and shipped loose, never placed — see *Not on the board*; `make_fab_outputs.py` leaves them out of its BOM/CPL cross-check. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. It comes to 67 lines and 155 parts (10 THT: J4–J7, J12, J10 and GDT1–GDT4), about $22.90 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06, after the cost-down below and the #25 surge parts).
+`pcbway_bom.csv` (generated, gitignored like the other `pcbway_*.csv` outputs) is the file to upload with a PCBWay turnkey order: one line per manufacturer part number with designators, quantity, manufacturer, MPN, package, SMD/THT and the LCSC number as the distributor part number. DNF parts are left out. The last five lines (Type `Loose`, SHIP1–SHIP5) are bought with the order and shipped loose, never placed — see *Not on the board*; `make_fab_outputs.py` leaves them out of its BOM/CPL cross-check. Regenerate it after any schematic change with `python3 make_pcbway_bom.py`. The script reads the schematic through kicad-cli and resolves MPNs from the JLCPCB parts snapshot (Konnect `download_jlcpcb_database`). The "generic" resistors and capacitors above are pinned there to specific parts: Samsung MLCCs, UNI-ROYAL 1 % thick film and a Yageo 1.91 M. Their voltage ratings cover the worst-case rail, so the 100 nF line is 50 V and C22 on VLOOP is a 50 V Murata part. D4/D7 are yellow-green 570 nm LEDs, because a true-green LED (Vf ≈ 2.9 V) barely lights from +3V3 through 1 kΩ. It comes to 75 lines: 70 for the 155 placed parts (10 THT: J4–J7, J12, J10 and GDT1–GDT4) and 5 loose, about $22.90 of LCSC-priced parts per board including BT1, before PCBWay's margin (2026-12-06, after the cost-down below and the #25 surge parts).
 
 ### Cost-down for PCBWay (2026-12-05)
 

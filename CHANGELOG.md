@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-25 — design change #28, order fixes)
+- **Solar charging stops above freezing: R_NT3 100 k → 82 k** (UNI-ROYAL 0402WGF8202TCE, C4142, same 0402 footprint). The docs gave a +2 °C cold limit, but the calculation left out R63, which loads the thermistor while charging: the real limit was about 0 °C, and −1.4 °C at the tolerance limits, so the cell could be charged below freezing. Charging now stops at ≈+4.3 °C and restarts at ≈+7.2 °C (worst case +2.9…+5.8 / +5.9…+8.6 °C). The extra margin is for the thermistor, which reads the board beside the holder and warms faster than the cell. The hot limits are unchanged.
+- **Antenna pigtail that fits the module: SHIP3 C784404 → C709347** (kinghelm KH-IPEX3-SMA-RG081-150mm). The ESP32-C6-MINI-1U has a third-generation socket (W.FL / I-PEX MHF3, Espressif datasheet section 10.2); the cable on the list had a U.FL / IPEX 1 plug, which doesn't fit. The new cable's drawing gives an SMA-female bulkhead of standard polarity with an 11 mm thread, and the antenna's datasheet (SHIP4) an SMA-male plug that mates with it. The "U.FL" wording is corrected in the docs, the schematic and the symbol; the case README now puts the bulkhead's nut outside the wall, as the drawing shows.
+- **Rebuild the order package** (`make_fab_outputs.py`) before ordering: the one from 2026-12-12 has the old resistor and cable. The labels in `docs/install/` still say U.FL until `gen_install_images.py` is run again.
+
 ### Tooling (2026-12-12)
 - **Schematic checks in CI:** a new job runs KiCad 10.0.8 ERC (all severities), `netlist_check.py` and `footprint_check.py` on every push and pull request, in KiCad's Docker image, so a change that breaks a net, a footprint or ERC fails CI. CI used to check only the firmware and the converter.
 - **Wiring generator removed:** `kicad_wire_script.py` could still rewrite all five schematic files from its table, erasing every edit made in KiCad since, the readability work included. It now holds only the intended-net table that `netlist_check.py` checks against, and refuses to run; the check's result is unchanged (497 pins / 92 nets / 0 mismatches).

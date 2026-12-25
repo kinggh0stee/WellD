@@ -125,14 +125,14 @@ Print the base on its back and the lid on its outer face, as the STLs lie. The t
 1. **Inserts:** press the 12 inserts in with a soldering iron at about 240 °C, flush with the surface. Before setting the four board inserts, lay the board on the standoffs: the holes must line up without pushing.
 2. **Glands, vent, SMA:**
    - Fit each gland and the vent from outside, sealing washer outside and lock nut inside. Fit blanking plugs where no cable goes. The USB split gland goes on later, around its cable (step 5).
-   - The pigtail's SMA bulkhead goes through the top wall, its flat against the hole's flat, O-ring or washer outside, nut inside.
+   - The pigtail's SMA bulkhead goes through the top wall from the inside, its flat against the hole's flat: hex body inside, O-ring or washer and nut outside.
 3. **Earth nut:** drop the M4 nut into the hex pocket on top of the pillar under H5 *before* the board goes in.
 4. **Board:** 4 × M3 × 6 with washers.
 5. **USB cable:**
    - Plug the cable straight into J13 and lead it out through the hole in the left wall.
    - Build the split gland around the cable as its instructions show: body halves through the wall, lock nut inside, split seal insert around the cable, dome nut on. Leave the cable gently curved inside, not pulling on J13, and tighten the dome nut.
    - Keep the outer end capped. The case stays sealed either way; the cap only protects the plug. Without a cable, close the hole with an M20 blanking plug.
-6. **Antenna:** click the pigtail's U.FL plug onto the module's socket (straight down; never lever it). Screw the antenna onto the SMA outside.
+6. **Antenna:** click the pigtail's small W.FL (IPEX 3) plug onto the module's socket (straight down; never lever it). Screw the antenna onto the SMA outside.
 7. **Field cables:** through their glands, into the plugs (push-in), plugs onto the headers. Leave a little slack in the chamber, then tighten the glands.
 8. **Earth:** ring lug on H5 with the M4 × 10 and spring washer, into the captive nut.
 9. **Cell and desiccant:** fit the cell (+ at the left end of the holder). Zip-tie the silica-gel pack in the left column.
