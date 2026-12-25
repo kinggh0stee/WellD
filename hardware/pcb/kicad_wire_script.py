@@ -220,7 +220,7 @@ NETS = {
         # onsemi confirmed; SOT-89 BCX53 pinouts vary by vendor) with a 22R
         # sense resistor and
         # a PNP clamp (MMBT3906, SOT-23 1=B 2=E 3=C) limit LOOP+ to ~27-35 mA.
-        # D17/D19 (SS34) steer LOOP+ surges into VLOOP / VLOOP_CH2 (D19 sits
+        # D17/D19 (MBRA340T3G) steer LOOP+ surges into VLOOP / VLOOP_CH2 (D19 sits
         # after SJ2 so an open SJ2 still isolates J5); D18/D20 (SMAJ18A) clamp
         # each terminal now that D11 no longer sits on LOOP+.
         "VLOOP": ["R52.1", "Q9.2", "D17.1"],

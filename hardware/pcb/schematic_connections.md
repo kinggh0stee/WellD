@@ -39,6 +39,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | 27 | **Pre-production review (2026-12-11)** — three part/copper changes, no net change, no footprint change. **(1) D13 SMAJ5.0A → SMAJ5.0CA-TR (ST, C123776, bidirectional).** D13 sits directly across the holder (VBAT_RAW–GND), ahead of D5. With a cell inserted backwards a unidirectional part is forward-biased: BATT_N is then the positive terminal, the DW01A is reverse-fed through R_DW1 (its pins sit within a diode drop of BATT_N), the 8205A's discharge FET conducts through its body diode and its charge FET is turned on as a source follower (gate near BATT_N, source = GND pulled toward cell− by D13), so the cell is shorted through Q6 and D13 at several amps — D5 never sees it. A bidirectional part stands off 5 V both ways; the only reverse current left is ≈30 mA through R_DW1 (≈90 mW in a 0402 — a fault condition, remove the cell). The ST part is kept for its ≤ 20 µA leakage at 5 V. **(2) D5 and Q3 AO3407A → AO3401A (AOS, C15127, Basic)** — logic-level P-FET for the two battery-current switches driven with V_GS = −VBAT (see `bom_footprints.md`, alternatives table). Q5, Q12, Q14 unchanged. **(3) J6/J7 terminal → GDT3/GDT4 traces 0.5 → 1.0 mm**, as on J4/J5 (the section that carries the tube's surge current before the series resistors). **Electrical gate:** (1) n/a; (2) no net change (netlist identical apart from the three values); (3) AO3401A 30 V V_DS / ±12 V V_GS vs VBAT ≤ 4.2 V and D13's ≤ 9.2 V clamp; SMAJ5.0CA 5 V standoff vs 4.2 V; (4) n/a; (5) n/a. **Also recorded:** the sleep budget gains the reverse leakage of the two solar-stage Schottkys that sit at VBAT in the dark (D21 to GND, D16 through Q14's body diode) — see the solar section and `fab_checklist.md` check 5 |
 | 28 | **Solar cold limit R_NT3 100 k → 82 k (2026-12-25)** — value change only (same 0402 footprint, UNI-ROYAL 0402WGF8202TCE, C4142, 1 %). Solar charging now stops at **+4.3 °C** falling and restarts at **+7.2 °C** rising (worst case +2.9…+5.8 / +5.9…+8.6 °C); the hot limits don't move. **Also:** the loose antenna pigtail SHIP3 becomes an IPEX 3 (W.FL / MHF3) → SMA-female bulkhead cable (kinghelm KH-IPEX3-SMA-RG081-150mm, C709347); the module's socket is third generation, so the U.FL / IPEX 1 cable on the list could not be plugged in. **Electrical gate:** (1) n/a; (2) no net change (netlist identical apart from the one value); (3) NTC_REF moves from 0.50 to 0.45·VSOLAR, further inside the LM2903's common-mode range; (4)/(5) n/a. | With 100 k the documented +2 °C was wrong: R63 loads RT2 while charging, which put the real trip at about 0 °C (−1.4 °C at the tolerance limits), so a cell could be charged below freezing and permanently damaged. |
 | 29 | **EARTH bus 1.5 → 3 mm (2026-12-25)** — copper width only, on the B.Cu track that joins the four GDT centre pins to H5; no part, net or footprint change. The layout rule asked for ≥ 2 mm and the board had 1.5 mm; 3 mm is the widest that passes DRC without moving parts. Rough fusing estimate for a 20 µs surge: ≈3.4 → ≈7 kA (the tubes are rated 10 kA). `placement_constraints.md` now also describes the as-laid-out positions of C23, C24, C37, D8, D14 and C21, which were reviewed and left where they are. **Electrical gate:** (1)–(5) n/a, no schematic change |
+| 30 | **Part quality review (2026-12-25)** — part and value changes only; no net, footprint or copper change. The first boards are a small, long-life run, so the cost-downs that gave up quality are undone and three parts LCSC had run out of are replaced. D16/D21 SS34 → **STPS1L40A** (ST, low leakage); D6/D15/D17/D19 SS34 → **MBRA340T3G** (onsemi); Q6 8205A → **AO8810** (AOS); F2 2.5 A → **1.5 A hold** (Bourns MF-MSMF150/24X-2); D8/D14 → ST; Q9/Q11 → onsemi; RT1/RT2 → Nanjing Shiheng; FB1, the 10 µF 0805s and C8 → Murata; D4/D7 → Lite-On; J4–J7/J12 and their plugs → Phoenix Contact. Full table and the parts kept: `bom_footprints.md`, *Quality review*. **Electrical gate:** (1) companion parts unchanged; (2) no net change; (3) MBRA340T3G and STPS1L40A 40 V vs 16.7 V VLOOP and the 17 V solar clamp ✓, STPS1L40A 1 A vs the 0.5 A solar charge ✓, AO8810 20 V V_DS and ±8 V V_GS vs ≤ 4.2 V ✓, F2 24 V vs 5 V and 1.00 A hold at 60 °C vs 0.58 A ✓; (4)/(5) n/a. | D16 and D21 stay two different parts from D17/D19 on purpose: the first pair needs low leakage, the second a 3 A die, so that ≈45 A of surge doesn't lift LOOP+ far above VLOOP. |
 
 ---
 
@@ -159,7 +160,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | D13 | pin 2 | Bidirectional SMAJ5.0CA across the cell (#27) |
 | D8, D14 | pin 2 | Bidirectional SMAJ10CA on the solar input |
 | Q2 | S | AO3400A source |
-| Q6 8205A | S2 (6,7) | Protection pair system-GND (P−) side |
+| Q6 AO8810 | S2 (6,7) | Protection pair system-GND (P−) side |
 | R58 | pin 2 | DW01A CS sense return |
 | R60 | pin 2 | CN3791 COM compensation network low side |
 | RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM2903 cutoff — no longer on a charger TEMP pin) |
@@ -250,9 +251,9 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | D5 AO3401A | G (gate) | → R31 pin 1 (R31 pin 2 → GND) |
 | TP11 | pad | Before D5 |
 
-### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 8205A — new 2026-07-19)
+### Battery carrier + 1S protection (BT1 / U13 DW01A / Q6 AO8810 — new 2026-07-19)
 
-A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pair sits in the cell− path: `BT1 − (BATT_N) → Q6 S1 → [FET1] → DW_D (D1+D2 tied) → [FET2] → Q6 S2 → GND (P−)`. The DW01A is referenced to the cell (GND pin on BATT_N) and cuts the appropriate FET on over-discharge (≈2.40 V), over-charge (≈4.30 V), or over-current (CS threshold across the FET pair).
+A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pair sits in the cell− path: `BT1 − (BATT_N) → Q6 S1 → [FET1] → DW_D (D1+D2 tied) → [FET2] → Q6 S2 → GND (P−)`. The DW01A is referenced to the cell (GND pin on BATT_N) and cuts the appropriate FET on over-discharge (≈2.50 V), over-charge (≈4.30 V), or over-current (CS threshold across the FET pair).
 
 | Component | Pin | Connection |
 |-----------|-----|------------|
@@ -263,11 +264,11 @@ A generic bare 18650 has no PCM, so the standard TP4056-ecosystem protection pai
 | U13 DW01A | TD (4) | **NC** (test/delay pin — floats in every reference design) |
 | U13 DW01A | VCC (5) | DW_VCC ← R_DW1 (100 Ω) ← VBAT_RAW; C38 (100 nF) to BATT_N |
 | U13 DW01A | GND (6) | BATT_N (cell−) |
-| Q6 8205A | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
-| Q6 8205A | S2 (6,7) / G2 (5) | GND / DW_OC |
-| Q6 8205A | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
+| Q6 AO8810 | S1 (2,3) / G1 (4) | BATT_N / DW_OD |
+| Q6 AO8810 | S2 (6,7) / G2 (5) | GND / DW_OC |
+| Q6 AO8810 | D (1,8) | DW_D — drains are **internally common** (✅ verified); both pins tied on the PCB too |
 
-✅ **Verified 2026-07-19 (blocker #11a/b)**: DW01A pin map (OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6) and thresholds (over-discharge 2.40 V / release 3.0 V; over-charge 4.30 V / release 4.1 V) confirmed against datasheet sources; the 100 Ω/100 nF/1 kΩ network is the documented typical application. FS8205A pin map **corrected** to the real TSSOP-8 layout (D=1&8 internally common, S1=2&3, G1=4, G2=5, S2=6&7; 20 V, ±12 V VGS, ~6 A). The chargers and load all sit on the **system** side (VBAT/GND), so protection trips isolate the cell, exactly as on the pack PCM this replaces.
+✅ **Verified 2026-07-19 (blocker #11a/b)**: DW01A pin map (OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6) and thresholds (over-discharge 2.40 V / release 3.0 V; over-charge 4.30 V / release 4.1 V) confirmed against datasheet sources; the 100 Ω/100 nF/1 kΩ network is the documented typical application. FS8205A pin map **corrected** to the real TSSOP-8 layout (D=1&8 internally common, S1=2&3, G1=4, G2=5, S2=6&7; 20 V, ±12 V VGS, ~6 A). The chargers and load all sit on the **system** side (VBAT/GND), so protection trips isolate the cell, exactly as on the pack PCM this replaces. **Fitted parts since #30:** U13 is PUOLOP's DW01A (over-discharge 2.50 V / release 2.90 V, over-charge 4.30 V / 4.10 V, over-current 150 mV) and Q6 is AOS's AO8810 (20 V, ±8 V V_GS, 7 A, same pin map).
 
 ### VLOOP (16 V boost — corrected topology; 12 V until design change #21)
 
@@ -285,8 +286,8 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | L1 | pin 2 | VLOOP_SW | Switch node |
 | U8 MT3608B | SW | VLOOP_SW | Internal low-side switch |
 | U8 MT3608B | pin 6 | — (no-connect) | NC per the MT3608B datasheet; the unfitted C43 was removed 2026-12-06 |
-| D15 SS34 | anode | VLOOP_SW | Boost rectifier |
-| D15 SS34 | cathode | VLOOP | |
+| D15 MBRA340T3G | anode | VLOOP_SW | Boost rectifier |
+| D15 MBRA340T3G | cathode | VLOOP | |
 | C20 (22µF 25V), C22 (10µF 25V) | pin 1 | VLOOP | Output filter (25 V ≥ 1.2 × 16.7 V) |
 | R23 (1.91M) | pin 1 | VLOOP | FB divider high side; pin 2 → MT_FB |
 | R24 (**75k**) | pin 1 | MT_FB | pin 2 → GND. VOUT = 0.6 × (1 + 1910/75) = **15.88 V** (#21; was 100 k → 12.06 V) |
@@ -313,8 +314,8 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 |-----------|-----|------|
 | J12 | SOLAR+ | Panel input (max Voc **10 V** with SMAJ10CA — 6 V-nominal panels) |
 | D14 SMAJ10CA | terminal 1 | First TVS at terminal (other terminal GND) |
-| D6 SS34 | anode | VSOLAR_IN — backfeed block |
-| D6 SS34 | cathode | VSOLAR (CN3791 VIN node) |
+| D6 MBRA340T3G | anode | VSOLAR_IN — backfeed block |
+| D6 MBRA340T3G | cathode | VSOLAR (CN3791 VIN node) |
 | D8 SMAJ10CA | terminal 1 | Second-stage TVS at CN3791 VIN (other terminal GND) |
 | U7 CN3791 | VCC (9) | Supply input (✅ 4.5–28 V verified; abs max 30 V) |
 | Q14 AO3407A | S (source) | Buck high-side P-FET input (external stage back — CN3791 is a controller) |
@@ -361,11 +362,11 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 
 ### Solar charge-temperature window (U14 LM2903 — cold cutoff 2026-07-19 #10f, hot cutoff 2026-12-06 #25)
 
-The CN3791 has no TEMP pin, so cold-charge protection is discrete. **Powered from VSOLAR**: at night the whole circuit is dead (D6 blocks the battery; D16 blocks the FET-body back-feed), so the circuit itself draws nothing in sleep (what remains is the reverse leakage of the two SS34s that hold off the cell voltage, D16 and the freewheel diode D21: a few µA each at 25 °C, roughly doubling every 10 °C — see `fab_checklist.md` check 5); in daylight its ~1 mA is free panel power. Both dividers are ratiometric to VSOLAR, so the temperature threshold is independent of panel voltage (valid for VSOLAR ≳ 3 V — below the CN3791's own 4.5 V UVLO anyway).
+The CN3791 has no TEMP pin, so cold-charge protection is discrete. **Powered from VSOLAR**: at night the whole circuit is dead (D6 blocks the battery; D16 blocks the FET-body back-feed), so the circuit itself draws nothing in sleep (what remains is the reverse leakage of the two Schottkys that hold off the cell voltage, D16 and the freewheel diode D21: low-leakage STPS1L40A since #30, at most a few µA each at 25 °C, roughly doubling every 10 °C — see `fab_checklist.md` check 5); in daylight its ~1 mA is free panel power. Both dividers are ratiometric to VSOLAR, so the temperature threshold is independent of panel voltage (valid for VSOLAR ≳ 3 V — below the CN3791's own 4.5 V UVLO anyway).
 
 Operation: cold → RT2 resistance rises → NTC_T > NTC_REF → OUT1 releases (pulled up by R59) → **Q7 clamps the MPPT pin low** → the CN3791 sees a "collapsed panel" and backs the duty cycle to zero — charging stops. Warm → OUT1 sinks low → Q7 off → normal MPPT operation. R63 gives ≈3 °C of hysteresis.
 
-Cold limits (#28): NTC_REF = 82/(100 + 82) = 0.451·VSOLAR. While charging, OUT1 is low, so R63 sits **in parallel with RT2**: trip when RT2 ∥ 330 k = 24.6 kΩ → RT2 = 26.6 kΩ ≈ **+4.3 °C falling**. While clamped, OUT1 is high and R63 + R59 sit in parallel with R_NT1: release at RT2 = 23.0 kΩ ≈ **+7.2 °C rising**. (From Sunlord's R–T table for the 0402 version of RT2, same 10 k / B3950; the plain B equation gives +4.5 / +7.4 °C.) Worst case with every part at its limit at once (resistors 1 % + 100 ppm/°C over 25 °C, RT2 1 % and B 1 %, comparator offset 15 mV at 5 V): trip **+2.9…+5.8 °C**, release **+5.9…+8.6 °C**.
+Cold limits (#28): NTC_REF = 82/(100 + 82) = 0.451·VSOLAR. While charging, OUT1 is low, so R63 sits **in parallel with RT2**: trip when RT2 ∥ 330 k = 24.6 kΩ → RT2 = 26.6 kΩ ≈ **+4.2 °C falling**. While clamped, OUT1 is high and R63 + R59 sit in parallel with R_NT1: release at RT2 = 23.0 kΩ ≈ **+7.1 °C rising**. (From Nanjing Shiheng's R–T table for the fitted CMFA103F3950; the plain B equation gives +4.5 / +7.4 °C.) Worst case with every part at its limit at once (resistors 1 % + 100 ppm/°C over 25 °C, RT2 1 % and B 1 %, comparator offset 15 mV at 5 V): trip **+2.9…+5.8 °C**, release **+5.9…+8.6 °C**.
 
 Why 82 k: Li-ion cells may be charged down to 0 °C *at the cell* (Samsung 35E datasheet), but RT2 reads the board beside the holder, which warms faster than the cell on a sunny morning, so the limit needs margin. Neighbouring values, trip / release: 100 k +0.1 / +3.3 °C (worst case −1.4 °C, below freezing), 91 k +2.1 / +5.1 °C (worst case +0.6 °C, no room for the cell's lag), 75 k +6.2 / +9.0 °C (safe, but gives up more winter charging for margin that isn't needed).
 
@@ -406,7 +407,7 @@ Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no p
 | U11 USBLC6-2SC6 | VBUS | ESD clamp on VUSB_IN |
 | C44 (100nF) | pin 1 | On U11's VBUS pin, as ST DS4260 fig. 17 shows (the next VUSB_IN-side capacitor is behind F2) |
 | U11 | IO1 (1/6) / IO2 (3/4) | J13 D− → IO1 (pin 1); IO1' (pin 6) → **ESP32 GPIO12 (USB D−)**. J13 D+ → IO2 (pin 3); IO2' (pin 4) → **ESP32 GPIO13 (USB D+)**. USB-C now carries data (console/programming), not just power |
-| F2 polyfuse (2.5 A hold) | pin 1 / pin 2 | VUSB_IN → VUSB (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
+| F2 polyfuse (1.5 A hold, 3 A trip) | pin 1 / pin 2 | VUSB_IN → VUSB (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
 | C27 (4.7µF) | pin 1 | VUSB after F2 |
 | U12 TP4056 | VCC (4) | VUSB; C28 (10µF) pin 1 at pin |
 | R57 (10k) | pin 1 | VUSB → USB_CE pull-up (TP4056 CE; Q13 pulls it low while solar charges — #24) |
@@ -535,7 +536,7 @@ CH2 identical: `J5 SIG → GDT2 → R73 10 Ω → D10 → R4 (‖ C35) → R5 1 
 | Q9 / Q11 | B (1) | LIM_E_CH1 / LIM_E_CH2 | Clamp base at the bottom of the sense resistor |
 | Q9 / Q11 | C (3) | LIM_B_CH1 / LIM_B_CH2 | Steals the pass base drive when limiting |
 | R53 / R55 (15 kΩ 0402) | 1 / 2 | LIM_B_CH1 (LIM_B_CH2) / GND | Base drive |
-| D17 / D19 SS34 | K (1) | VLOOP / VLOOP_CH2 | Surge steering: LOOP+ above the limiter input bypasses the limiter into D11/C20 — PNP E–B reverse stays ≤ ≈1 V. D19 sits after SJ2 so an open SJ2 does not tie J5 to VLOOP |
+| D17 / D19 MBRA340T3G | K (1) | VLOOP / VLOOP_CH2 | Surge steering: LOOP+ above the limiter input bypasses the limiter into D11/C20 — PNP E–B reverse stays ≤ ≈1 V. D19 sits after SJ2 so an open SJ2 does not tie J5 to VLOOP |
 | D17 / D19 | A (2) | LOOP_PWR_CH1 / LOOP_PWR_CH2 | |
 | D18 / D20 SMAJ18A | K (1) | LOOP_PWR_CH1 / LOOP_PWR_CH2 | Terminal clamp: negatives forward-clamped at ≈−1 V, positives at ≥ 20 V |
 | D18 / D20 | A (2) | GND | |
@@ -681,7 +682,7 @@ Wiring above uses **pin names**; footprints connect by pin **number**. `footprin
 | welld:CN3791 (U7) | VG=1, GND=2, /CHRG=3, /DONE=4, COM=5, MPPT=6, BAT=7, CSP=8, VCC=9, DRV=10 | Consonance datasheet + Soldered Electronics reference design |
 | welld:TP4056 (U12) | TEMP=1, PROG=2, GND=3, VCC=4, BAT=5, /STDBY=6, /CHRG=7, CE=8, EPAD=9 | NanJing Top Power datasheet REV 2.4 |
 | welld:DW01A (U13) | OD=1, CS=2, OC=3, TD=4, VCC=5, GND=6 | DW01A-G datasheet |
-| welld:FS8205A (Q6) | D=1 & 8 (common), S1=2 & 3, G1=4, G2=5, S2=6 & 7 (TSSOP-8) | Fortune FS8205A datasheet; the fitted HXY 8205A (C5148694) has the same pin order (its datasheet, 2026-12-01) |
+| welld:FS8205A (Q6) | D=1 & 8 (common), S1=2 & 3, G1=4, G2=5, S2=6 & 7 (TSSOP-8) | Fortune FS8205A datasheet; the fitted AOS AO8810 (C21426, #30) has the same pin order (its datasheet, rev 8) |
 | welld:LM393 (U14) | OUT1=1, IN1−=2, IN1+=3, GND=4, IN2+=5, IN2−=6, OUT2=7, VCC=8 | industry-standard dual comparator (onsemi LM2903DR2G) |
 | welld:AO3407 (D5, Q3, Q5, Q12, Q14) | G=1, S=2, D=3 | AOS AO3407A SOT-23 (Q5, Q12, Q14) and AOS AO3401A SOT-23 (D5, Q3 — same pinout, #27) |
 | welld:AO3400A (Q2, Q4, Q7, Q13) | G=1, S=2, D=3 | AOS AO3400A SOT-23 (replaced `Device:Q_NMOS`, whose pins are numbered D/G/S, 2026-11-28) |

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-25 — design change #30, part quality)
+- **Better parts for a small, long-life run.** Every line of the parts list was reviewed, and the cost-downs of 2026-12-05 that gave up quality are undone. Three parts also had to change because LCSC had none left (the 10 µF 0805 capacitors, the RT1/RT2 thermistors, the FB1 bead). All are drop-in: no net, footprint or copper change. Parts cost ≈$36.70 per board instead of ≈$29.40.
+  - **Less battery drain in the dark:** D16 and D21, which hold off the cell voltage, are low-leakage ST STPS1L40A (35 µA maximum at 40 V instead of 500 µA).
+  - **Battery path:** Q6 is an AOS AO8810 instead of an 8205A clone.
+  - **USB fuse:** F2 is a Bourns 1.5 A hold / 3 A trip part. The 2.5 A / 5 A one could not trip on a 3 A USB supply.
+  - **Field connectors:** J4–J7, J12 and their plugs are Phoenix Contact again. **DEGSON plugs from an earlier order belong with DEGSON headers;** don't mix the brands.
+  - **Also:** D6, D15, D17, D19 (onsemi MBRA340T3G), D8, D14 (ST), Q9, Q11 (onsemi), D4, D7 (Lite-On), C8 (Murata).
+- The reasons, the parts kept and the live stock of 2026-12-25 are in `bom_footprints.md`. **Rebuild the order package** (`make_fab_outputs.py`) before ordering.
+
 ### Hardware (2026-12-25 — design change #29)
 - **EARTH bus widened 1.5 → 3 mm.** The bottom-layer track that carries surge current from the four gas tubes to the M4 earth lug (H5) was narrower than the layout rule's 2 mm. 3 mm is the widest that passes DRC without moving parts, and roughly doubles the surge it can carry (≈3.4 → ≈7 kA for 20 µs, a rough estimate; the tubes are rated 10 kA). Width only: no part, net or schematic change. **Order files made before this date are out of date**; run `make_fab_outputs.py` again.
 - **Layout rules match the board:** the EARTH layer and spacing, and the distances of C23, C24, C37, D8, D14 and C21, were stricter in `placement_constraints.md` than the layout. No part moved; the reason is beside each rule.

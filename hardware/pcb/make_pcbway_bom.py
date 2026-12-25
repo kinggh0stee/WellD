@@ -29,21 +29,22 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (Value, Footprint) -> LCSC for parts the schematic leaves generic.
-# Chosen 2026-12-05 from the JLCPCB snapshot: Samsung MLCCs / UNI-ROYAL 1 %
-# thick film, Basic library where one exists. Voltage ratings cover the worst
+# Samsung / Murata / TDK / Taiyo Yuden MLCCs (CCTC where they make no equal) and
+# UNI-ROYAL 1 % thick film. Reviewed 2026-12-25 for a small, long-life run
+# (design change #30): name-brand parts, live LCSC stock. Voltage ratings cover the worst
 # rail the part sits on (100 nF: 50 V so the VSOLAR-side caps behind the
 # 17 V SMAJ10CA clamp are covered by the same line).
 GENERIC = {
     ("100nF", "Capacitor_SMD:C_0402_1005Metric"): "C307331",      # CL05B104KB54PNC 50 V X7R
-    ("1nF", "Capacitor_SMD:C_0402_1005Metric"): "C1523",          # 0402B102K500NT 50 V X7R
+    ("1nF", "Capacitor_SMD:C_0402_1005Metric"): "C77018",         # Murata GRM155R71H102KA01D 50 V X7R
     ("10nF", "Capacitor_SMD:C_0402_1005Metric"): "C15195",        # CL05B103KB5NNNC 50 V X7R
     ("220nF", "Capacitor_SMD:C_0402_1005Metric"): "C16772",       # CL05B224KO5NNNC 16 V X7R
     # 2026-12-06: every bulk MLCC is X7R (-55..+125 C) for an outdoor box in the sun.
     ("1uF", "Capacitor_SMD:C_0402_1005Metric"): "C53426846",      # CCTC TCC0402X7R105K250AT 25 V X7R
     ("4.7uF", "Capacitor_SMD:C_0805_2012Metric"): "C163186",      # Taiyo Yuden TMK212AB7475KG-T 25 V X7R
-    ("10uF", "Capacitor_SMD:C_0805_2012Metric"): "C3039694",      # Samsung CL21B106KAYQNNE 25 V X7R
+    ("10uF", "Capacitor_SMD:C_0805_2012Metric"): "C237493",       # Murata GRM21BZ71E106KE15L 25 V X7R
     # C28/C29 sit on VUSB / VBAT (5 V max).
-    ("10uF 25V", "Capacitor_SMD:C_0805_2012Metric"): "C3039694",  # Samsung CL21B106KAYQNNE 25 V X7R
+    ("10uF 25V", "Capacitor_SMD:C_0805_2012Metric"): "C237493",   # Murata GRM21BZ71E106KE15L 25 V X7R
     # C17 (VSOLAR, 17 V clamp) and C22 (16.7 V VLOOP): 1206 50 V keeps most of its
     # capacitance at 16 V bias. AEC-Q200 part.
     ("10uF 50V", "Capacitor_SMD:C_1206_3216Metric"): "C531431",   # TDK CGA5L1X7R1H106KT0Y0N 50 V X7R
@@ -69,10 +70,10 @@ GENERIC = {
     ("100R", "Resistor_SMD:R_0402_1005Metric"): "C25076",
     ("120R", "Resistor_SMD:R_0402_1005Metric"): "C25079",
     ("20R", "Resistor_SMD:R_0603_1608Metric"): "C22950",
-    # Yellow-green (570 nm, Vf ≈ 2 V): a true-green InGaN LED (Vf ≈ 2.9 V)
+    # Yellow-green (574 nm, Vf ≈ 2 V): a true-green InGaN LED (Vf ≈ 2.9 V)
     # would barely light from +3V3 through 1 kΩ.
-    ("Green", "LED_SMD:LED_0603_1608Metric"): "C965805",          # XINGLIGHT XL-1608SYGC-06
-    ("LED", "LED_SMD:LED_0603_1608Metric"): "C965805",
+    ("Green", "LED_SMD:LED_0603_1608Metric"): "C125098",          # Lite-On LTST-C191KGKT, -55..+85 C
+    ("LED", "LED_SMD:LED_0603_1608Metric"): "C125098",
 }
 
 # Parts LCSC does not stock: (Value, Footprint) -> (Manufacturer, MPN, note)
@@ -86,8 +87,10 @@ OFF_LCSC = {
 # M20 split gland, the breather vent, inserts, seal cord) or cannot ship with
 # the boards (the 18650 cell) - see hardware/case/README.md.
 LOOSE = [
-    ("SHIP1", 4, "C7603441", "Field plug, 3-pos, for J4-J7 (push onto the headers or ship loose)"),
-    ("SHIP2", 1, "C7603440", "Field plug, 2-pos, for J12 (push onto the header or ship loose)"),
+    ("SHIP1", 4, "C6656826", "Field plug, 3-pos, push-in spring (Phoenix FMC 1,5/3-ST-3,5), for J4-J7 "
+                             "(push onto the headers or ship loose)"),
+    ("SHIP2", 1, "C5489831", "Field plug, 2-pos, push-in spring (Phoenix FMC 1,5/2-ST-3,5), for J12 "
+                             "(push onto the header or ship loose)"),
     # U6's socket is the 3rd-generation size (W.FL / I-PEX MHF3); a U.FL / IPEX 1 plug does not fit it.
     ("SHIP3", 1, "C709347", "Antenna pigtail, IPEX 3 (W.FL / MHF3) to SMA-female BULKHEAD with nut, standard "
                             "polarity, 15 cm. No substitute with a U.FL / IPEX 1 or IPEX 4 plug or an RP-SMA end"),
@@ -97,6 +100,13 @@ LOOSE = [
                             "(with lock nut)"),
 ]
 LOOSE_NOTE = "DO NOT ASSEMBLE - ship loose with the boards. "
+
+# LCSC -> note for the buyer or assembler.
+PART_NOTES = {
+    # The project footprint is named after the DEGSON clone; its pin pitch and pin size are Phoenix's.
+    "C3580576": "Phoenix MC 1,5/3-G-3,5. Fits the footprint as drawn (3.5 mm pitch, 0.8 mm square pins)",
+    "C3584780": "Phoenix MC 1,5/2-G-3,5. Fits the footprint as drawn (3.5 mm pitch, 0.8 mm square pins)",
+}
 
 THT_PREFIXES = ("Battery:", "Connector_Phoenix_MC:", "Connector_PinHeader", "WellD:DEGSON_",
                 "WellD:GDT_")
@@ -191,6 +201,8 @@ def main():
         if r[8]:
             stock = db.execute("select Stock from components where LCSC=?", (r[8],)).fetchone()[0]
             r[9] = "; ".join(n for n in r[9].split("; ") if n and not n.startswith("LCSC stock"))
+            if r[8] in PART_NOTES:
+                r[9] = (r[9] + "; " if r[9] else "") + PART_NOTES[r[8]]
             if stock < r[1] * 10:
                 r[9] = (r[9] + "; " if r[9] else "") + f"LCSC stock {stock} at snapshot time"
     rows.sort(key=lambda r: (r[7] != "SMD", r[0]))

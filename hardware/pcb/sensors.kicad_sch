@@ -7256,7 +7256,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at -113.03 -6.35 0)
 			(hide yes)
 			(show_name no)
@@ -7693,7 +7693,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at 39.37 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -9795,7 +9795,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 106.68 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9838,7 +9838,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at -134.62 -1.27 0)
 			(hide yes)
 			(show_name no)
@@ -10626,7 +10626,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8326"
+		(property "LCSC" "C21488"
 			(at -97.79 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -10903,7 +10903,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at -149.86 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -11419,7 +11419,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5160226"
+		(property "LCSC" "C3580576"
 			(at -130.81 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -11514,7 +11514,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1002"
+		(property "LCSC" "C85833"
 			(at 201.93 -85.09 0)
 			(hide yes)
 			(show_name no)
@@ -11836,7 +11836,7 @@
 				)
 			)
 		)
-		(property "Value" "SS34"
+		(property "Value" "MBRA340T3G"
 			(at 111.76 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11879,7 +11879,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8678"
+		(property "LCSC" "C26178"
 			(at -129.54 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -12063,7 +12063,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8326"
+		(property "LCSC" "C21488"
 			(at -102.87 8.89 0)
 			(hide yes)
 			(show_name no)

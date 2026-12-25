@@ -22,7 +22,7 @@ Connect USB and open the serial monitor: `idf.py -p /dev/ttyACM0 monitor` for th
 
 ### 1. No serial output at all
 
-- **Check power:** The on-board DW01A protection isolates the cell below ≈2.4 V (and the low-battery guard stops reporting at or below 3.2 V). Charge the cell first — either charger input (USB or solar) recovers a protection-tripped cell. Also check the cell is seated in the BT1 carrier with correct polarity.
+- **Check power:** The on-board DW01A protection isolates the cell below ≈2.5 V (and the low-battery guard stops reporting at or below 3.2 V). Charge the cell first — either charger input (USB or solar) recovers a protection-tripped cell. Also check the cell is seated in the BT1 carrier with correct polarity.
 - **Check USB cable:** Some cables are charge-only (no data lines). Try a different cable.
 - **Check bootloader baud:** ESP32-C6 boots at 115200; ensure your terminal is set correctly.
 - **Brownout reset loop:** If you see `rst:0x1 (POWERON)` repeatedly, the USB port may not supply enough current for the 16 V loop boost + Zigbee TX spike. Power from a charged battery while keeping USB connected for serial.

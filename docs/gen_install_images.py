@@ -296,7 +296,7 @@ def wiring(top, B, out):
         c = v.px(x1 - 0.6, b)[0]
         d.rectangle((a, edge_y - 4, c, plug_y), fill=(170, 225, 185), outline=(60, 140, 90), width=3)
     gx = v.px(B.crt["J12"][2], 0)[0] + 12
-    for k, s in enumerate(("mating plugs:", "DEGSON", "15EDGKN")):
+    for k, s in enumerate(("mating plugs:", "Phoenix", "FMC 1,5")):
         d.text((gx, edge_y + 20 + k * 32), s, font=fs, fill=FAINT)
 
     W = v.img.width

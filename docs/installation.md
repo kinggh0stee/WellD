@@ -10,9 +10,9 @@ The PCBWay order brings the assembled board plus the parts marked **(PCBWay)** b
 
 | Item | Qty | What to buy | Notes |
 |------|-----|-------------|-------|
-| Battery | 1 | 18650 **Li-ion** cell, name brand (e.g. Samsung 35E, LG MJ1), unprotected, ≈65 mm long | **Never LiFePO4**: both chargers charge to 4.2 V. The board has its own protection (DW01A + 8205A); a longer "protected" cell may not fit the holder |
-| Field plugs, 3-pole **(PCBWay)** | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441) | For J4, J5, J6, J7. Push-in spring terminals; keep the same brand as the headers |
-| Field plug, 2-pole **(PCBWay)** | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440) | For J12 (solar) |
+| Battery | 1 | 18650 **Li-ion** cell, name brand (e.g. Samsung 35E, LG MJ1), unprotected, ≈65 mm long | **Never LiFePO4**: both chargers charge to 4.2 V. The board has its own protection (DW01A + AO8810); a longer "protected" cell may not fit the holder |
+| Field plugs, 3-pole **(PCBWay)** | 4 | Phoenix Contact 1952270, FMC 1,5/3-ST-3,5 (LCSC C6656826) | For J4, J5, J6, J7. Push-in spring terminals; keep the same brand as the headers |
+| Field plug, 2-pole **(PCBWay)** | 1 | Phoenix Contact 1952267, FMC 1,5/2-ST-3,5 (LCSC C5489831) | For J12 (solar) |
 | Antenna pigtail **(PCBWay)** | 1 | **W.FL (IPEX 3 / MHF3)** to **SMA** female bulkhead, 0.81 mm cable, 100–150 mm (kinghelm KH-IPEX3-SMA-RG081-150mm, LCSC C709347) | Not U.FL (IPEX 1): the common, larger plug doesn't fit this module, and forcing it can break the socket. Check SMA vs RP-SMA: the pigtail and the antenna must match |
 | Antenna **(PCBWay)** | 1 | 2.4 GHz, SMA male, 2–5 dBi (ZIISOR TX2400-JKS-20, 5 dBi, LCSC C54321736) | Outside the case, vertical, clear of the metal casing if possible |
 | Level transducer | 1 or 2 | Submersible 4–20 mA, **2-wire**, supply range including 12 V (9–36 V types are ideal), **vented cable** | Pick the range to cover the deepest water column you expect; you enter it in the firmware (section 8). Input 2 (J5) is read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (see the J5 wiring row below) |
