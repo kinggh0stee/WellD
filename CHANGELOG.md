@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-25 — design change #29)
+- **EARTH bus widened 1.5 → 3 mm.** The bottom-layer track that carries surge current from the four gas tubes to the M4 earth lug (H5) was narrower than the layout rule's 2 mm. 3 mm is the widest that passes DRC without moving parts, and roughly doubles the surge it can carry (≈3.4 → ≈7 kA for 20 µs, a rough estimate; the tubes are rated 10 kA). Width only: no part, net or schematic change. **Order files made before this date are out of date**; run `make_fab_outputs.py` again.
+- **Layout rules match the board:** the EARTH layer and spacing, and the distances of C23, C24, C37, D8, D14 and C21, were stricter in `placement_constraints.md` than the layout. No part moved; the reason is beside each rule.
+
+### Changed (firmware 1.5.2)
+- `rtc_log_print()` is compiled only with `CONFIG_WELLD_RTC_LOG_PRINT_ENABLED`, which removes the default build's unused-function warning. No functional change; there is no need to update a device to 1.5.2.
+
+### Documentation (2026-12-25)
+- New bench check: whether the CN3791 still reports "charging" while a temperature cutoff holds it off, which would make `solar_charging` read `true` with no current flowing (check 7 in `fab_checklist.md`).
+- Stale facts fixed in the PCB documents: D4 has firmware support, the PCBWay BOM has 74 lines, U14's IN2+ is not grounded, C17 is a 50 V part, and the fitted module is the MINI-1U with an external antenna.
+- `audit.log`, which the UniFi MCP plugin writes at start-up, is ignored by git.
+
 ### Tooling (2026-12-12)
 - **Schematic checks in CI:** a new job runs KiCad 10.0.8 ERC (all severities), `netlist_check.py` and `footprint_check.py` on every push and pull request, in KiCad's Docker image, so a change that breaks a net, a footprint or ERC fails CI. CI used to check only the firmware and the converter.
 - **Wiring generator removed:** `kicad_wire_script.py` could still rewrite all five schematic files from its table, erasing every edit made in KiCad since, the readability work included. It now holds only the intended-net table that `netlist_check.py` checks against, and refuses to run; the check's result is unchanged (497 pins / 92 nets / 0 mismatches).

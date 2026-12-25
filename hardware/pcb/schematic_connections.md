@@ -37,6 +37,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | 25 | **Field-hardening pass (2026-12-06, user decision)** — **(1) Solar hot-charge cutoff:** the spare LM2903 half (U14 B) now stops solar charging above **+44.2 °C** (releases at +41.5 °C): IN2− = NTC_T (the same cell NTC as the cold cutoff), IN2+ = NTC_HOT (R67 100 k / R68 15 k from VSOLAR, R69 1 M hysteresis from OUT2), OUT2 = NTC_HOT_OUT (R66 100 k pull-up) → **Q15 AO3400A** clamps MPPT_REF in parallel with Q7 — solar now charges only inside +2…+44 °C, matching the USB path's +8…+44 °C. **(2) Coordinated surge stage, fitted:** GDT1/GDT2 become **3-electrode 90 V TDK T83-A90X** (10 kA 8/20 µs, LCSC C2760379) from both field lines to a new **EARTH** net, and a **10 Ω pulse-proof series resistor** (Vishay CRCW1206-HP, R70–R73) now sits between each field terminal and its TVS — before this the 2-pole DNF GDTs sat directly across the TVS and could never reach spark-over. **(3) Earth terminal:** H5 = plated M4 lug pad (bond to the well casing), bonded to GND through **R74 0 Ω** (remove it to float the board). **(4)** every bulk MLCC is X7R (C17/C22 → 10 µF 50 V 1206, C20 → 22 µF 25 V 1210). | Outdoor longevity: a hot box in the sun must not charge the cell above 45 °C; induced lightning surges on the well cable are the main way the board gets damaged; X5R parts are only rated to +85 °C **(3) DS18B20 probe cable (5 m down the well):** GDT3 (same TDK tube) from J6 VCC/DQ to EARTH; R28 becomes a 100 Ω pulse-proof 1206 fed straight from +3V3 (C7 removed — it sat on the unprotected field node); new **R75 220 Ω** pulse-proof in DQ so D12 (2.5 A 8/20 µs) sees ≤ 2.7 A before the tube fires. |
 | 26 | **Limiter sense R52/R54 22 Ω → 20 Ω (2026-12-11, user decision)** — value change only (same 0603 footprint, PCBWay BOM UNI-ROYAL 0603WAF200JT5E, C22950, Basic). Re-simulated with the fitted MMBT5401 clamp (`sim/loop_limiter.cir`): short-circuit limit ≈26–36 mA over −20…+85 °C (35.5 / 31.6 / 28.4 / 27.5 / 26.1 mA at −20 / 25 / 60 / 70 / 85 °C), drop at 20 mA 0.46 V (was 0.50 V), pass dissipation into a dead short 0.38–0.57 W (SOT-223 on ≈1 cm² copper, ≤ 15 ms by default), R52/R54 ≈25 mW at the limit. **Electrical gate:** (1) n/a; (2) no net change; (3) shunt voltage in a LOOP+→SIG short ≤ 3.56 V at −20 °C, inside the ADS1115's VDD + 0.3 V input limit, R3/R5 1 kΩ limit anything beyond; L1 peak ≈0.9 A with both loops in current limit (Isat ≈2 A, ≥ 1 A required); boost draw ≤ ≈0.5 A with both channels shorted; (4)/(5) n/a. | With 22 Ω and the MMBT5401's lower V_BE the limit fell to ≈25 mA at 70 °C and 23.7 mA at 85 °C — below the firmware's 25 mA early-cut threshold (used with a raised `CONFIG_WELLD_VLOOP_SETTLE_MS`), so a hot short was held at the limit for the whole warm-up instead of being switched off after 10 ms. 20 Ω keeps the limit above 25 mA at every temperature (≈1 mA margin at 85 °C — confirm on the bench) and still well above full scale and NAMUR alarm currents. |
 | 27 | **Pre-production review (2026-12-11)** — three part/copper changes, no net change, no footprint change. **(1) D13 SMAJ5.0A → SMAJ5.0CA-TR (ST, C123776, bidirectional).** D13 sits directly across the holder (VBAT_RAW–GND), ahead of D5. With a cell inserted backwards a unidirectional part is forward-biased: BATT_N is then the positive terminal, the DW01A is reverse-fed through R_DW1 (its pins sit within a diode drop of BATT_N), the 8205A's discharge FET conducts through its body diode and its charge FET is turned on as a source follower (gate near BATT_N, source = GND pulled toward cell− by D13), so the cell is shorted through Q6 and D13 at several amps — D5 never sees it. A bidirectional part stands off 5 V both ways; the only reverse current left is ≈30 mA through R_DW1 (≈90 mW in a 0402 — a fault condition, remove the cell). The ST part is kept for its ≤ 20 µA leakage at 5 V. **(2) D5 and Q3 AO3407A → AO3401A (AOS, C15127, Basic)** — logic-level P-FET for the two battery-current switches driven with V_GS = −VBAT (see `bom_footprints.md`, alternatives table). Q5, Q12, Q14 unchanged. **(3) J6/J7 terminal → GDT3/GDT4 traces 0.5 → 1.0 mm**, as on J4/J5 (the section that carries the tube's surge current before the series resistors). **Electrical gate:** (1) n/a; (2) no net change (netlist identical apart from the three values); (3) AO3401A 30 V V_DS / ±12 V V_GS vs VBAT ≤ 4.2 V and D13's ≤ 9.2 V clamp; SMAJ5.0CA 5 V standoff vs 4.2 V; (4) n/a; (5) n/a. **Also recorded:** the sleep budget gains the reverse leakage of the two solar-stage Schottkys that sit at VBAT in the dark (D21 to GND, D16 through Q14's body diode) — see the solar section and `fab_checklist.md` check 5 |
+| 29 | **EARTH bus 1.5 → 3 mm (2026-12-25)** — copper width only, on the B.Cu track that joins the four GDT centre pins to H5; no part, net or footprint change. The layout rule asked for ≥ 2 mm and the board had 1.5 mm; 3 mm is the widest that passes DRC without moving parts. Rough fusing estimate for a 20 µs surge: ≈3.4 → ≈7 kA (the tubes are rated 10 kA). `placement_constraints.md` now also describes the as-laid-out positions of C23, C24, C37, D8, D14 and C21, which were reviewed and left where they are. **Electrical gate:** (1)–(5) n/a, no schematic change |
 
 ---
 
@@ -162,7 +163,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | R60 | pin 2 | CN3791 COM compensation network low side |
 | RT2 | pin 2 | Cold-cutoff NTC low side (revived 2026-07-19 for the LM2903 cutoff — no longer on a charger TEMP pin) |
 | R_NT3 | pin 2 | Cold-cutoff reference divider low side |
-| U14 LM2903 | GND (4) + IN2+ (5) | Comparator ground; unused IN2+ parked at GND |
+| U14 LM2903 | GND (4) | Comparator ground (both halves are used since #25: IN2+ is NTC_HOT, not GND) |
 | C39 | pin 2 | U14 supply bypass |
 | Q7 | S | MPPT clamp N-FET source |
 | R74 (0 Ω 1206) | pin 1 | GND–EARTH bond (fitted; pin 2 on EARTH) — remove to float the board (#25) |
@@ -321,7 +322,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | U14 LM2903 | VCC (8) | Cold-cutoff comparator supply — **solar-powered: zero draw at night** (C39 100 nF at pin) |
 | R_NT1, R_NT2, R59 | pin 1 | Cold-cutoff divider tops / OUT1 pull-up |
 | R66, R67 | pin 1 | Hot-cutoff OUT2 pull-up / reference divider top (#25) |
-| C17 (10µF **35V**), C21 (100nF 50V) | pin 1 | VIN filters |
+| C17 (10µF **50V**), C21 (100nF 50V) | pin 1 | VIN filters |
 | R20 | pin 1 | MPPT divider high side (senses CN3791 VIN node) |
 | TP10 | pad | VSOLAR_IN test point at J12 |
 
@@ -377,7 +378,7 @@ Hot cutoff (comparator B, #25): hot → RT2 falls → NTC_T < NTC_HOT → OUT2 r
 | Q7 AO3400A | G / D / S | NTC_OUT / **MPPT_REF** / GND — clamps the MPPT divider mid-point below the 1.205 V reference when cold. Note: Vgs ≈ VSOLAR (≤10 V worst case) vs the AO3400A ±12 V abs max — acceptable; revisit if a >6 V-nominal panel is ever specified |
 | Q15 AO3400A | G / D / S | NTC_HOT_OUT / **MPPT_REF** / GND — hot clamp, in parallel with Q7 (same Vgs note) |
 
-Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM2903 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (fab checklist row 6).
+Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no power-path contention with the DRV driver; the comparator common-mode (≈0.5·VSOLAR) stays inside the LM2903 range (V+ − 1.5 V) for VSOLAR ≥ 3 V. Bench-verify trip/release and zero charge current while clamped (`fab_checklist.md` check 7).
 
 ### /CHRG_SOLAR
 
@@ -389,6 +390,8 @@ Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no p
 | D7 LED | cathode | Solar-charge indicator (green): +3V3 → R22 (1k, **DNF**) → D7 anode; D7 cathode → /CHRG_SOLAR. Lights while charging. DNF by default to save power. |
 | Q12 AO3407A | G (1) | Charger interlock: LOW (solar charging) turns Q12 on → TP4056 disabled (#24) |
 | TP14 | pad | CHRG_SOL test point |
+
+**Open point — /CHRG while a temperature cutoff holds (not confirmed; `fab_checklist.md` check 7).** Q7/Q15 stop the current by pulling MPPT low, and the CN3791 has no input that tells it charging is forbidden, so /CHRG may stay LOW although no current flows. `solar_charging` would then read `true` in the cold or the heat, and the interlock would hold the TP4056 off. The second effect hardly matters: the TP4056's own +8…+44 °C window is closed at those temperatures too, except for about 41.5–44 °C while cooling down.
 
 ### VUSB / VUSB_IN / USB-C
 
@@ -644,7 +647,7 @@ ModelGauge 1-cell Li-ion gauge: cell voltage (VCELL, 78.125 µV/LSB, ±7.5 mV at
 
 ### RF
 
-No RF net on the board: U6 is the **ESP32-C6-MINI-1** with its antenna on the module (design change #23). The **ESP32-C6-MINI-1U** fits the same pads for an external-antenna build — its U.FL port takes a bulkhead pigtail through the case, still with no PCB trace. Antenna placement rules: `placement_constraints.md` → *RF Layout Rules*.
+No RF net on the board: U6 is the **ESP32-C6-MINI-1U-H4** (decision 2026-12-06), whose U.FL port feeds an external antenna through a U.FL → SMA bulkhead pigtail in the case. The **ESP32-C6-MINI-1**, with its antenna on the module, fits the same pads, and the layout keeps its antenna keep-out. Antenna placement rules: `placement_constraints.md` → *RF Layout Rules*.
 
 ---
 
