@@ -1,13 +1,15 @@
 ---
-description: Full improvement cycle for WellD. Runs all agents in the correct order based on what changed.
+description: Full improvement cycle for WellD. Runs the agents whose files the change touches, in order, then the senior review.
 ---
 
 You are orchestrating a full WellD improvement cycle. Follow this exact sequence:
 
 ## Step 1 — Understand the change scope
-Ask the user: "What are you changing — hardware, firmware, or both?"
+Take the scope (hardware, firmware or both) from the request, or from the changes against `master` if the request doesn't say. Ask the user only if neither shows it.
 
-Then based on the answer, follow the appropriate track below.
+Then, based on the scope, follow the appropriate track below.
+
+In every track, spawn only the agents that have work: skip z2m-converter when no endpoint or payload field changes, case-engineer when neither the board layout nor the enclosure changes, docs-writer when nothing documented changes, and ci-engineer when no build, test or workflow step is affected. Never skip test-engineer or senior-reviewer. Say in the final summary which agents were skipped and why.
 
 ---
 
@@ -19,7 +21,7 @@ Delegate to pcb-engineer:
 - Output: updated GPIO map, board dimensions, BOM diff, any constraints for downstream agents
 
 ### Phase 2 — Parallel (wait for Phase 1)
-Spawn these three agents simultaneously:
+Spawn those of these that have work, simultaneously:
 - firmware-engineer: update pin assignments and any driver changes based on PCB agent output
 - case-engineer: verify board fit, update enclosure if dimensions changed
 - z2m-converter: update converter if new sensors or payload fields were added
@@ -39,7 +41,7 @@ Delegate to firmware-engineer:
 - Output: summary of what changed, any new config options, any payload changes
 
 ### Phase 2 — Parallel (wait for Phase 1)
-Spawn simultaneously:
+Spawn those of these that have work, simultaneously:
 - test-engineer: run host tests and Z2M tests, fix regressions
 - z2m-converter: update converter if payload fields changed
 
@@ -69,6 +71,6 @@ After all other phases complete, always spawn `senior-reviewer` as the last step
 - Never run pcb-engineer and case-engineer on the same files simultaneously
 - Always run test-engineer before docs-writer — docs should reflect passing state only
 - Always run senior-reviewer last — after test-engineer and docs-writer, before declaring the cycle complete
-- If any agent reports a failure, stop and surface it to the user before continuing
+- If an agent reports a failure that isn't fixed within the cycle, stop and surface it to the user before continuing; list the fixed ones in the final summary
 - If senior-reviewer returns BLOCKED, do not complete the cycle — report the CRITICAL findings to the user
 - At the end, summarize: what changed, what tests passed, what docs were updated, senior-reviewer verdict, any open issues flagged

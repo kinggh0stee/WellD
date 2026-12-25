@@ -291,6 +291,7 @@ static void rtc_log_event(rtc_event_t ev)
     s_rtc_log.head++;
 }
 
+#ifdef CONFIG_WELLD_RTC_LOG_PRINT_ENABLED
 static void rtc_log_print(void)
 {
     if (s_rtc_log.head == 0) return;
@@ -319,6 +320,7 @@ static void rtc_log_print(void)
         ESP_LOGI(TAG, "  [%u] t=%lus  %s", (unsigned)i, (unsigned long)s_rtc_log.ts[idx], name);
     }
 }
+#endif
 
 /* Initialise the Zigbee stack's dedicated NVS partition (WELLD_ZB_STORAGE_
  * PARTITION). esp-zigbee-lib opens it on start-up and abort()s if it cannot,

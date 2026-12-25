@@ -261,7 +261,7 @@ def overview(top, B, out):
         (B.fp["J10"], "r", ["PROG header (J10)", "UART: TX RX GND 3V3 BOOT EN"]),
         (B.fp["SW2"], "r", ["BOOT button (SW2)"]),
         (B.fp["SW1"], "r", ["RESET button (SW1)"]),
-        (B.fp["D4"], "r", ["Status LED (D4)", "no firmware use yet"]),
+        (B.fp["D4"], "r", ["Status LED (D4)", "flashes at each wakeup"]),
         (p["BT1"]["2"], "r", ["18650 cell: - end", "flat end here"]),
         (B.pads["J12"]["1"], "b", ["SOLAR (J12)", "+ / -"]),
         (B.pads["J7"]["2"], "b", ["SPARE (J7)", "optional sensor"]),

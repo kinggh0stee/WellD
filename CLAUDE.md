@@ -9,11 +9,10 @@ WellD is an ESP32-C6 battery-powered well-level monitor. Each wakeup it reads a 
 ## Commands
 
 ```bash
-# First-time target setup
-idf.py set-target esp32c6
-
-# Local config (gitignored — copy and edit)
+# First-time setup. Copy and edit the local config (gitignored) before set-target:
+# defaults only seed a new sdkconfig
 cp sdkconfig.defaults.local.example sdkconfig.defaults.local
+idf.py set-target esp32c6
 
 # Build / flash / monitor
 idf.py build
@@ -89,7 +88,7 @@ All in `main/main.c`, each guarded by its own magic constant:
 
 - `main/` — orchestration only; owns the NVS fail counter, the settings written over Zigbee (`settings.c`: NVS keys `depth_cm`, `sleep_sec`, `depth2_cm`, `offset2_cm`) and all RTC-memory state; `status_led.c` drives D4.
 - `components/welld_core/` — pure decision/math helpers (`welld_post_send_action`, `welld_fail_backoff_sleep_sec`, `welld_send_result`, `welld_battery_state`, `welld_rate_cm_per_hour`, `welld_adaptive_sleep_sec`, `welld_gauge_reading_valid`, the settings-over-Zigbee table (`WELLD_ZB_SETTINGS_CLUSTER_ID`, `welld_setting_t`, `welld_setting_range` / `_valid` / `_clamp` / `_is_signed` — ranges match the Kconfig ranges), ZCL encoding helpers incl. `welld_zb_battery_present_value` / `welld_zb_soc_present_value`, and the streaming Zigbee OTA file parser `welld_ota_parser_*`) with zero ESP-IDF dependencies, plus `welld_nvs.h` (shared NVS namespace/key and partition-label defines).
-- `components/sensor/` — ADS1115 (I²C addr 0x48) + MAX17048 fuel gauge (0x36, optional: probed with `i2c_master_probe()` and kept only when its VERSION register reads 0x001X; read-only — VCELL 78.125 µV/LSB, SOC 1/256 %, both registers MSB first; it runs on its power-on defaults) + DS18B20 + power-control GPIOs. AIN0 reads the loop 1 shunt (J4), AIN1 the loop 2 shunt (J5, read only with `CONFIG_WELLD_LOOP2_ENABLED`, its own full scale `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`; either loop's full scale can be overridden at runtime with `sensor_set_max_depth_cm()`, which main.c feeds from the settings), AIN2 the gated battery divider (the battery fallback), all on the ±4.096 V range (AIN2 reaches 2.1 V at full charge; on AIN0/AIN1 it keeps the >21 mA short check measurable). Conversions run single-shot at 860 SPS with the ALERT/DRDY pin in conversion-ready mode (Hi_thresh MSB = 1, Lo_thresh MSB = 0 — the reset values do the opposite): a falling-edge ISR on GPIO22 releases a semaphore, the OS bit is then confirmed over I²C, and a missing edge falls back to polling after 10 ms. DS18B20 resolution is passed to the driver as its 0–3 enum index, and the per-device trigger's own wait (100/200/400/800 ms) is the only conversion delay. Owns NVS keys `"offset_cm"` and `"ds18b20_rom"`. `sensor_level_from_mv()` / `sensor_battery_from_mv()` / `sensor_gauge_vcell_v()` / `sensor_gauge_soc_pct()` / `sensor_gauge_version_ok()` / `sensor_temp_in_range()` / `sensor_level_with_offset()` / `sensor_temp_level_factor()` (water-density correction: ρ(ref)/ρ(T), Tanaka 2001, reference `CONFIG_WELLD_TEMP_COMPENSATION_REF_C`, default 4 °C = the conventional metre of water) are the pure functions exposed for host tests. Optional median-of-three oversampling (`CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED`) and a peripheral self-test (`CONFIG_WELLD_SELFTEST_ENABLED`). PCB GPIO assignments (all configurable via `WellD Sensor` Kconfig):
+- `components/sensor/` — ADS1115 (I²C addr 0x48) + MAX17048 fuel gauge (0x36, optional: probed with `i2c_master_probe()` and kept only when its VERSION register reads 0x001X; read-only — VCELL 78.125 µV/LSB, SOC 1/256 %, both registers MSB first; it runs on its power-on defaults) + DS18B20 + power-control GPIOs. AIN0 reads the loop 1 shunt (J4), AIN1 the loop 2 shunt (J5, read only with `CONFIG_WELLD_LOOP2_ENABLED`, its own full scale `CONFIG_WELLD_SENSOR2_MAX_DEPTH_CM`; either loop's full scale can be overridden at runtime with `sensor_set_max_depth_cm()`, which main.c feeds from the settings), AIN2 the gated battery divider (the battery fallback), all on the ±4.096 V range (AIN2 reaches 2.1 V at full charge; on AIN0/AIN1 it keeps the >21 mA short check measurable). Conversions run single-shot at 860 SPS with the ALERT/DRDY pin in conversion-ready mode (Hi_thresh MSB = 1, Lo_thresh MSB = 0 — the reset values do the opposite): a falling-edge ISR on GPIO22 releases a semaphore, the OS bit is then confirmed over I²C, and a missing edge falls back to polling after 10 ms. DS18B20 resolution is passed to the driver as its 0–3 enum index, and the per-device trigger's own wait (100/200/400/800 ms) is the only conversion delay. Owns NVS keys `"offset_cm"` and `"ds18b20_rom"`. `sensor_level_from_mv()` / `sensor_battery_from_mv()` / `sensor_gauge_vcell_v()` / `sensor_gauge_soc_pct()` / `sensor_gauge_version_ok()` / `sensor_temp_in_range()` / `sensor_level_with_offset()` / `sensor_temp_level_factor()` (water-density correction: ρ(ref)/ρ(T), Tanaka 2001, reference `CONFIG_WELLD_TEMP_COMPENSATION_REF_C`, default 4 °C = the conventional metre of water) are the pure functions exposed for host tests. Optional median-of-three oversampling (`CONFIG_WELLD_ADC_OVERSAMPLE_ENABLED`) and a peripheral self-test (`CONFIG_WELLD_SELFTEST_ENABLED`). PCB GPIO assignments (all configurable: the sensor and power pins in the `WellD Sensor` Kconfig menu; factory reset, status LED and spare input in `WellD Configuration`):
 
   | GPIO | PCB function |
   |------|---------------|
@@ -98,14 +97,14 @@ All in `main/main.c`, each guarded by its own magic constant:
   | 5 | MT3608B VLOOP boost enable — HIGH → 16 V VLOOP active (each LOOP+ through a ≈26–36 mA limiter, design changes #21/#26) |
   | 6 | Solar charging detect input (/CHRG from the CN3791 MPPT charger, active-low — LOW = solar charging in progress) |
   | 7 | DS18B20 1-Wire data (external power mode required; parasite power unsupported) |
-  | 18 | I2C SDA (ADS1115 + MAX17048) — moved off GPIO10, which is **not bonded out on the ESP32-C6-MINI-1 module** (2026-07-21) |
-  | 19 | I2C SCL (ADS1115 + MAX17048) — moved off GPIO11 (also unavailable on the MINI-1 module) |
+  | 18 | I2C SDA (ADS1115 + MAX17048) — not GPIO10, which is **not bonded out on the ESP32-C6-MINI-1 module** |
+  | 19 | I2C SCL (ADS1115 + MAX17048) — not GPIO11, also unavailable on the MINI-1 module |
   | 12 | Native USB **D−** → USB-C (console/programming); routed from U11 USBLC6 (2026-07-22) |
   | 13 | Native USB **D+** → USB-C (console/programming) |
   | 14 | Status LED (D4 via R14, SJ3 to GND) — `CONFIG_WELLD_STATUS_LED_ENABLED` (default on): heartbeat flash every wakeup, 3 short = send failed, 2 long = not joined, 5 fast = factory reset |
   | 15 | Battery divider enable (Q2 gate; pulse HIGH ≥1 ms before AIN2 read) |
-  | 22 | ADS1115 ALERT/DRDY (open-drain conversion-ready, external 4.7 kΩ pull-up) — moved off GPIO12 (now USB D−), 2026-07-22 |
-  | 23 | Factory reset (hold LOW at boot → NVS + Zigbee network erase; rejoin needs permit-join) — moved off GPIO13 (now USB D+) |
+  | 22 | ADS1115 ALERT/DRDY (open-drain conversion-ready, external 4.7 kΩ pull-up) |
+  | 23 | Factory reset (hold LOW at boot → NVS + Zigbee network erase; rejoin needs permit-join) |
 - `components/zigbee/` — esp-zigbee-lib wrapper. Spawns `zb_task`, which initialises the stack with its network datasets in the dedicated `zb_storage` NVS partition (`storage_partition_name` — the platform layer `abort()`s if it can't open it), resumes the stored membership on `DEVICE_REBOOT` and runs BDB network steering **only when factory-new** (as in the SDK's `deep_sleep_end_device` example — steering an on-network node is the BDB "open the network" procedure), with a randomised start backoff (`CONFIG_WELLD_ZIGBEE_BACKOFF_MAX_MS`). Synchronisation back to the caller uses a FreeRTOS event group with `SENT_BIT` / `FAIL_BIT`. **The stack is never torn down**: `esp_zigbee_launch_mainloop()` only returns on an internal `select()` failure, and `esp_zigbee_deinit()` from inside its callbacks frees the task queue, lock and radio workflow the loop still uses. `zigbee_send()` instead stops its timers and takes the Zigbee lock (released by the mainloop around each `select()`), parking `zb_task` outside any stack processing, and the caller deep-sleeps.
 
 ### Zigbee endpoints
@@ -151,7 +150,7 @@ The partition table (`partitions.csv`) defines dual 1.5 MB OTA slots (`ota_0` / 
 
 - `sdkconfig.defaults` — **committed**, contains only settings that must hold regardless of local config (flash size, Zigbee role, watchdog, brownout, secure boot).
 - `sdkconfig.defaults.local` — **gitignored**, user-specific overrides (`.example` template at repo root). The root `CMakeLists.txt` appends it to `SDKCONFIG_DEFAULTS` when present (ESP-IDF alone reads only `sdkconfig.defaults`). Defaults only seed a **new** `sdkconfig`, so after editing it regenerate with `idf.py set-target esp32c6`.
-- `sdkconfig` — **committed and regenerated** by `menuconfig` (CI regenerates its own copy from `sdkconfig.defaults` via `set-target`). Updates land via PRs (the auto-commit CI step was removed in commit `174a595`).
+- `sdkconfig` — **committed and regenerated** by `menuconfig` (CI regenerates its own copy from `sdkconfig.defaults` via `set-target`). Updates land via PRs.
 - `dependencies.lock` — managed component pins, committed.
 
 WellD Kconfig options are split across three menus: `main/Kconfig.projbuild` (`WellD Configuration` — sleep, diagnostics, OTA stall, factory reset), `components/sensor/Kconfig` (`WellD Sensor` — GPIOs, ADS1115, calibration, battery thresholds, temperature compensation), and `components/zigbee/Kconfig` (`WellD Zigbee` — channel mask, send delay). Kconfig `range` clauses defend against bad values from `sdkconfig.defaults.local`.
@@ -166,7 +165,7 @@ espressif/onewire_bus:    "==1.1.1"
 espressif/ds18b20:        "==0.3.1"
 ```
 
-`esp-zboss-lib` was removed as a separate dependency in 2.0.1 — zboss is now bundled inside `esp-zigbee-lib` (with `CONFIG_ZB_SDK_1xx=y` providing the 1.x API compat layer). These libraries have rough APIs that have churned across point releases (see commits `13a5338`, `776ce6f`, `11991d8`). Bump them one at a time and run a hardware build; expect to fix API renames.
+Don't add `esp-zboss-lib` as a separate dependency: zboss is bundled inside `esp-zigbee-lib` (with `CONFIG_ZB_SDK_1xx=y` providing the 1.x API compat layer). These libraries change their APIs between point releases. Bump them one at a time and run a hardware build; expect to fix API renames.
 
 ### Failure recovery semantics
 
@@ -194,7 +193,7 @@ espressif/ds18b20:        "==0.3.1"
 
 ## Sub-Agent Routing Rules
 
-Agents live in `.claude/agents/`. Spawn them via the Agent tool when a task cleanly maps to one domain.
+Agents live in `.claude/agents/`; the list below says which files each one owns. Do the work directly by default: every agent starts cold, re-reads the context and reports back. Use one only for a large piece of work that stands on its own, or for several sizeable pieces in unrelated areas. Don't use one for a change you could finish in a few tool calls, or to double-check your own work. Brief it fully the first time, start independent ones in a single message, and don't redo its work. The `/improve` cycle and its `senior-reviewer` gate keep their own rules.
 
 ## Agent responsibilities summary
 - `pcb-engineer`      → `hardware/pcb/`
@@ -223,7 +222,7 @@ Firmware agent → test agent → docs agent
 2. Updated GPIO map (if any pin changed)
 3. PCB dimensions (if board outline changed)
 4. BOM diff (if components changed)
-5. Any constraints `firmware` or `case` agents must know about
+5. Any constraints `firmware-engineer` or `case-engineer` must know about
 
 **Handoff contract**: when the PCB agent changes a GPIO assignment, the firmware agent must update `components/sensor/sensor.c`, `components/sensor/Kconfig` defaults, and the GPIO table in this file before any case work begins.
 
@@ -236,7 +235,7 @@ Firmware agent → test agent → docs agent
 
 ## Hardware layout
 
-`hardware/pcb/` is the **current** KiCad 10 design: the schematic is complete and maintained in KiCad (stub + label wiring; `kicad_wire_script.py` generated it once and now only holds the intended-net table, its generator removed so it can't overwrite KiCad edits) and the board is laid out — `welld.kicad_pcb`, 4 layers, 115 × 116 mm, fully routed and DRC-clean, cables on the bottom edge, field silkscreen from `silk_field.py`. Start at `hardware/pcb/README.md` (files, checks, the design decisions — ESP32-C6-MINI-1U with a W.FL / MHF3 → SMA bulkhead pigtail to an external antenna, sourcing — and the layout procedure). `schematic_connections.md` is the authoritative net-by-net wiring reference, `bom_footprints.md` the BOM (LCSC numbers verified 2026-11-28), `placement_constraints.md` the layout rules, `fab_checklist.md` the path to boards; `history/` holds superseded 2S-era documents. After any schematic change both checks must pass: `python3 hardware/pcb/netlist_check.py` (connectivity vs the net table: update `NETS` / `NC_PINS` in `kicad_wire_script.py` and `schematic_connections.md` when a connection changes) and `python3 hardware/pcb/footprint_check.py` (every symbol pin has a pad of the same number in the KiCad 10 library); CI runs both, plus KiCad ERC, on every push and pull request. The enclosure is `hardware/case/` (`welld_case.scad`, OpenSCAD 2026.12+ with `--backend Manifold`; print files and assembly in its README). After any layout change, re-export the board model with `kicad-cli pcb export stl` (command in that README) and run `-D 'part="fitcheck"'`: an empty result is the pass. The field installation guide is `docs/installation.md`; its pictures (`docs/install/`) are rendered from the board by `docs/gen_install_images.py` — re-run it with KiCad's Python (`"C:/Program Files/KiCad/10.0/bin/python.exe" docs/gen_install_images.py`) after any layout change.
+`hardware/pcb/` is the **current** KiCad 10 design: the schematic is complete and maintained in KiCad (stub + label wiring; `kicad_wire_script.py` generated it once and now only holds the intended-net table, its generator removed so it can't overwrite KiCad edits) and the board is laid out — `welld.kicad_pcb`, 4 layers, 115 × 116 mm, fully routed and DRC-clean, cables on the bottom edge, field silkscreen from `silk_field.py`. Start at `hardware/pcb/README.md` (files, checks, the design decisions — ESP32-C6-MINI-1U with a W.FL / MHF3 → SMA bulkhead pigtail to an external antenna, sourcing — and the layout procedure). `schematic_connections.md` is the authoritative net-by-net wiring reference, `bom_footprints.md` the BOM (it says when its LCSC numbers were last checked), `placement_constraints.md` the layout rules, `fab_checklist.md` the path to boards; `history/` holds superseded 2S-era documents. After any schematic change both checks must pass: `python3 hardware/pcb/netlist_check.py` (connectivity vs the net table: update `NETS` / `NC_PINS` in `kicad_wire_script.py` and `schematic_connections.md` when a connection changes) and `python3 hardware/pcb/footprint_check.py` (every symbol pin has a pad of the same number in the KiCad 10 library); CI runs both, plus KiCad ERC, on every push and pull request. The enclosure is `hardware/case/` (`welld_case.scad`, OpenSCAD 2026.12+ with `--backend Manifold`; print files and assembly in its README). After any layout change, re-export the board model with `kicad-cli pcb export stl` (command in that README) and run `-D 'part="fitcheck"'`: an empty result is the pass. The field installation guide is `docs/installation.md`; its pictures (`docs/install/`) are rendered from the board by `docs/gen_install_images.py` — re-run it with KiCad's Python (`"C:/Program Files/KiCad/10.0/bin/python.exe" docs/gen_install_images.py`) after any layout change.
 
 ## Electrical correctness gate (hardware changes)
 
@@ -248,7 +247,7 @@ Firmware agent → test agent → docs agent
 4. **CV/CC setpoints** — verify charger output voltage is ≤4.20V for 1S Li-ion. The CN3791 regulates 4.2V internally at its BAT pin (no CV divider) and its MPPT reference is **1.205V**; the TP4056 is fixed 4.2V with I_CH = 1200V/R_PROG. **History lesson (keep):** the CN3722 that preceded it had V_FB = 2.416V, *not* 1.205V — confusing the two references once put the computed pack voltage at ≈16.7V (design change #13). Always name the exact part and datasheet revision when doing charger divider math.
 5. **Open-drain pull-ups** — any open-drain signal (ADS_DRDY, I²C) must have an external pull-up resistor; do not rely on internal weak pull-ups alone.
 
-**Why this gate exists**: the Python-generated schematics (pre-2026-05-25) had correct component symbols but zero wire connections and missing critical passives (R_FBH/R_FBL for the AP63205WU feedback divider, R_DRDY for ADS1115 DRDY). These were not caught until the senior reviewer ran on 2026-05-25 (BLOCKED, 4 CRITICAL). The gate prevents tape-out with a schematic that has symbols but no electrical correctness verification.
+**Why this gate exists**: an earlier schematic had every component symbol but no wire connections and several critical passives missing, and nothing caught it until a full review. The gate keeps a schematic like that out of layout.
 
 ## CI
 

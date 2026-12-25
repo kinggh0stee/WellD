@@ -9,14 +9,14 @@ WellD — ESP32-C6 battery-powered well-level monitor. ESP-IDF **v6.0.1** only. 
 ## Developer Commands
 
 ```bash
-# First-time setup
-idf.py set-target esp32c6
+# First-time setup (edit the copied file before set-target: defaults only seed a new sdkconfig)
 cp sdkconfig.defaults.local.example sdkconfig.defaults.local
+idf.py set-target esp32c6
 
 # Build / flash / monitor
 idf.py build
 idf.py -p /dev/ttyACM0 flash monitor  # PCB USB-C = native USB; dev-board UART ports are usually /dev/ttyUSB0
-idf.py menuconfig          # WellD Configuration submenu
+idf.py menuconfig          # WellD Configuration / WellD Sensor / WellD Zigbee submenus
 idf.py fullclean           # nukes build/ and managed_components/
 
 # Host tests (no ESP-IDF, runs in CI)
@@ -89,8 +89,8 @@ cd zigbee2mqtt && npm test
 
 ## Sub-Agent Routing
 
-- **Parallel** (no shared files): `firmware` + `test` + `z2m-converter` + `case`
-- **Sequential**: `pcb` → `firmware` (pin map) → `case` (dimensions)
+- **Parallel** (no shared files): `firmware-engineer` + `test-engineer` + `z2m-converter` + `case-engineer`
+- **Sequential**: `pcb-engineer` → `firmware-engineer` (pin map) → `case-engineer` (dimensions)
 - **Handoff contract**: PCB GPIO changes must update `components/sensor/sensor.c`, the Kconfig defaults (`components/sensor/Kconfig`, `main/Kconfig.projbuild`), and `CLAUDE.md` before any case work begins.
 
 ## CI

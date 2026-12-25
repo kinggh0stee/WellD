@@ -42,6 +42,9 @@ __pycache__/
 # Clangd index cache
 .cache/
 
+# UniFi MCP plugin start-up log (written to whatever folder Claude Code runs in)
+/audit.log
+
 # IDE / local tooling
 .vscode/
 .idea/

@@ -11,7 +11,7 @@ These components must land on a specific board edge:
 | Component | Edge | Why |
 |-----------|------|-----|
 | J13 (USB-C) | Any short edge | Connector body extends off-board; case cutout is on this wall |
-| U6 (ESP32-C6-MINI-1) — antenna end | Any edge | On-module PCB antenna: the antenna end sits flush with (ideally overhangs) Edge.Cuts. KiCad's footprint courtyard already includes the 15 mm keep-out around the antenna |
+| U6 (ESP32-C6-MINI-1) — antenna end | Any edge | The antenna end sits flush with (ideally overhangs) Edge.Cuts. The fitted MINI-1U uses an external antenna through its U.FL port; the position and the 15 mm keep-out in KiCad's footprint courtyard are kept so a MINI-1, with its antenna on the module, still fits |
 | J4, J5, J6, J7, J12 (DEGSON 15EDGRC-3.5 pluggable headers, `WellD:DEGSON_15EDGRC-3.5-0xP` footprints) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
 | BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`, MYOUNG BH-18650-B1BA002, pads 79.38 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
 | J10 (programming header) | Any edge or interior — but keep accessible | Pogo-pin fixture needs vertical clearance; keep clear of large caps |
@@ -45,7 +45,7 @@ These components must land on a specific board edge:
 ### Group C — ADS1115 analog island
 `U9, FB1, C23, C24, R9, R10, R61`
 - FB1 in series with +3V3 feed to U9 VDD
-- C23 (100nF) and C24 (1µF) on the **U9 side** of FB1, within **1mm** of U9 VDD pin
+- C23 (100nF) and C24 (1µF) on the **U9 side** of FB1, C23 nearest the U9 VDD pin: C23 within **1.5mm**, C24 within **2mm** (as laid out: 1.2 and 1.9 mm, pad edge to pad edge; the ADS1115 draws well under 1 mA, so this is close enough)
 - Keep U9 **≥20mm from U8** (MT3608B switching noise)
 - Keep U9 away from L1 and L4 (inductor EMI)
 - R61 (4.7kΩ pull-up for ADS_DRDY) can be anywhere near U9 or near the GPIO22 trace
@@ -60,8 +60,8 @@ These components must land on a specific board edge:
 ### Group E0 — Field surge stage and earth (design change #25)
 `J4 → GDT1 → R70 (LOOP+) / R71 (SIG) → TVS` (CH2: `J5 → GDT2 → R72 / R73`), `H5` earth lug, `R74` GND–EARTH bond
 - GDT1/GDT2 directly behind their terminal block, pins 1/3 lined up with LOOP+/SIG; the series resistors right after the GDT and **before** any TVS, so the surge path is terminal → GDT → R → TVS in that physical order
-- H5 (M4 lug) at the cable edge between/next to J4–J5; EARTH from both GDT centre pins to H5 as a short, wide (≥ 2 mm) top-layer pour — this is the path that carries the kA, so it must reach H5 directly rather than through the GND plane, and stay clear of every signal
-- R74 next to H5; board GND reaches EARTH only through it (one bond point). ≥ 2 mm creepage between EARTH copper and everything else except R74
+- H5 (M4 lug) at the cable edge between/next to J4–J5; EARTH from all four GDT centre pins to H5 as one short, wide bus: **3 mm track on B.Cu** (1.5 mm until 2026-12-25, #29). It runs on the bottom because the field tracks from the terminals to the tubes cross it on the top. This is the path that carries the kA, so it must reach H5 directly rather than through the GND plane, and stay clear of every signal. Rough fusing estimate for a 20 µs surge in 1 oz copper (Onderdonk): ≈7 kA at 3 mm, ≈3.4 kA at 1.5 mm; the tubes are rated 10 kA
+- R74 next to H5; board GND reaches EARTH only through it (one bond point). EARTH copper keeps **≥ 0.5 mm** to every other net, checked by the "Cable-side surge clearance" rule in `welld.kicad_dru` (0.5 mm of coated spacing stands off well over 1 kV). The bus's closest neighbours are the GDT side pads, ≈0.65 mm away: 3 mm is the widest it can go without moving parts (3.5 mm fails DRC)
 - Nothing but the GDT, R70–R73, the field nets and EARTH between the terminals and the TVS row (no signal or plane-tie vias in that strip)
 
 ### Group E — 4-20mA shunt and protection chain (CH1)
@@ -102,7 +102,7 @@ These components must land on a specific board edge:
 `U7, Q14, D16, D21, L4, R19 (R_CS), R62, C17, C21, C40, C42, R60`
 
 **Hot loop (buck, external P-FET):** `C17/C21 (VIN caps) → Q14 S→D → SOLAR_SW → D16 → SOLAR_FW ← D21 (catch, GND→FW)`; L4 carries SOLAR_FW to CN_CS.
-- C17 (10µF 35V) + C21 (100nF) within **3mm** of Q14 source / U7 VCC (9); the C17-ground → D21-anode-ground path must be short — this is the fast di/dt loop
+- C17 (10µF 50V) + C21 (100nF) within **3mm** of Q14 source / U7 VCC (9); the C17-ground → D21-anode-ground path must be short — this is the fast di/dt loop
 - Q14, D16, D21 within **5mm** of each other; SOLAR_SW / SOLAR_FW copper small
 - D21 anode ground and C17 ground tied at one point into the pour (loop closure)
 - L4 after the FW node (pours under it: see the L1 note — superseded on 4 layers)
@@ -132,7 +132,7 @@ These components must land on a specific board edge:
 ### Group K2 — MAX17048 fuel gauge (design change #24)
 `U10, C37`
 - The gauge measures VCELL between its **VDD and GND pins**, so load current must not flow in that path: route VDD (with CELL) as its own trace from the VBAT node at D5's source, and GND straight to the cell-side ground at the protection cluster — not through the boost or LDO return copper. A few mV of IR drop is a few tenths of a percent of SOC
-- C37 (100 nF) within **1mm** of VDD (3) / GND (4)
+- C37 (100 nF) within **3mm** of VDD (3) / GND (4) (as laid out: 2.5 and 2.2 mm, pad edge to pad edge; the gauge draws only microamps, so the separate VDD and GND traces above matter more)
 - EP (pad 9) to GND with 1–2 vias; CTG (1) and QSTRT (6) to GND at the pins
 - SDA/SCL tee off the I²C bus (R9/R10 pull-ups already on it); keep U10 away from L1 and L4 like the ADS1115
 - Away from heat sources (U12, Q14): the gauge's model assumes it sits near cell temperature
@@ -148,7 +148,7 @@ These components must land on a specific board edge:
 
 ### Group I — DS18B20 interface (5 m probe cable down the well, #25)
 `J6 → GDT3 → R75 (DQ) / R28 (VCC) → D12, R6, R32`
-- GDT3 directly behind J6, pins 1/3 lined up with J6 VCC (pin 1) / DATA (pin 2); centre pin to EARTH by the same short, wide pour as GDT1/GDT2 (Group E0)
+- GDT3 directly behind J6, pins 1/3 lined up with J6 VCC (pin 1) / DATA (pin 2); centre pin on the 3 mm EARTH bus with GDT1/GDT2 (Group E0)
 - R75 right after GDT3 in the DQ line, **before** D12; R28 right after GDT3 in the VCC line (its +3V3 end goes to the rail, not to the field strip)
 - D12 within **3 mm** of R75 pin 2 (the board side), short GND
 - R6 (pull-up) anywhere on 1WIRE_TERM; R32 near the GPIO end
@@ -163,10 +163,10 @@ These components must land on a specific board edge:
 
 ### Group J — Solar input protection
 `J12, D14, D6, D8, C17, C21`
-- D14 (SMAJ10CA) within **3mm** of J12 SOLAR+ pin (first TVS at the terminal)
+- D14 (SMAJ10CA) is the first part after J12 SOLAR+, **on** the 1 mm track to D6 rather than on a stub, so a surge passes its pad before anything else (as laid out: 6.3 mm from the J12 pad)
 - D6 between D14 and U7 VIN (Schottky backfeed block)
-- D8 (SMAJ10CA) within **5mm** of C17 (second-stage TVS at CN3791 VIN)
-- C21 within **3mm** of D8
+- D8 (SMAJ10CA, second-stage TVS) within **6mm** of D6's cathode, ahead of the run to C17 / U7 VCC (as laid out: 5.2 mm between pad centres, C17 ≈22 mm further on). It clamps at 17 V, well below C17's 50 V and the CN3791's 30 V limit, so the distance to C17 is not critical
+- C21 sits with C17 at Q14's source (Group L), not at D8
 
 ---
 

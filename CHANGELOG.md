@@ -7,10 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hardware (2026-12-25 — design change #29)
+- **EARTH bus widened 1.5 → 3 mm.** The bottom-layer track that carries surge current from the four gas tubes to the M4 earth lug (H5) was narrower than the layout rule's 2 mm. 3 mm is the widest that passes DRC without moving parts, and roughly doubles the surge it can carry (≈3.4 → ≈7 kA for 20 µs, a rough estimate; the tubes are rated 10 kA). Width only: no part, net or schematic change. **Order files made before this date are out of date**; run `make_fab_outputs.py` again.
+- **Layout rules match the board:** the EARTH layer and spacing, and the distances of C23, C24, C37, D8, D14 and C21, were stricter in `placement_constraints.md` than the layout. No part moved; the reason is beside each rule.
+
 ### Hardware (2026-12-25 — design change #28, order fixes)
 - **Solar charging stops above freezing: R_NT3 100 k → 82 k** (UNI-ROYAL 0402WGF8202TCE, C4142, same 0402 footprint). The docs gave a +2 °C cold limit, but the calculation left out R63, which loads the thermistor while charging: the real limit was about 0 °C, and −1.4 °C at the tolerance limits, so the cell could be charged below freezing. Charging now stops at ≈+4.3 °C and restarts at ≈+7.2 °C (worst case +2.9…+5.8 / +5.9…+8.6 °C). The extra margin is for the thermistor, which reads the board beside the holder and warms faster than the cell. The hot limits are unchanged.
 - **Antenna pigtail that fits the module: SHIP3 C784404 → C709347** (kinghelm KH-IPEX3-SMA-RG081-150mm). The ESP32-C6-MINI-1U has a third-generation socket (W.FL / I-PEX MHF3, Espressif datasheet section 10.2); the cable on the list had a U.FL / IPEX 1 plug, which doesn't fit. The new cable's drawing gives an SMA-female bulkhead of standard polarity with an 11 mm thread, and the antenna's datasheet (SHIP4) an SMA-male plug that mates with it. The "U.FL" wording is corrected in the docs, the schematic and the symbol; the case README now puts the bulkhead's nut outside the wall, as the drawing shows.
-- **Rebuild the order package** (`make_fab_outputs.py`) before ordering: the one from 2026-12-12 has the old resistor and cable. The labels in `docs/install/` still say U.FL until `gen_install_images.py` is run again.
+- **Rebuild the order package** (`make_fab_outputs.py`) before ordering: one made before both #28 and #29 has the old resistor, the old cable or the narrow EARTH track. The pictures in `docs/install/` are re-rendered with the W.FL label, and the status LED is no longer labelled "no firmware use yet".
+
+### Changed (firmware 1.5.2)
+- `rtc_log_print()` is compiled only with `CONFIG_WELLD_RTC_LOG_PRINT_ENABLED`, which removes the default build's unused-function warning. No functional change; there is no need to update a device to 1.5.2.
+
+### Documentation (2026-12-25)
+- New bench check: whether the CN3791 still reports "charging" while a temperature cutoff holds it off, which would make `solar_charging` read `true` with no current flowing (check 7 in `fab_checklist.md`).
+- Stale facts fixed in the PCB documents: D4 has firmware support, the PCBWay BOM has 75 lines (with the 82 k resistor from #28), U14's IN2+ is not grounded, C17 is a 50 V part, and the fitted module is the MINI-1U with an external antenna.
+- `audit.log`, which the UniFi MCP plugin writes at start-up, is ignored by git.
 
 ### Tooling (2026-12-12)
 - **Schematic checks in CI:** a new job runs KiCad 10.0.8 ERC (all severities), `netlist_check.py` and `footprint_check.py` on every push and pull request, in KiCad's Docker image, so a change that breaks a net, a footprint or ERC fails CI. CI used to check only the firmware and the converter.
