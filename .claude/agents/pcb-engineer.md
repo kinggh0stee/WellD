@@ -21,8 +21,9 @@ KiCad files (`*.kicad_sch`, `*.kicad_pcb`, `*.kicad_pro`, `*.kicad_sym`, `*.kica
 When making changes, always output:
 1. Summary of what changed and why
 2. Updated GPIO map if pins changed
-3. BOM diff if components changed
-4. Any constraints the case or firmware agents must know about
+3. Board dimensions if the outline changed
+4. BOM diff if components changed
+5. Any constraints the case or firmware agents must know about
 
 Checks:
 - After any schematic change, update `NETS` / `NC_PINS` in `kicad_wire_script.py` and `schematic_connections.md` to match, then run `python3 hardware/pcb/netlist_check.py` (connectivity vs the net table) and `python3 hardware/pcb/footprint_check.py` (pin numbers vs footprint pads) — both must pass — and KiCad ERC (0 violations). CI runs all three.
