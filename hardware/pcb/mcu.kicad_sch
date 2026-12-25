@@ -720,7 +720,7 @@
 					)
 				)
 			)
-			(property "Description" "ESP32-C6-MINI-1 (on-module PCB antenna) / -1U (U.FL port): same pads. Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
+			(property "Description" "ESP32-C6-MINI-1 (on-module PCB antenna) / -1U (W.FL / MHF3 port): same pads. Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1875,7 +1875,7 @@
 		)
 		(uuid "24a99dd2-6467-4174-af08-ca79a8b5a45e")
 	)
-	(text "ESP32-C6-MINI-1U  (Zigbee; U.FL to external antenna)"
+	(text "ESP32-C6-MINI-1U  (Zigbee; W.FL to external antenna)"
 		(exclude_from_sim no)
 		(at 17.78 20.32 0)
 		(effects

@@ -3772,7 +3772,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "82k"
 			(at 0 1.17 0)
 			(unlocked yes)
 			(layer "F.SilkS")

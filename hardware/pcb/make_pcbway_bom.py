@@ -58,6 +58,7 @@ GENERIC = {
     ("15k", "Resistor_SMD:R_0402_1005Metric"): "C25756",
     ("30k", "Resistor_SMD:R_0402_1005Metric"): "C25776",
     ("75k", "Resistor_SMD:R_0402_1005Metric"): "C25798",
+    ("82k", "Resistor_SMD:R_0402_1005Metric"): "C4142",          # R_NT3 solar cold cutoff, 0402WGF8202TCE 1 %
     ("100k", "Resistor_SMD:R_0402_1005Metric"): "C25741",
     ("300k", "Resistor_SMD:R_0402_1005Metric"): "C25774",
     ("316k", "Resistor_SMD:R_0402_1005Metric"): "C25777",
@@ -87,10 +88,11 @@ OFF_LCSC = {
 LOOSE = [
     ("SHIP1", 4, "C7603441", "Field plug, 3-pos, for J4-J7 (push onto the headers or ship loose)"),
     ("SHIP2", 1, "C7603440", "Field plug, 2-pos, for J12 (push onto the header or ship loose)"),
-    ("SHIP3", 1, "C784404", "Antenna pigtail, IPEX (U.FL) to SMA, 15 cm: must be an SMA-female (jack) "
-                            "BULKHEAD with nut, standard polarity (not RP-SMA) - confirm with the seller"),
-    ("SHIP4", 1, "C54321736", "2.4 GHz antenna, 5 dBi, 195 mm: must be SMA-male standard polarity to mate "
-                              "with SHIP3 - confirm with the seller"),
+    # U6's socket is the 3rd-generation size (W.FL / I-PEX MHF3); a U.FL / IPEX 1 plug does not fit it.
+    ("SHIP3", 1, "C709347", "Antenna pigtail, IPEX 3 (W.FL / MHF3) to SMA-female BULKHEAD with nut, standard "
+                            "polarity, 15 cm. No substitute with a U.FL / IPEX 1 or IPEX 4 plug or an RP-SMA end"),
+    ("SHIP4", 1, "C54321736", "2.4 GHz antenna, 5 dBi, 195 mm, SMA-male standard polarity (inner pin): mates "
+                              "with SHIP3. No RP-SMA substitute"),
     ("SHIP5", 3, "C128868", "Cable gland M12x1.5, nylon IP68, for the case's SPARE / PROBE / EARTH holes "
                             "(with lock nut)"),
 ]

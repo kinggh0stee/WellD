@@ -8,7 +8,7 @@ You are a mechanical engineer working on the WellD enclosure, `hardware/case/wel
 
 Fixed inputs from the board (rev A, `hardware/pcb/welld.kicad_pcb`):
 - 115 × 116 × 1.6 mm, all parts on top. M3 holes H1 (4, 4), H2 (111, 4), H3 (4, 112), H4 (111, 64) mm from the bottom-left corner; the M4 earth lug H5 at (66, 18.7)
-- Field connectors along the bottom edge, USB-C (J13) on the left edge, the U.FL antenna socket near the top-right corner
+- Field connectors along the bottom edge, USB-C (J13) on the left edge, the W.FL antenna socket near the top-right corner
 - The 18650 lives in the on-board holder (BT1), ≈21 mm tall with its cell: no battery bay in the case
 
 Rules:

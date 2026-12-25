@@ -256,12 +256,12 @@ def overview(top, B, out):
         (B.fp["H3"], "l", ["Mounting holes, M3", "4 places (orange rings)"]),
         (B.fp["TP11"], "l", ["Test pads (TPx)", "see the test-point table"]),
         (p["BT1"]["1"], "l", ["18650 cell: + end", "positive cap here"]),
-        ((194.2, 55.6), "r", ["Antenna socket (U.FL)", "pigtail to the SMA on the case"]),
+        ((194.2, 55.6), "r", ["Antenna socket (W.FL)", "pigtail to the SMA on the case"]),
         (B.fp["TP13"], "r", ["FACTORY_RESET pad (TP13)", "see Factory reset"]),
         (B.fp["J10"], "r", ["PROG header (J10)", "UART: TX RX GND 3V3 BOOT EN"]),
         (B.fp["SW2"], "r", ["BOOT button (SW2)"]),
         (B.fp["SW1"], "r", ["RESET button (SW1)"]),
-        (B.fp["D4"], "r", ["Status LED (D4)", "no firmware use yet"]),
+        (B.fp["D4"], "r", ["Status LED (D4)", "flashes at each wakeup"]),
         (p["BT1"]["2"], "r", ["18650 cell: - end", "flat end here"]),
         (B.pads["J12"]["1"], "b", ["SOLAR (J12)", "+ / -"]),
         (B.pads["J7"]["2"], "b", ["SPARE (J7)", "optional sensor"]),
@@ -380,7 +380,7 @@ def corner(top, B, out):
     v = top.crop(x0, y0, B.edge[2], 84.0, scale=34.0).padded(left=900, right=820, top=30, bottom=30)
     ft, fb = font(42, True), font(32)
     items = [
-        ((194.2, 55.6), "l", ["U.FL antenna socket", "push the pigtail on straight"]),
+        ((194.2, 55.6), "l", ["W.FL antenna socket", "push the pigtail on straight"]),
         ((B.fp["U6"][0], 61.5), "l", ["ESP32-C6 module (U6)"]),
         (B.fp["SW1"], "l", ["RESET (SW1)"]),
         (B.fp["D4"], "l", ["Status LED (D4)"]),
@@ -473,7 +473,7 @@ def mounting(top, B, out):
     mark((x, y), "H5 earth lug M4 (%.1f, %.1f)" % (X(x), Y(y)), dy=-60)
     x, y = B.fp["J13"]
     mark((l, y), "USB-C centre: %.1f mm up" % Y(y), dx=40)
-    mark((194.2, 55.6), "U.FL (%.1f, %.1f)" % (X(194.2), Y(55.6)), dx=-26, dy=26)
+    mark((194.2, 55.6), "W.FL (%.1f, %.1f)" % (X(194.2), Y(55.6)), dx=-26, dy=26)
     # terminal centres along the bottom edge
     yb = v.px(0, b)[1]
     for ref in ("J12", "J7", "J6", "J4", "J5"):

@@ -13,7 +13,7 @@ The PCBWay order brings the assembled board plus the parts marked **(PCBWay)** b
 | Battery | 1 | 18650 **Li-ion** cell, name brand (e.g. Samsung 35E, LG MJ1), unprotected, ≈65 mm long | **Never LiFePO4**: both chargers charge to 4.2 V. The board has its own protection (DW01A + 8205A); a longer "protected" cell may not fit the holder |
 | Field plugs, 3-pole **(PCBWay)** | 4 | DEGSON 15EDGKN-3.5-03P-14-00A(H) (LCSC C7603441) | For J4, J5, J6, J7. Push-in spring terminals; keep the same brand as the headers |
 | Field plug, 2-pole **(PCBWay)** | 1 | DEGSON 15EDGKN-3.5-02P-14-00A(H) (LCSC C7603440) | For J12 (solar) |
-| Antenna pigtail **(PCBWay)** | 1 | U.FL (IPEX MHF1) to **SMA** female bulkhead, 1.13 mm cable, 100–150 mm (BAT WIRELESS BWIPX1-SMA-1.13L150, LCSC C784404) | Check SMA vs RP-SMA: the pigtail and the antenna must match |
+| Antenna pigtail **(PCBWay)** | 1 | **W.FL (IPEX 3 / MHF3)** to **SMA** female bulkhead, 0.81 mm cable, 100–150 mm (kinghelm KH-IPEX3-SMA-RG081-150mm, LCSC C709347) | Not U.FL (IPEX 1): the common, larger plug doesn't fit this module, and forcing it can break the socket. Check SMA vs RP-SMA: the pigtail and the antenna must match |
 | Antenna **(PCBWay)** | 1 | 2.4 GHz, SMA male, 2–5 dBi (ZIISOR TX2400-JKS-20, 5 dBi, LCSC C54321736) | Outside the case, vertical, clear of the metal casing if possible |
 | Level transducer | 1 or 2 | Submersible 4–20 mA, **2-wire**, supply range including 12 V (9–36 V types are ideal), **vented cable** | Pick the range to cover the deepest water column you expect; you enter it in the firmware (section 8). Input 2 (J5) is read only when the firmware is built with `CONFIG_WELLD_LOOP2_ENABLED` (see the J5 wiring row below) |
 | Temperature probe | 1 | DS18B20 waterproof probe, 3-wire, 5 m cable | Hangs down the well beside the transducer (used for the water-density correction) |
@@ -56,11 +56,11 @@ For an enclosure of your own: four M3 holes at H1 (4, 4), H2 (111, 4), H3 (4, 11
 2. The board powers up as soon as the cell is in; there is no power switch. A cell put in backwards is blocked by the reverse-polarity FET (D5): nothing powers up and nothing is damaged, but take it out again straight away — the protection circuit draws about 30 mA from a reversed cell.
 3. If nothing happens with the cell the right way round, plug in USB-C for a few seconds: like most 18650 protection circuits, the DW01A can wake up in its "disconnected" state and a charger releases it.
 
-The board charges the cell from USB-C (≈580 mA) and from the solar panel (500 mA, between about +2 and +44 °C). The two chargers never run together: solar has priority.
+The board charges the cell from USB-C (≈580 mA) and from the solar panel (500 mA, between about +4 and +44 °C). The two chargers never run together: solar has priority. Charging a lithium cell below freezing damages it for good, so after a cold spell solar charging waits until the board is back above about +7 °C.
 
 ## 5. Antenna and earth
 
-**Antenna:** clip the U.FL end of the pigtail onto the socket at the top-left corner of the module (press straight down until it clicks; never lever it with a screwdriver). Run the cable without sharp bends to the SMA bulkhead in the top wall of the case and screw the antenna on outside. Checking the link afterwards is part of section 10.
+**Antenna:** clip the W.FL (small) end of the pigtail onto the socket at the top-left corner of the module (press straight down until it clicks; never lever it with a screwdriver). Run the cable without sharp bends to the SMA bulkhead in the top wall of the case and screw the antenna on outside. Checking the link afterwards is part of section 10.
 
 **Earth:** bolt the ring lug of the earth wire to the **EARTH lug (H5)** with an M4 screw, and run the wire as short and straight as possible to the steel well casing (a clamp on bare metal) or to a ground rod. All four gas-discharge tubes dump lightning surges from the field cables into this lug, so without it they can't do their job.
 
@@ -138,7 +138,7 @@ Close the case with everything in its final place (silica-gel pack in, the eight
 | `battery` / `battery_voltage` | 0–100 % / 3.0–4.2 V | `null`: the battery reading failed (see the test points below) |
 | `device_lqi` | Above ≈100 | Low or the device often drops off: check the pigtail is clicked home, move the antenna away from metal, or use a higher-gain antenna |
 | `zb_fails` | 0 | Above 0: sends are failing (coordinator out of range or offline). From 3 in a row the device waits 30 min between tries to save the battery |
-| `solar_charging` | `true` in sunshine while the cell isn't full | Always `false` in sunshine: check the panel wiring and that the panel's open-circuit voltage is at least ≈6 V |
+| `solar_charging` | `true` in sunshine while the cell isn't full and the board is above about +7 °C | Always `false` in sunshine on a mild day: check the panel wiring and that the panel's open-circuit voltage is at least ≈6 V |
 
 The level is right when it matches a tape measure: if it is off by a constant amount, adjust `level_offset` in Zigbee2MQTT; if the error grows with depth, check `transducer_range` against the transducer's range. A new value takes effect within two wakeups (the device picks it up the next time it reports, then uses it from the following reading); press RESET twice, a few seconds apart, to apply it at once.
 

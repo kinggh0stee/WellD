@@ -1325,7 +1325,7 @@
 				)
 			)
 		)
-		(property "Description" "ESP32-C6-MINI-1 (on-module PCB antenna) / -1U (U.FL port): same pads. Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
+		(property "Description" "ESP32-C6-MINI-1 (on-module PCB antenna) / -1U (W.FL / MHF3 port): same pads. Symbol from Espressif kicad-libraries (ESP32-C6-MINI-1/U), CC-BY-SA 4.0 with the KiCad design exception."
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
