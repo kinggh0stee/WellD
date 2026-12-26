@@ -236,7 +236,7 @@ jobs:
       # KiCad's symbol and footprint libraries; a fresh config has no global
       # library tables, so they are seeded from the image's templates (without
       # them ERC reports every KiCad library symbol as missing).
-      - name: ERC, netlist vs the net table, symbol pins vs footprint pads
+      - name: ERC, netlist vs the net table, board DRC, symbol pins vs footprint pads
         run: |
           docker run --rm \
             -v "${GITHUB_WORKSPACE}:/project" \
@@ -250,6 +250,8 @@ jobs:
               kicad-cli sch erc --severity-all --exit-code-violations \
                 -o /tmp/erc.rpt hardware/pcb/welld.kicad_sch || { cat /tmp/erc.rpt; exit 1; }
               python3 hardware/pcb/netlist_check.py
+              kicad-cli pcb drc --refill-zones --schematic-parity --severity-error \
+                --exit-code-violations -o /tmp/drc.rpt hardware/pcb/welld.kicad_pcb || { cat /tmp/drc.rpt; exit 1; }
               FP=/usr/share/kicad/footprints
               if [ -d "$FP" ]; then
                 python3 hardware/pcb/footprint_check.py --kicad-footprints "$FP"

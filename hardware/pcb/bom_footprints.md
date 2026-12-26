@@ -144,6 +144,10 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | L1 | 4.7uH | `Inductor_SMD:L_Vishay_IFSC-1515AH_4x4x1.8mm` | IFSC1515AHER4R7M01 (Vishay) | C844955 | 4.7 µH, Isat ≈2 A (≥ 1 A required: ≈0.9 A peak with both loops in current limit), DCR 90 mΩ |
 | D15 | MBRA340T3G | `Diode_SMD:D_SMA` | MBRA340T3G (onsemi) | C26178 | Boost rectifier SW → VLOOP |
 | Q3 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | VLOOP input disconnect (VBAT → L1) — stops sleep leakage into the loop terminals. Logic-level part like D5 (#27): carries the boost's ≈0.9 A inductor peaks with V_GS = −VBAT |
+| Q16 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | Start switch of the 16 V supply (design change #32): on at once, charges C22 through R78 |
+| R78 | 3R3 HP | `Resistor_SMD:R_1206_3216Metric` | CRCW12063R30FKEAHP (Vishay, pulse-proof, 0.75 W) | C844038 | Limits the start-up surge until Q3 closes (#32). 11,820 in stock (LCSC, 2026-12-26). Don't substitute a standard thick-film part: it takes up to 4.4 W for under a millisecond at every reading |
+| R79 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate delay with C47 (≈22 ms, #32) |
+| C47 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Q3 gate delay (#32) |
 | Q4 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Q3 gate driver (VBOOST_EN) |
 | R29 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate pull-up (off by default) |
 | R27 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | VBOOST_EN pull-down (GPIO5 floats in deep sleep) |
@@ -153,7 +157,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C20 | 22uF 25V DNF **DNF** | `Capacitor_SMD:C_1210_3225Metric` | — | generic | DNF (design change #31): charging it at every reading pulled +3V3 below the brownout level on a worn or cold cell. C22 alone carries VLOOP. If bench check 8 shows an unsteady VLOOP, fit 4.7 µF 50 V here |
 | C22 | 10uF 50V | `Capacitor_SMD:C_1206_3216Metric` | CGA5L1X7R1H106KT0Y0N (TDK) | C531431 | VLOOP output, X7R 1206 |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
-| SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Leave open. **Never bridge with U6 fitted:** it puts VBAT (up to 4.2 V) straight on GPIO5. Bench method: `docs/installation.md` section 11 |
+| SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Leave open; bridge only to hold the loop supply on for a measurement (`docs/installation.md` section 11) |
+| R80 | 30k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Between SJ1 and VBAT: keeps GPIO5 at ≤ 3.3 V with SJ1 bridged (#32) |
 | SJ2 | VLOOP *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm` | — | generic | Bridged: VLOOP → VLOOP_CH2 (open to isolate channel 2 — then leave J5 LOOP+ unconnected) |
 
 ## 4–20 mA channels

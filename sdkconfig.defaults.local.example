@@ -54,13 +54,12 @@
 
 # 16 V VLOOP boost enable — MT3608B EN, gated by firmware before transducer read
 # CONFIG_WELLD_VLOOP_GPIO=5
-# Loop warm-up before the reading (10–1000 ms): at least your transducer's
+# Loop warm-up before the reading (30–1000 ms): at least your transducer's
 # start-up / switch-on time. Many datasheets don't give one, and too short a
 # wait gives low readings or none, so this template starts at 500 ms (about
-# 2.6 mAh a day at 5-minute reports; the firmware's own default is 10). Lower it
+# 2.6 mAh a day at 5-minute reports; the firmware's own default is 30). Lower it
 # with the bucket test in docs/installation.md, section 8.
 CONFIG_WELLD_VLOOP_SETTLE_MS=500
-# CONFIG_WELLD_VLOOP_SOFT_START=y   # growing pulses before the warm-up; see README before turning it off
 
 # Solar charging detect — /CHRG, active-low (CN3791 on 1S boards)
 # CONFIG_WELLD_SOLAR_DETECT_GPIO=6

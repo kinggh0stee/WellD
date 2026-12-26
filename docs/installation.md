@@ -170,9 +170,9 @@ Set these in `sdkconfig.defaults.local` before building (every option is in the 
 | `CONFIG_WELLD_SENSOR_OFFSET_CM` | Distance from the transducer to your zero point, ±600 cm: `+15` if it hangs 15 cm above the well bottom and you want depth from the bottom; `-50` if it hangs 50 cm below the outlet pipe you measure from |
 | `CONFIG_WELLD_SLEEP_DURATION_SEC` | Reporting interval in seconds, default 300. Adaptive sleep shortens it while the level moves and lengthens it when the well is at rest |
 | `CONFIG_WELLD_ZIGBEE_CHANNEL_MASK` | Your coordinator's channel only (e.g. `0x00008000` for channel 15) for faster joins; the default scans them all |
-| `CONFIG_WELLD_VLOOP_SETTLE_MS` | The transducer's start-up time in ms (10–1000). The template sets **500**, because many datasheets don't give one and too short a wait gives low readings or none. Lower it with the test below |
+| `CONFIG_WELLD_VLOOP_SETTLE_MS` | The transducer's start-up time in ms (30–1000). The template sets **500**, because many datasheets don't give one and too short a wait gives low readings or none. Lower it with the test below |
 
-**Find the transducer's start-up time (on the bench).** Hang the transducer in a bucket or a length of pipe filled with water, at a depth you can measure. Build with 1000 and note the level. Then try 500, 100 and 10, and keep the lowest value that still gives the same level. A long wait costs battery: 500 ms is about 2.6 mAh a day at 5-minute reports.
+**Find the transducer's start-up time (on the bench).** Hang the transducer in a bucket or a length of pipe filled with water, at a depth you can measure. Build with 1000 and note the level. Then try 500, 100 and 30, and keep the lowest value that still gives the same level. A long wait costs battery: 500 ms is about 2.6 mAh a day at 5-minute reports.
 
 ## 9. Pair with Zigbee2MQTT
 
@@ -235,18 +235,18 @@ The whole board draws about 30–50 µA between readings.
 
 | Jumper | Factory | What it does |
 |--------|---------|--------------|
-| SJ1 VBOOST | Open | **Never bridge it on a board with the ESP32 module fitted.** It ties processor pin GPIO5 straight to the cell: up to 4.2 V on a 3.3 V pin, which the firmware also drives low. To keep the 16 V loop supply on for a measurement, use the steps below |
+| SJ1 VBOOST | Open | Leave it open. Bridged, it turns the 16 V loop supply on through R80 (30 kΩ) whenever the module is asleep or in reset, which empties the cell. It harms nothing: R80 keeps processor pin GPIO5 at 3.3 V or less. Bridge it only to keep the supply on for a measurement, as below |
 | SJ2 VLOOP | Bridged | Feeds loop input 2 (J5). Open it to isolate input 2; then leave J5's +V unconnected |
 | SJ3 LED_DIS | Bridged | Status LED D4: a short flash every wakeup, failure patterns (section 9). Open to disconnect it |
 | SJ4 / SJ5 UART_TX / RX | Bridged | Connect the module's UART to the PROG header J10 |
 
-**Keeping the 16 V loop supply on for a measurement** (leave SJ1 open):
+**Keeping the 16 V loop supply on for a measurement:**
 
 1. Hold the board in reset for the whole measurement: keep RESET pressed, or join EN to GND on the PROG header (J10). GPIO5 then lets go of the enable line.
-2. Connect a **10 kΩ resistor** from TP3 (+3V3) to SJ1's **left** pad, the enable side, with the board turned so that the SJ1 label reads upright. The right pad is the cell. Don't let solder or the lead join the two.
-3. TP2 now holds ≈15.9 V, so a meter can read it. Take the resistor off before you release reset: left on, it turns the supply back on whenever the board sleeps, which empties the cell.
+2. Join SJ1's two pads, with solder or tweezers.
+3. TP2 now holds ≈15.9 V, so a meter can read it. Open SJ1 again before you release reset: left bridged, it turns the supply back on whenever the board sleeps, which empties the cell.
 
-If reset slips while the resistor is on, nothing is harmed: the pin sinks only about 0.3 mA through 10 kΩ. Don't leave out the resistor or feed the pad from the cell.
+If reset slips while SJ1 is bridged, nothing is harmed: the pin sinks only about 0.1 mA through R80.
 
 ## 12. Maintenance
 

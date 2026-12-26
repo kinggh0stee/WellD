@@ -43,7 +43,7 @@ Connect USB and open the serial monitor: `idf.py -p /dev/ttyACM0 monitor` for th
 
 ### 3a. `transducer short-circuit (voltage=... mV, ... µA > 21 mA)`
 
-More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈26–36 mA, so the reading sits at ≈2.6–3.6 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 10 ms a dead short is caught after 10 ms (`… at warm-up … loop switched off`).
+More than 21 mA through the shunt: the transducer is in a fault/alarm state or LOOP+ is shorted to the signal wire. On the PCB the limiter caps it at ≈26–36 mA, so the reading sits at ≈2.6–3.6 V and nothing is damaged; `water_level` is published as `null`. With `CONFIG_WELLD_VLOOP_SETTLE_MS` above 30 ms a dead short is caught after 30 ms (`… at warm-up … loop switched off`).
 
 ### 4. `Zigbee send failed (N consecutive)` repeatedly
 

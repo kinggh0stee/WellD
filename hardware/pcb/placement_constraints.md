@@ -23,7 +23,7 @@ These components must land on a specific board edge:
 ## Must-Be-Near Groups (hard rules from datasheets)
 
 ### Group A — MT3608B boost hot loop
-`Q3 → L1 → U8 SW → D15 → C22` (and the empty C20 pads) — the SW→D15→C22 loop must be tight.
+`Q3 (and Q16 → R78 at start-up) → L1 → U8 SW → D15 → C22` (and the empty C20 pads) — the SW→D15→C22 loop must be tight.
 - L1 within **3mm** of U8 SW pin
 - D15 (MBRA340T3G rectifier) within **3mm** of U8 SW pin; C20/C22 within **3mm** of D15 cathode
 - U8 pin 6 is NC (MT3608B datasheet); its unfitted cap C43 was removed 2026-12-06

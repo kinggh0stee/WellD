@@ -167,19 +167,19 @@ menu "WellD Sensor"
 
     config WELLD_VLOOP_SETTLE_MS
         int "Loop warm-up before the 4-20 mA reading (ms)"
-        range 10 1000
-        default 10
+        range 30 1000
+        default 30
         help
             Time VLOOP is held on before the shunt is sampled. It must cover
             both the 16 V rail and the transducer: the boost output cap
-            (C22) charges through the Q3 load-disconnect P-FET, so the rail
-            needs longer than the bare MT3608B soft-start (< 5 ms typical) -
-            10 ms is the PCB minimum. The transducer itself must also have
-            reached a valid output by then; some need tens or hundreds of
+            (C22) charges through a start resistor (R78) until the Q3
+            load-disconnect P-FET closes, up to 20 ms on a weak cell with
+            two loops - 30 ms is the PCB minimum. The transducer itself
+            must also have reached a valid output by then; some need tens or hundreds of
             milliseconds after power-up, so set this to the start-up
             ("switch-on") time in its datasheet if that is longer. Each extra
             millisecond keeps the 16 V boost and the loop on: roughly
-            20-120 mA from the cell per channel while it lasts. Above 10 ms
+            20-120 mA from the cell per channel while it lasts. Above 30 ms
             the firmware samples the loop once the rail is up and switches it
             straight off at >= 25 mA, confirmed by a second reading 5 ms
             later (a cable shorted to the signal wire - above NAMUR alarm
@@ -189,19 +189,6 @@ menu "WellD Sensor"
             for shunts up to ~115 ohm (above that 25 mA exceeds what AIN0 can
             measure). A cable shorted to ground reads 0 mA and looks like an
             open loop; the hardware limiter covers it.
-
-    config WELLD_VLOOP_SOFT_START
-        bool "Switch the 16 V loop supply on in growing pulses"
-        default y
-        help
-            Pulses the VLOOP enable pin for about 0.1 s, each pulse a little
-            longer than the last, before it stays HIGH. This limits what the
-            boost converter draws from a worn or cold cell while VLOOP
-            charges, whatever soft-start the MT3608B itself has (its
-            datasheet gives no time). The warm-up above starts after the
-            pulses. Turn it off only once a scope shows +3V3 staying above
-            2.8 V without it (fab_checklist.md, bench check 16). It makes no
-            difference on a dev board with its own loop supply.
 
     config WELLD_BATT_DIV_EN_GPIO
         int "Battery divider enable GPIO (Q2 gate)"
