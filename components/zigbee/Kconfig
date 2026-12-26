@@ -20,4 +20,15 @@ menu "WellD Zigbee"
             The device waits longer than this only while a report is still
             waiting for its acknowledgement.
 
+    config WELLD_ZIGBEE_JOIN_AWAKE_SEC
+        int "Time to stay awake after joining a network (s)"
+        default 60
+        range 0 300
+        help
+            After pairing, Zigbee2MQTT asks the device about 19 questions,
+            one after the other, to learn what it is. The device has to stay
+            awake for them; normal wakeups are not affected. Increase it if
+            pairing ends with the device listed as unsupported or with a
+            failed interview. 0 = no longer than a normal wakeup.
+
 endmenu

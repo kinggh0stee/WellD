@@ -94,7 +94,10 @@ bool welld_delivery_backlog_done(const welld_delivery_t *d);
 /* What zigbee_send() should do now:
  *   window_elapsed — the minimum awake time after the last report is over
  *                    (the coordinator may write settings in it)
- *   ota_running    — an update is downloading; the cycle ends with it */
+ *   ota_running    — an update is downloading; the cycle ends with it
+ *   just_joined    — the device joined the network in this wakeup. The window
+ *                    is then longer, and it is kept even when a report fails:
+ *                    the coordinator is still asking what this device is */
 typedef enum {
     WELLD_CYCLE_WAIT,
     WELLD_CYCLE_SENT,
@@ -102,7 +105,7 @@ typedef enum {
 } welld_cycle_t;
 
 welld_cycle_t welld_cycle_next(welld_delivery_state_t delivery, bool window_elapsed,
-                               bool ota_running);
+                               bool ota_running, bool just_joined);
 
 /* A battery reading below this cannot come from a running device: the DW01A
  * isolates the cell at 2.4 V and the LDO-fed rail browns the ESP32-C6 out

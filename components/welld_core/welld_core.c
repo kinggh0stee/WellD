@@ -86,9 +86,10 @@ bool welld_delivery_backlog_done(const welld_delivery_t *d)
 }
 
 welld_cycle_t welld_cycle_next(welld_delivery_state_t delivery, bool window_elapsed,
-                               bool ota_running)
+                               bool ota_running, bool just_joined)
 {
     if (ota_running) return WELLD_CYCLE_WAIT;
+    if (just_joined && !window_elapsed) return WELLD_CYCLE_WAIT;
     if (delivery == WELLD_DELIVERY_FAILED) return WELLD_CYCLE_FAILED;
     if (delivery == WELLD_DELIVERY_DONE && window_elapsed) return WELLD_CYCLE_SENT;
     return WELLD_CYCLE_WAIT;

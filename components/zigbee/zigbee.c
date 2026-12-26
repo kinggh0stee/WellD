@@ -41,6 +41,7 @@ static const char *TAG = "zigbee";
 #define EP_SPARE         10  /* J7 contact — only with CONFIG_WELLD_SPARE_INPUT_ENABLED */
 #define SEND_DELAY_MS    CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS
 #define TOTAL_TIMEOUT_MS 25000  /* max time to find coordinator before giving up */
+#define JOIN_AWAKE_MS    (CONFIG_WELLD_ZIGBEE_JOIN_AWAKE_SEC * 1000)
 
 /* OTA image identity — both fields must match the header of every .zigbee file
    built for this device. Using 0xFFFF (wildcard) would accept images from any
@@ -116,6 +117,10 @@ static volatile uint32_t s_settings_written_mask = 0;
 /* True while the device has no network: factory-new at start-up and not
    (yet) joined by steering. See zigbee_not_joined(). */
 static volatile bool     s_not_joined = false;
+/* The device joined a network in this wakeup, at s_joined_us: it stays awake
+   for JOIN_AWAKE_MS from then on. */
+static volatile bool     s_just_joined = false;
+static int64_t           s_joined_us   = 0;
 /* Attribute storage handed to the stack (uint16 or int16 per setting). */
 static union {
     uint16_t u;
@@ -627,7 +632,7 @@ static void build_reports(void)
 static void check_cycle(void)
 {
     switch (welld_cycle_next(welld_delivery_state(&s_delivery), s_window_elapsed,
-                             s_ota_in_progress)) {
+                             s_ota_in_progress, s_just_joined)) {
     case WELLD_CYCLE_SENT:
         xEventGroupSetBits(s_events, SENT_BIT);
         break;
@@ -695,7 +700,8 @@ static void send_next_reports(void)
         /* Ask the coordinator for a newer firmware image (see send_ota_query). */
         send_ota_query();
 
-        xTimerStart(s_finish_timer, 0);
+        /* After a join the longer window is already running (start_join_window). */
+        if (!s_just_joined) xTimerStart(s_finish_timer, 0);
     }
 }
 
@@ -722,6 +728,22 @@ static void send_reports(void)
     build_reports();
     send_next_reports();
     check_cycle();
+}
+
+/* Keep the device awake for a while after joining. Zigbee2MQTT now interviews
+ * it: about 19 requests, one after the other, for the endpoints and the
+ * device's name. It starts an interview only when a device joins, so one cut
+ * off by deep sleep leaves the device paired but unknown. */
+static void start_join_window(void)
+{
+    if (JOIN_AWAKE_MS <= SEND_DELAY_MS) return;
+    s_joined_us   = esp_timer_get_time();
+    s_just_joined = true;
+    /* Both calls (re)start their timer. */
+    xTimerChangePeriod(s_finish_timer, pdMS_TO_TICKS(JOIN_AWAKE_MS), 0);
+    xTimerChangePeriod(s_timeout_timer, pdMS_TO_TICKS(JOIN_AWAKE_MS + TOTAL_TIMEOUT_MS), 0);
+    ESP_LOGI(TAG, "joined a network — staying awake %d s for the coordinator's questions",
+             JOIN_AWAKE_MS / 1000);
 }
 
 static void log_and_send_reports(const char *how)
@@ -786,6 +808,7 @@ static bool zb_signal_handler(const ezb_app_signal_t *signal)
         const ezb_bdb_signal_simple_params_t *params = ezb_app_signal_get_params(signal);
         if (params->status == EZB_BDB_STATUS_SUCCESS) {
             s_not_joined = false;
+            start_join_window();
             log_and_send_reports("joined");
         } else {
             ESP_LOGE(TAG, "steering failed (status=%d)", params->status);
@@ -1057,6 +1080,7 @@ bool zigbee_send(float level_m,
 {
     s_ota_begin_failed  = false;
     s_window_elapsed    = false;
+    s_just_joined       = false;
     memset(&s_delivery, 0, sizeof(s_delivery));
     s_ota_aborted       = false;
     s_level_m           = level_m;
@@ -1098,7 +1122,8 @@ bool zigbee_send(float level_m,
         return false;
     }
 
-    /* Wait for SENT/FAIL. During an OTA download neither bit is set for
+    /* Wait for SENT/FAIL. After a join that takes JOIN_AWAKE_MS longer, which
+     * the timers in zb_task end. During an OTA download neither bit is set for
      * potentially many minutes (welld_cycle_next() waits while
      * s_ota_in_progress), so keep re-waiting while OTA is running instead of
      * falling through on timeout and deep-sleeping mid-transfer. The wait is
@@ -1109,6 +1134,7 @@ bool zigbee_send(float level_m,
      * over at a later wakeup. */
     EventBits_t bits;
     bool ota_running;
+    bool joining;
     do {
         bits = xEventGroupWaitBits(s_events, SENT_BIT | FAIL_BIT,
                                    pdFALSE, pdFALSE,
@@ -1121,7 +1147,9 @@ bool zigbee_send(float level_m,
             s_ota_aborted = true;
             ota_running   = false;
         }
-    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && ota_running);
+        joining = s_just_joined &&
+                  esp_timer_get_time() - s_joined_us < (JOIN_AWAKE_MS + TOTAL_TIMEOUT_MS) * 1000LL;
+    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && (ota_running || joining));
 
     /* Park the stack (step 4 above). */
     xTimerStop(s_timeout_timer, 0);

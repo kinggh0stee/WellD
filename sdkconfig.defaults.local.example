@@ -45,6 +45,7 @@
 # to speed up joining. ch11=0x800 ch15=0x8000 ch20=0x100000 ch25=0x2000000
 # CONFIG_WELLD_ZIGBEE_CHANNEL_MASK=0x07FFF800
 # CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS=2000
+# CONFIG_WELLD_ZIGBEE_JOIN_AWAKE_SEC=60
 
 # ---------- Hardware I/O (custom PCB) ----------
 # I2C bus — ADS1115 + MAX17048 fuel gauge (optional, probed)

@@ -218,25 +218,37 @@ static void test_cycle_waits_for_acks_after_the_window(void)
     /* The coordinator is down behind a working router: when the 2 s window
      * is over nothing is acknowledged, and until 1.5.2 that was "sent". */
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
-                          welld_cycle_next(WELLD_DELIVERY_PENDING, true, false));
+                          welld_cycle_next(WELLD_DELIVERY_PENDING, true, false, false));
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_FAILED,
-                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, false));
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, false, false));
 }
 
 static void test_cycle_keeps_the_window_for_settings(void)
 {
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
-                          welld_cycle_next(WELLD_DELIVERY_DONE, false, false));
+                          welld_cycle_next(WELLD_DELIVERY_DONE, false, false, false));
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_SENT,
-                          welld_cycle_next(WELLD_DELIVERY_DONE, true, false));
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, false, false));
 }
 
 static void test_cycle_update_download_holds_the_device_awake(void)
 {
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
-                          welld_cycle_next(WELLD_DELIVERY_DONE, true, true));
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, true, false));
     TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
-                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, true));
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, true, false));
+}
+
+static void test_cycle_join_window_is_kept_whatever_the_reports_do(void)
+{
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, false, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, false, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_SENT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_FAILED,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, false, true));
 }
 
 /* welld_zb_encode_temp ----------------------------------------------------- */
@@ -1046,6 +1058,7 @@ static int run_tests(void)
     RUN_TEST(test_cycle_waits_for_acks_after_the_window);
     RUN_TEST(test_cycle_keeps_the_window_for_settings);
     RUN_TEST(test_cycle_update_download_holds_the_device_awake);
+    RUN_TEST(test_cycle_join_window_is_kept_whatever_the_reports_do);
     RUN_TEST(test_encode_temp_positive);
     RUN_TEST(test_encode_temp_negative);
     RUN_TEST(test_encode_temp_zero);

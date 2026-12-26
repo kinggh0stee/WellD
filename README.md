@@ -218,6 +218,7 @@ All options have sensible defaults. Only change what differs from your hardware.
 |--------|---------|-------------|
 | `CONFIG_WELLD_ZIGBEE_CHANNEL_MASK` | `0x07FFF800` | Channels to scan; narrow to your coordinator's channel to speed up joins |
 | `CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS` | `2000` | Minimum time the device stays awake after its last report, in which the coordinator can write settings or offer an update. The device stays awake longer only while a report is still waiting for its acknowledgement (a missing one is given up on after about 6.4 s) |
+| `CONFIG_WELLD_ZIGBEE_JOIN_AWAKE_SEC` | `60` | Time the device stays awake after joining a network, so that Zigbee2MQTT can finish its interview. Only after pairing; normal wakeups are not affected |
 
 ### Hardware I/O
 
@@ -277,7 +278,7 @@ sudo systemctl restart zigbee2mqtt
 
 ### 2. Pair the device
 
-Enable permit-join in `configuration.yaml`, power up the board, and wait for the join. First pairing takes up to 25 s; subsequent wakeups resume the network in a few seconds from the state cached in the `zb_storage` partition (no permit-join needed). Disable permit-join once paired.
+Enable permit-join in `configuration.yaml`, power up the board, and wait for the join. First pairing takes up to 25 s, and the device then stays awake for another minute while Zigbee2MQTT interviews it; subsequent wakeups resume the network in a few seconds from the state cached in the `zb_storage` partition (no permit-join needed). Disable permit-join once paired.
 
 ### 3. MQTT payload
 
