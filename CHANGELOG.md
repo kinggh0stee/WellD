@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (firmware 1.6.1, 2026-12-26)
+- **Secure Boot is off by default.** It was on, but the build signed nothing and the installation guide never mentioned it: `idf.py flash` leaves the bootloader out when it is on, and the chip refuses unsigned firmware, so a new board flashed by the guide would not start. Once a signed image had run, the chip would have been locked to one key for good. A board without it installs the released update files as they are. What it protected against is someone already on the Zigbee network offering a fake update. It can still be turned on before a board's first flash: the steps are in `sdkconfig.defaults.local.example`. The partition table stays at 0x10000. No firmware code changed.
+- **The local config template sets the loop warm-up to 500 ms** (`CONFIG_WELLD_VLOOP_SETTLE_MS`; the firmware default stays 10 ms), because many transducers don't state their start-up time. The installation guide has a bench test to find the right value.
+- **Alerts blueprint:** the fast-drop default is 300 cm/h instead of 30. In a dug well with a 36-inch ring, pumping 15 l/min lowers the level by about 137 cm/h, so 30 went off on normal use.
+
+### Documentation (2026-12-26, from the check against the core idea)
+- **The installation guide is written for a dug well**, with the steel-casing case as the exception. New: the case on a wooden post with a backing board (the ears' holes are 197 × 87 mm apart, which no document said), the cable through the concrete lid, how deep the transducer can hang, and disinfecting afterwards. The hose-clamp mounting is gone: the band pulls on thin plastic ears.
+- **No earth wire and no ground rod on a dug well.** A rod would be a second earth beside the well water that the transducer already sits in. The EARTH lug is for a steel casing.
+- **The Zigbee2MQTT converter steps work with version 2.x:** `welld.js` and its `lib` folder go into `external_converters/`, and `advanced.enable_external_js` has to be on. The old steps copied one file and used a setting that no longer exists.
+- **The temperature probe is optional**, as the correction it gives is about 1 mm in 5 m of well water.
+- **Corrected figures:** a transducer gets at least 12.2 V at 20 mA (the docs left out R70/R71); the fab checklist's loop test allows a 0.75 V drop at J4 (0.55 V would have failed a good board); earth wire ≥ 4 mm² everywhere. Stale notes about U.FL, loop 2, `FULL_MV` and the awake time are fixed, also in the text notes on the schematic (no connection, part or order-file change).
+
 ### Fixed (firmware 1.6.0, found by the full check of 2026-12-25)
 - **A crashing update undoes itself.** The boot counter behind the rollback was an `RTC_DATA_ATTR` variable, which the bootloader reloads on every reset except a deep-sleep wakeup. An update that crashed at start-up reset its own counter each time, never reached 3, and needed a USB cable. The counter now survives a crash (`RTC_NOINIT_ATTR` with a checksum) and belongs to one image. An update that crashes before the counter runs is undone by the bootloader (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`). **That option is in the bootloader, so a board flashed with an older version needs one USB flash to get it.**
 - **Unsent readings and the event log survive a crash or watchdog restart** for the same reason. The log has a new `CRASH` event, and an interrupt-watchdog reset is logged as `WATCHDOG` like the docs say.

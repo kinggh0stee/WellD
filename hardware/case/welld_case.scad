@@ -89,7 +89,7 @@ sma_z = 23;
 /* [Zip-tie bars in the left column, for a silica-gel pack] */
 tie_bars = [[20, 70], [20, 110]];
 
-/* [Mounting ears: screws for a wall or post, slots for hose clamps on a pipe] */
+/* [Mounting ears: screws for a wall or a backing board (holes 197 x 87 mm apart); hose-clamp slots, not recommended] */
 ear_y = [28, 115];
 ear_len = 22;
 ear_w = 24;

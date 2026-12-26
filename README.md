@@ -73,15 +73,15 @@ The layout follows these thermal rules (full list in `hardware/pcb/placement_con
 | Terminal | Wire | ESD / surge protection |
 |----------|------|------------------------|
 | +V / SIG / GND (J4, J5) | 4–20 mA transducer, two-wire (+V = supply +, SIG = signal −, GND = shield) | GDT1 / GDT2 3-electrode 90 V tubes from +V and SIG to EARTH at the terminal, then R70–R73 10 Ω pulse-proof series resistors so the tube fires before the TVS is overloaded; D9 / D10 SMAJ5.0A TVS (400 W, DO-214AC); D18 / D20 SMAJ18A on each LOOP+ terminal, D17 / D19 MBRA340T3G steering LOOP+ surges into D11 (SMAJ18A on VLOOP), ≈26–36 mA current limiter per channel; D1 PRTR5V0U2X rail clamp at ADS1115 inputs |
-| 1W VCC / DATA / GND (J6) | DS18B20 probe (5 m down the well) | GDT3 3-electrode 90 V tube to EARTH at the terminal; R75 220 Ω pulse-proof in DATA, then D12 PRTR5V0U2X rail clamp (SOT-143B, 0.5 pF — well below the 800 pF 1-Wire add limit); VCC fed through R28 100 Ω pulse-proof |
+| 1W VCC / DATA / GND (J6) | DS18B20 probe (optional, cable up to 5 m down the well) | GDT3 3-electrode 90 V tube to EARTH at the terminal; R75 220 Ω pulse-proof in DATA, then D12 PRTR5V0U2X rail clamp (SOT-143B, 0.5 pF — well below the 800 pF 1-Wire add limit); VCC fed through R28 100 Ω pulse-proof |
 | SPARE 3V3 / SIG / GND (J7) | Spare sensor on GPIO3 (ADC1_CH3) | Same as J6: GDT4 to EARTH, R77 220 Ω pulse-proof to GPIO3 clamped by D12's second channel, supply through R76 100 Ω pulse-proof (≤ 5 mA budget) |
-| EARTH (H5) | M4 lug: bond wire (≥ 2.5 mm²) to the well casing or a ground rod | Common return of all four gas tubes; R74 (0 Ω) ties board GND to it — remove R74 to float the board |
+| EARTH (H5) | M4 lug: bond wire (≥ 4 mm²) to a **steel** well casing. Leave it empty on a dug well, with no ground rod ([why](docs/installation.md#5-antenna-and-earth)) | Common return of all four gas tubes; R74 (0 Ω) ties board GND to it, so without an earth wire they still clamp line to line and to board GND — remove R74 to float the board |
 | Battery | Single generic 18650 (3.0–4.2 V) in the on-board SMD holder **BT1** (MYOUNG BH-18650-B1BA002, LCSC C2988620) — no cable, no connector (the XT30 was deleted 2026-07-19) | On-board 1S protection **DW01A + AO8810** in the cell− path (generic bare cells have no PCM): over-discharge ≈2.5 V, over-charge ≈4.3 V, over-current. D13 SMAJ5.0CA bidirectional TVS at the cell+ tab (bidirectional, so a reversed cell is not shorted through it); D5 AO3401A P-ch MOSFET in series on cell+ blocks a **reversed-inserted cell**; R31 10 kΩ gate pull-down holds D5 on |
 | SOLAR+/−      | Solar panel, ≤ **10 V Voc** (6 V-nominal panels — 1S conversion 2026-07-19; the 2S design accepted 12 V panels) | D14 SMAJ10CA bidirectional TVS (400 W, DO-214AC) at the terminal, plus second-stage D8 SMAJ10CA at the CN3791 VIN (keep the panel lead short — no gas tube on this input) |
 
 ### RF / antenna
 
-The board uses the **ESP32-C6-MINI-1U-H4**: no RF trace or connector on the board — the module's own W.FL / MHF3 socket (third generation; a U.FL plug doesn't fit) takes a W.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna on the case wall, for range at a wellhead (metal casing, pits, distance). The module sits in the top-right corner, opposite the cable edge, and the board keeps Espressif's copper keep-out at that end, so the internal-antenna **ESP32-C6-MINI-1-H4** (same pads) still fits for a site that doesn't need the external antenna. Firmware is identical for both modules.
+The board uses the **ESP32-C6-MINI-1U-H4**: no RF trace or connector on the board — the module's own W.FL / MHF3 socket (third generation; a U.FL plug doesn't fit) takes a W.FL → SMA-jack bulkhead pigtail to an external 2.4 GHz antenna on the case wall, for range at a wellhead (metal, pits, distance). The module sits in the top-right corner, opposite the cable edge, and the board keeps Espressif's copper keep-out at that end, so the internal-antenna **ESP32-C6-MINI-1-H4** (same pads) still fits for a site that doesn't need the external antenna. Firmware is identical for both modules.
 
 ### Assembly notes (PCBWay)
 
@@ -100,9 +100,9 @@ Connector placement (115 × 116 mm, 4-layer board; every terminal's name and pin
 
 ### 4–20 mA loop
 
-The MT3608B boost converter lifts VLOOP to **16 V** (R23 1.91 MΩ / R24 75 kΩ → 15.88 V) to power the transducer loop. Each channel's LOOP+ is fed through a two-transistor current limiter (sense resistor R52/R54, BCP53 pass Q8/Q10 in SOT-223, clamp Q9/Q11) that holds a shorted cable at ≈26–36 mA, so the firmware just reports the short — before design change #21 a short pulled amps from the cell and tripped the DW01A protection, leaving the device dead until a charger reconnected. The limiter costs ≈0.46 V at 20 mA, which is why VLOOP went from 12 V to 16 V: a transducer now gets ≈12.6 V at 20 mA (VLOOP −5 %), comfortable for 9–36 V types; 12 V-minimum types work with short cables (≤ ≈30 Ω loop resistance) and the 100 Ω shunt. The boost is asynchronous: D15 (MBRA340T3G Schottky) carries the switch node to VLOOP, and a Q3 (P-FET) / Q4 (level-shifter) load-disconnect switch in series with the inductor prevents VBAT from leaking through L1 + D15 to the loop terminals during deep sleep. GPIO5 drives both the MT3608B EN and the Q4 gate; R27 pulls the net low while GPIO5 is isolated in deep sleep.
+The MT3608B boost converter lifts VLOOP to **16 V** (R23 1.91 MΩ / R24 75 kΩ → 15.88 V) to power the transducer loop. Each channel's LOOP+ is fed through a two-transistor current limiter (sense resistor R52/R54, BCP53 pass Q8/Q10 in SOT-223, clamp Q9/Q11) that holds a shorted cable at ≈26–36 mA, so the firmware just reports the short — before design change #21 a short pulled amps from the cell and tripped the DW01A protection, leaving the device dead until a charger reconnected. The limiter costs ≈0.46 V at 20 mA, which is why VLOOP went from 12 V to 16 V: a transducer now gets at least ≈12.2 V at 20 mA (VLOOP −5 %, after the limiter, the two 10 Ω surge resistors and the 100 Ω shunt), comfortable for 9–36 V and 10–30 V types; 12 V-minimum types work only with short cables (≤ ≈11 Ω loop resistance). The boost is asynchronous: D15 (MBRA340T3G Schottky) carries the switch node to VLOOP, and a Q3 (P-FET) / Q4 (level-shifter) load-disconnect switch in series with the inductor prevents VBAT from leaking through L1 + D15 to the loop terminals during deep sleep. GPIO5 drives both the MT3608B EN and the Q4 gate; R27 pulls the net low while GPIO5 is isolated in deep sleep.
 
-Firmware gates GPIO5 high for `CONFIG_WELLD_VLOOP_SETTLE_MS` — **10 ms** by default: MT3608B soft-start plus rail settling through the Q3 load-disconnect P-FET into C20/C22 (raised from 5 ms in the 2026-07 PCB review) — before reading, then drives it low immediately after. The transducer must also produce a valid output within that window: if its datasheet start-up (switch-on) time is longer, raise the option to match.
+Firmware gates GPIO5 high for `CONFIG_WELLD_VLOOP_SETTLE_MS` — **10 ms** by default: MT3608B soft-start plus rail settling through the Q3 load-disconnect P-FET into C20/C22 (raised from 5 ms in the 2026-07 PCB review) — before reading, then drives it low immediately after. The transducer must also produce a valid output within that window: if its datasheet start-up (switch-on) time is longer, raise the option to match. Many datasheets give none, so the local config template starts at 500 ms; the [installation guide](docs/installation.md#8-configure) has a bench test for the right value.
 
 The ADS1115 measures the voltage across a shunt resistor on the loop return: PGA ±4.096 V, single-shot at 860 SPS, AIN0 vs GND. (20 mA × 100 Ω = 2.0 V would sit at the very top of the ±2.048 V range, which clips at 20.47 mA — too low to see the > 21 mA short-circuit fault.)
 
@@ -110,7 +110,7 @@ The ADS1115 measures the voltage across a shunt resistor on the loop return: PGA
 
 Each loop cable first meets a 3-electrode 90 V gas-discharge tube (GDT1 / GDT2, TDK T83-A90X) that shorts both wires to the EARTH lug in a lightning-induced surge, then 10 Ω pulse-proof resistors (R70–R73) that make the tube fire before the board-side clamps saturate. The loop signal terminals are protected by SMAJ5.0A TVS diodes (D9 / D10, 400 W, DO-214AC/SMA). The 5 V standoff (6.4 V minimum breakdown) keeps the 2.0 V working point far below the knee, so leakage stays negligible; Behind them, R3 / R5 (1 kΩ) and the D1 rail clamp protect the ADS1115 inputs: with the cable shorted, the loop limiter keeps the signal node at ≤ ≈3.5 V; should a limiter fail, D9 holds it at ≈7–8 V while VLOOP is on and 1 kΩ limits the current D1 dumps into +3V3 to ≈3.5 mA (with the earlier 100 Ω it was ≈40 mA, more than the LDO-fed rail can absorb). C3 / C5 (100 nF) form a filter with the shunt and the series resistor (τ = (R2 + R3)·C3 ≈ 110 µs, ≈1.45 kHz) that settles to 0.01 % in about 1 ms; C4 / C6 are DNP footprints (value `10uF DNF`) — fitting them would slow the input to τ ≈ 11 ms. The forward diode of the TVS clamps negative transients. (The earlier SMAJ3.3CA leaked up to 800 µA at its standoff — replaced 2026-07-14.)
 
-The probe cable (J6) runs 5 m down the well, so it gets the same first stage: GDT3 from VCC and DATA to EARTH, then R75 (220 Ω pulse-proof) in DATA and R28 (100 Ω pulse-proof) in the VCC feed. Behind R75 the DATA line is clamped by D12, a PRTR5V0U2X dual-channel rail clamp in SOT-143B (the same part as D1 at the ADS1115 inputs), with C46 (100 nF) on D12's VCC pin to take the clamped current. D12 clamps the data line to 3V3 + ~0.5 V during an ESD transient in sub-nanosecond response time. The added capacitance per channel is 0.5 pF, which is negligible compared to the 800 pF DS18B20 bus limit and does not affect 1-Wire timing.
+The probe cable (J6) can run 5 m down the well, so it gets the same first stage: GDT3 from VCC and DATA to EARTH, then R75 (220 Ω pulse-proof) in DATA and R28 (100 Ω pulse-proof) in the VCC feed. Behind R75 the DATA line is clamped by D12, a PRTR5V0U2X dual-channel rail clamp in SOT-143B (the same part as D1 at the ADS1115 inputs), with C46 (100 nF) on D12's VCC pin to take the clamped current. D12 clamps the data line to 3V3 + ~0.5 V during an ESD transient in sub-nanosecond response time. The added capacitance per channel is 0.5 pF, which is negligible compared to the 800 pF DS18B20 bus limit and does not affect 1-Wire timing.
 
 ### Battery monitoring
 
@@ -132,7 +132,7 @@ The case is in [`hardware/case/`](hardware/case/README.md): a sealed, 3D-printed
 
 ![The WellD case](hardware/case/img/closed.png)
 
-- **Size:** base 211 × 185 × 38 mm including its four mounting ears (screws or hose clamps); lid 184 × 188 mm. Mount it with the glands facing down.
+- **Size:** base 211 × 185 × 38 mm including its four mounting ears (screw holes 197 × 87 mm apart, so a post needs a backing board); lid 184 × 188 mm. Mount it with the glands facing down.
 - **Openings:** six glands in the bottom wall (solar, spare, probe, earth wire, loop 1, loop 2); a split gland in the left wall for a USB-C cable that stays plugged into J13; an ePTFE breather vent; the antenna's SMA bulkhead in the top wall.
 - **Seal:** 2 mm silicone cord in the lid, eight M3 screws into heat-set inserts outside the seal, and hard stops so the cord can't be over-squeezed.
 - **Inside:** the board on four M3 standoffs, a captive M4 nut under the earth lug (H5), and pads on the lid that keep the 18650 in its holder.
@@ -259,15 +259,18 @@ All options have sensible defaults. Only change what differs from your hardware.
 
 ### 1. Install the external converter (before pairing)
 
+Zigbee2MQTT 2.x loads converters from the `external_converters` folder inside its data folder: the folder that holds `configuration.yaml`, for example `/opt/zigbee2mqtt/data`, or `/config/zigbee2mqtt` for the Home Assistant app (add-on). The converter needs its `lib` folder beside it, so copy both:
+
 ```bash
-cp zigbee2mqtt/welld.js /opt/zigbee2mqtt/data/
+mkdir -p /opt/zigbee2mqtt/data/external_converters
+cp -r zigbee2mqtt/welld.js zigbee2mqtt/lib /opt/zigbee2mqtt/data/external_converters/
 ```
 
-Add it to `/opt/zigbee2mqtt/data/configuration.yaml`:
+New installations from Zigbee2MQTT 2.11 on have external converters switched off. Turn them on in `configuration.yaml`:
 
 ```yaml
-external_converters:
-  - welld.js
+advanced:
+  enable_external_js: true
 ```
 
 Restart Zigbee2MQTT:
@@ -275,6 +278,8 @@ Restart Zigbee2MQTT:
 ```bash
 sudo systemctl restart zigbee2mqtt
 ```
+
+If the log says `Cannot find module './lib/welld_convert'`, the `lib` folder is missing. Zigbee2MQTT has then renamed the converter to `welld.js.invalid`: copy both again and restart. Pasting `welld.js` into the frontend's converter page doesn't work for the same reason. The `external_converters:` list in `configuration.yaml` was for Zigbee2MQTT 1.x and does nothing now.
 
 ### 2. Pair the device
 
@@ -337,7 +342,7 @@ The Z2M–Home Assistant integration auto-creates these entities:
 | Alert | When |
 |-------|------|
 | Low water | `water_level` falls below your threshold (default 1.0 m) |
-| Fast drop | `water_level_rate` falls faster than your threshold (default 30 cm/h): a leak, or a pump that won't stop |
+| Fast drop | `water_level_rate` falls faster than your threshold (default 300 cm/h): a leak, or a pump that won't stop. Keep it above your normal pumping |
 | Sensor fault | `water_level` turns unknown: the transducer loop is open or shorted ([TROUBLESHOOTING.md](TROUBLESHOOTING.md)) |
 | Low battery | `battery` falls below your threshold (default 20 %) |
 | Silent | Nothing has arrived for your chosen time (default 2 h) |
@@ -387,15 +392,17 @@ The OTA file-version `0xMMmmPP00` (major << 24 | minor << 16 | patch << 8; e.g. 
 git tag v1.5.0 && git push origin v1.5.0
 ```
 
-The *Release* workflow (`.github/workflows/release.yml`) checks that the tag equals `PROJECT_VER`, builds that commit in the same ESP-IDF container as CI, and publishes a GitHub Release with `welld-<ver>-unsigned.bin`, `welld-<ver>-unsigned.ota.zigbee` and `SHA256SUMS`. The images are **unsigned**, because the Secure Boot key never leaves your machine, and a board flashed from `sdkconfig.defaults` refuses an unsigned update. Download the `.bin` and sign it in an ESP-IDF terminal:
+The *Release* workflow (`.github/workflows/release.yml`) checks that the tag equals `PROJECT_VER`, builds that commit in the same ESP-IDF container as CI, and publishes a GitHub Release with `welld-<ver>-unsigned.bin`, `welld-<ver>-unsigned.ota.zigbee` and `SHA256SUMS`. Deploy the `-unsigned.ota.zigbee` file as it is (step 3).
+
+Only a board you built with **Secure Boot** on (off by default, see `sdkconfig.defaults.local.example`) refuses an unsigned update. For that one, download the `.bin` and sign it in an ESP-IDF terminal:
 
 ```bash
 python tools/sign_ota.py --key secure_boot_signing_key.pem welld-1.5.0-unsigned.bin
 ```
 
-That writes `welld-1.5.0-signed.bin` and `welld-1.5.0.ota.zigbee`, packed with the same manufacturer code, image type and file version as below. Deploy the `.ota.zigbee` (step 3). The release's own `-unsigned.ota.zigbee` is only for boards built without Secure Boot.
+That writes `welld-1.5.0-signed.bin` and `welld-1.5.0.ota.zigbee`, packed with the same manufacturer code, image type and file version as below. Deploy that `.ota.zigbee` instead.
 
-**Locally:** after `idf.py build` (signed, on the machine whose `sdkconfig.defaults.local` enables `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES`), wrap the binary with the in-repo packer (stdlib Python; same file layout as esp-zigbee-sdk's `image_builder_tool`):
+**Locally:** after `idf.py build`, wrap the binary with the in-repo packer (stdlib Python; same file layout as esp-zigbee-sdk's `image_builder_tool`):
 
 ```bash
 python tools/ota_image_create.py \
@@ -545,7 +552,7 @@ W (sensor): DS18B20 ROM changed: stored=28ff1234ab000002 active=28ff5678cd000003
 
 ## Power
 
-The device spends nearly all of its time in deep sleep. Each wakeup is typically 6–12 seconds of active current (I²C reads, Zigbee send, 1-Wire conversion), followed by a sleep window of 1–30 minutes depending on rate-of-change. At the default 5-minute interval, average current is well under 1 mA — months of runtime on a single 18650 (3.6 V nominal, ≈3–3.4 Ah for a quality generic cell). The RT9080 LDO's 2 µA quiescent current and the MAX17048's ≈4 µA hibernate current keep the standby draw low (board budget ≈30–50 µA: ≈27–32 µA of IC current plus the reverse leakage of the solar Schottkys D16/D21), and the Q3/Q5 high-side disconnect switches leave no DC path from VBAT during sleep except the IC quiescents and that leakage. Charging is dual-path: solar via the CN3791 MPPT charger (500 mA) and USB-C via the TP4056 (≈580 mA). Both are autonomous, and solar has priority: while the CN3791 is charging, a hardware interlock keeps the TP4056 off, so the cell never sees both at once (with a flat cell the interlock is unpowered and USB charging always works).
+The device spends nearly all of its time in deep sleep. Each wakeup is a few seconds of active current (I²C reads, Zigbee send, 1-Wire conversion): about 2.4 s in simulation, not yet measured on a board, followed by a sleep window of 1–30 minutes depending on rate-of-change. At the default 5-minute interval, average current is well under 1 mA — months of runtime on a single 18650 (3.6 V nominal, ≈3–3.4 Ah for a quality generic cell). The RT9080 LDO's 2 µA quiescent current and the MAX17048's ≈4 µA hibernate current keep the standby draw low (board budget ≈30–50 µA: ≈27–32 µA of IC current plus the reverse leakage of the solar Schottkys D16/D21), and the Q3/Q5 high-side disconnect switches leave no DC path from VBAT during sleep except the IC quiescents and that leakage. Charging is dual-path: solar via the CN3791 MPPT charger (500 mA) and USB-C via the TP4056 (≈580 mA). Both are autonomous, and solar has priority: while the CN3791 is charging, a hardware interlock keeps the TP4056 off, so the cell never sees both at once (with a flat cell the interlock is unpowered and USB charging always works).
 
 Both power-control GPIOs (VLOOP, BATT_DIV_EN) are driven low and the GPIO matrix is isolated (`esp_sleep_gpio_isolate()`) before every `esp_deep_sleep()` call to eliminate leakage through partially-driven outputs during sleep.
 

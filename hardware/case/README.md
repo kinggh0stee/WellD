@@ -1,6 +1,6 @@
 # WellD case
 
-A sealed, 3D-printed ASA enclosure for the WellD board (rev A, 115 × 116 mm). Cable glands in the bottom wall, a breather vent, the antenna on top, a USB-C cable through a split gland, and ears for screws or hose clamps.
+A sealed, 3D-printed ASA enclosure for the WellD board (rev A, 115 × 116 mm). Cable glands in the bottom wall, a breather vent, the antenna on top, a USB-C cable through a split gland, and ears for screws.
 
 ![The closed case](img/closed.png)
 
@@ -37,7 +37,7 @@ A sealed, 3D-printed ASA enclosure for the WellD board (rev A, 115 × 116 mm). C
 
 - **Earth lug:** the pillar under H5 holds a captive M4 nut, so the earth ring lug bolts on from the top.
 - **The cell stays put:** three pads on the lid stop 1.5 mm above the top of the 18650 cell.
-- **Mounting:** four ears on the back plate. Each has a 5.5 mm screw hole (M5 / #10, wall or post) and a 14 × 4 mm slot for a stainless hose clamp around the well casing or a pipe. Mount the case with the glands facing down.
+- **Mounting:** four ears on the back plate. Each has a 5.5 mm screw hole (M5 / #10). **The four holes are 197 mm apart across and 87 mm apart up and down**, wider than a 4×4 or 6×6 post, so on a post the case goes on a backing board ([installation guide, section 3](../../docs/installation.md#mount-the-case-on-a-wooden-post)). The 14 × 4 mm slots beside the holes were meant for hose clamps around a pipe; don't hang the case by them, because the band pulls on the thin plastic ears. Mount the case with the glands facing down.
 - **Lid labels:** WellD, gh0stee.com, and the name of each opening above it (debossed).
 
 ![Section through the cell: board on its standoffs, holder, lid pads](img/section.png)
@@ -108,17 +108,17 @@ Print the base on its back and the lid on its outer face, as the STLs lie. The t
 | Heat-set inserts, M3 × 5.7 (OD 4.6, e.g. Ruthex RX-M3x5.7) | 12 | 8 for the lid, 4 for the board. 4.0 mm holes, 6.5 mm deep |
 | Screws, M3 × 12, A4 stainless, button head | 8 | Lid |
 | Screws, M3 × 6, A4 stainless, plus M3 washers | 4 + 4 | Board |
-| M4 nut, A4 stainless | 1 | Captive in the pillar under H5 |
-| M4 × 10 screw, A4 stainless, plus a spring washer | 1 | Earth ring lug on H5 |
+| M4 nut, A4 stainless | 1 | Captive in the pillar under H5; used only with an earth wire (steel casing) |
+| M4 × 10 screw, A4 stainless, plus a spring washer | 1 | Earth ring lug on H5; steel casing only |
 | Silicone cord, 2.0 mm solid (O-ring cord) | 0.7 m | Lid seal; buy 1 m |
-| Cable glands, nylon IP68, M16×1.5 (cable 4–8 mm) | 3 | SOLAR, LOOP 1, LOOP 2; with their sealing washers |
+| Cable glands, nylon IP68, M16×1.5 (cable 4–8 mm) | 3 | SOLAR, LOOP 1, LOOP 2; with their sealing washers. A dug well with one transducer needs 2 |
 | Cable glands, nylon IP68, M12×1.5 (cable 3–6.5 mm) | 3 | SPARE, PROBE, EARTH. Come with the PCBWay order (BOM line SHIP5, HIWA M12*1.5, LCSC C128868) |
 | Split cable gland, M20×1.5, IP67, for pre-terminated cables (e.g. PFLITSCH UNI Split Gland M20, polycarbonate), with the split seal insert for your USB-C cable's diameter | 1 | USB. Body, seal and dome nut all open, so it closes around a cable whose plugs are already on; no ordinary gland lets a USB-C plug through |
-| Blanking plugs, M12×1.5 / M16×1.5 / M20×1.5 | as needed | For SPARE, LOOP 2 or USB when nothing goes through them |
+| Blanking plugs, M12×1.5 / M16×1.5 / M20×1.5 | as needed | For every opening nothing goes through. A dug well with one transducer: 1 × M16 (LOOP 2), 3 × M12 (SPARE, EARTH, PROBE), 1 × M20 (USB, if you skip the cable) |
 | Breather vent, M12×1.5, ePTFE membrane, IP68 (e.g. GORE PolyVent M12) | 1 | Right wall. Lets the case breathe without letting water in, and stops condensation pumping in |
-| USB-C cable, plus a silicone cap or sealed pouch for its outer end | 1 | Stays installed through the split gland; see below |
+| USB-C cable, plus a silicone cap or sealed pouch for its outer end | 1 | Optional: stays installed through the split gland, see below. Updates go over Zigbee, so you can plug the hole and open the lid for the rare USB job |
 | Silica-gel pack, 5–10 g | 1 | Tied to the bars in the left column; replace it at the yearly check |
-| Stainless hose clamps (band ≤ 13 mm) **or** 4 × M5 / #10 stainless screws | 2 or 4 | Pipe or wall mounting |
+| #10 × 1 in (or M5 × 25) stainless pan-head screws, with washers | 4 | Case to a backing board or a wall |
 
 ## Assemble
 
@@ -134,7 +134,7 @@ Print the base on its back and the lid on its outer face, as the STLs lie. The t
    - Keep the outer end capped. The case stays sealed either way; the cap only protects the plug. Without a cable, close the hole with an M20 blanking plug.
 6. **Antenna:** click the pigtail's small W.FL (IPEX 3) plug onto the module's socket (straight down; never lever it). Screw the antenna onto the SMA outside.
 7. **Field cables:** through their glands, into the plugs (push-in), plugs onto the headers. Leave a little slack in the chamber, then tighten the glands.
-8. **Earth:** ring lug on H5 with the M4 × 10 and spring washer, into the captive nut.
+8. **Earth (steel casing only):** ring lug on H5 with the M4 × 10 and spring washer, into the captive nut.
 9. **Cell and desiccant:** fit the cell (+ at the left end of the holder). Zip-tie the silica-gel pack in the left column.
 10. **Seal:**
     - Press the silicone cord into the lid's groove without stretching it. Cut it to length so the ends butt together at the top edge, and join them with a drop of silicone-rated cyanoacrylate.
