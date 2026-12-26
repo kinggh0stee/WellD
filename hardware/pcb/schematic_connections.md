@@ -41,7 +41,8 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | 29 | **EARTH bus 1.5 → 3 mm (2026-12-25)** — copper width only, on the B.Cu track that joins the four GDT centre pins to H5; no part, net or footprint change. The layout rule asked for ≥ 2 mm and the board had 1.5 mm; 3 mm is the widest that passes DRC without moving parts. Rough fusing estimate for a 20 µs surge: ≈3.4 → ≈7 kA (the tubes are rated 10 kA). `placement_constraints.md` now also describes the as-laid-out positions of C23, C24, C37, D8, D14 and C21, which were reviewed and left where they are. **Electrical gate:** (1)–(5) n/a, no schematic change |
 | 30 | **Part quality review (2026-12-25)** — part and value changes only; no net, footprint or copper change. The first boards are a small, long-life run, so the cost-downs that gave up quality are undone and three parts LCSC had run out of are replaced. D16/D21 SS34 → **STPS1L40A** (ST, low leakage); D6/D15/D17/D19 SS34 → **MBRA340T3G** (onsemi); Q6 8205A → **AO8810** (AOS); F2 2.5 A → **1.5 A hold** (Bourns MF-MSMF150/24X-2); D8/D14 → ST; Q9/Q11 → onsemi; RT1/RT2 → Nanjing Shiheng; FB1, the 10 µF 0805s and C8 → Murata; D4/D7 → Lite-On; J4–J7/J12 and their plugs → Phoenix Contact. Full table and the parts kept: `bom_footprints.md`, *Quality review*. **Electrical gate:** (1) companion parts unchanged; (2) no net change; (3) MBRA340T3G and STPS1L40A 40 V vs 16.7 V VLOOP and the 17 V solar clamp ✓, STPS1L40A 1 A vs the 0.5 A solar charge ✓, AO8810 20 V V_DS and ±8 V V_GS vs ≤ 4.2 V ✓, F2 24 V vs 5 V and 1.00 A hold at 60 °C vs 0.58 A ✓; (4)/(5) n/a. | D16 and D21 stay two different parts from D17/D19 on purpose: the first pair needs low leakage, the second a 3 A die, so that ≈45 A of surge doesn't lift LOOP+ far above VLOOP. |
 | 31 | **C20 not fitted (2026-12-26)** — C20 (22 µF on VLOOP) gets the DNP flag and the value `22uF 25V DNF`; the footprint stays. No net, copper or Gerber change. At every reading Q3 joins VBAT to the empty VLOOP capacitors through L1 and D15, a path the MT3608B cannot limit. In simulation the 32 µF of C20 + C22 pulled +3V3 to 2.36 V on a 3.4 V cell with 0.25 Ω (worn or very cold), below the ESP32-C6's 2.51 V brownout level, so the device could restart at every reading. With C22 alone the lowest value is 2.93 V. That still rests on the MT3608B's own soft-start, whose time the datasheet doesn't give: #32 removes that dependence. **Electrical gate:** (1) C22 (10 µF 50 V X7R, ≈7 µF at 16 V) stays as the output capacitor; ripple and stability are bench check 8; (2) no net change; (3) C22 50 V vs 16.7 V and a 28.5 V simulated surge peak ✓ (C20 was a 25 V part); (4)/(5) n/a. | Found by simulating the whole board before the first order; the earlier reviews had accepted the inrush for its effect on L1 only. |
-| 32 | **Soft start for the 16 V supply, and a safe SJ1 (2026-12-26)** — new Q16 (AO3401A), R78 (3.3 Ω 1206 pulse-proof), R79 (100 kΩ), C47 (220 nF), R80 (30 kΩ). Q4 now drives **LOOP_ON_N**: Q16 turns on at once and charges C22 from VBAT through R78 and L1 (**LOOP_PRE**), while R79/C47 hold back Q3's gate (**Q3_GATE**), so Q3 shorts out Q16 + R78 about 7–20 ms later. R29 moves from Q3_GATE to LOOP_ON_N. R80 sits between SJ1 pad B (**SJ1_FEED**) and VBAT. **Simulation** (cell with 0.25 Ω, no soft-start in the MT3608B): lowest +3V3 at 3.4 V 2.31 → 3.04 V, at 3.2 V 2.31 → 2.85 V; two independent models agree within 0.05 V. Over 60 random part sets for each cell and load, the lowest value is 2.69 V (3.2 V cell, both sensor cables shorted). VLOOP is up in 3 ms with one loop, 19 ms at worst with two. **Never pulse VBOOST_EN to soften the start:** with this circuit it closes Q3 before C22 is charged, and the dip comes back (2.4 V simulated). **Electrical gate:** (1) R29 still pulls LOOP_ON_N up, so both P-FETs are off in sleep; (2) new nets LOOP_ON_N, LOOP_PRE, SJ1_FEED; (3) R78 0.75 W: ≤ 4.4 W for < 1 ms and ≤ 24 mJ a start (both cables shorted), 5 mJ normally; C47 16 V vs 4.2 V ✓; (4)/(5) n/a. | #31 relied on an undocumented soft-start time or on firmware. A bridged SJ1 put up to 4.2 V on GPIO5 (limit 3.6 V); with R80 and R27 it gets 3.23 V at a full cell. |
+| 32 | **Soft start for the 16 V supply, and a safe SJ1 (2026-12-26)** — new Q16 (AO3401A), R78 (3.3 Ω 1206 pulse-proof), R79 (100 kΩ), C47 (220 nF), R80 (30 kΩ). Q4 now drives **LOOP_ON_N**: Q16 turns on at once and charges C22 from VBAT through R78 and L1 (**LOOP_PRE**), while R79/C47 hold back Q3's gate (**Q3_GATE**), so Q3 shorts out Q16 + R78 about 7–20 ms later. R29 moves from Q3_GATE to LOOP_ON_N. R80 sits between SJ1 pad B (**SJ1_FEED**) and VBAT. **Simulation** (cell with 0.25 Ω, no soft-start in the MT3608B): lowest +3V3 at 3.4 V 2.31 → 3.04 V, at 3.2 V 2.31 → 2.85 V; two independent models agree within 0.05 V. Over 60 random part sets for each cell and load, the lowest value is 2.69 V (3.2 V cell, both sensor cables shorted). VLOOP is up in 3 ms with one loop, 19 ms at worst with two (all with C22 alone; #33 has the figures with C20). **Never pulse VBOOST_EN to soften the start:** with this circuit it closes Q3 before C22 is charged, and the dip comes back (2.4 V simulated). **Electrical gate:** (1) R29 still pulls LOOP_ON_N up, so both P-FETs are off in sleep; (2) new nets LOOP_ON_N, LOOP_PRE, SJ1_FEED; (3) R78 0.75 W: ≤ 4.4 W for < 1 ms and ≤ 24 mJ a start (both cables shorted), 5 mJ normally; C47 16 V vs 4.2 V ✓; (4)/(5) n/a. | #31 relied on an undocumented soft-start time or on firmware. A bridged SJ1 put up to 4.2 V on GPIO5 (limit 3.6 V); with R80 and R27 it gets 3.23 V at a full cell. |
+| 33 | **USB plug-in spike damped, C20 fitted again (2026-12-26)** — **(1)** new R81 (0.47 Ω 1206, 0.33 W) in series between F2 pin 2 (new net **VUSB_F**) and VUSB. A live cable's inductance rings with the empty C27 and C28; in simulation VUSB peaked above 9 V with a long cable, over the TP4056's 8 V absolute maximum. With R81 the peak is 5.7 V with 5.5 V at the plug (`sim/usb_plugin.py`; a second model with other cables gives 6.3 V at worst). R64 stays on VUSB, behind R81, so the charge current's 0.27 V drop doesn't move the TP4056's temperature window. **(2)** C20 is fitted again, as **10 µF 50 V X7R 1210** (was 22 µF 25 V, then left off in #31). C22 alone gives about 7 µF at 16 V, and the MT3608B datasheet recommends 22 µF; with C20 it is about 14 µF. #32 now limits the surge, so C20 no longer pulls the battery down: see the lowest +3V3 below. **Simulation with C20 fitted** (cell with 0.25 Ω, no soft-start in the MT3608B): lowest +3V3 3.03 V at a 3.4 V cell and 2.85 V at 3.2 V in ngspice (`sim/vloop_start.py`); 2.74 V over 24 random part sets for each cell and load (3.25 V cell, both sensor cables shorted). VLOOP is up in about 5 ms with one loop, 14 ms at worst with two and 17 ms with both cables shorted, inside the firmware's 30 ms. **Electrical gate:** (1) n/a; (2) new net VUSB_F, no net renamed; (3) R81 0.16 W at the 0.58 A charge ✓ (rated 0.33 W at 70 °C), VCC 4.67 V while charging from 5.0 V, above the TP4056's 4.5 V; C20 50 V vs 16.7 V ✓; (4)/(5) n/a. | Found by the second simulation of the whole board. Both changes went in with #32's copper change, before the first order. |
 
 ---
 
@@ -58,7 +59,8 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | DW_OD / DW_OC | gate drive | DW01A discharge/charge FET gate outputs → Q6 G1/G2 |
 | DW_CS | ≈0V | DW01A current-sense input (R58 to system GND) |
 | DW_D | ≈0V | Q6 common-drain node (D1+D2 tied) |
-| VUSB | 5V | USB-C VBUS after F2 polyfuse |
+| VUSB | 5V | Charger supply: USB-C VBUS after F2 and R81 |
+| VUSB_F | 5V | Between F2 and R81 (0.47 Ω, #33) |
 | VUSB_IN | 5V | USB-C VBUS raw (J13 VBUS pins, before F2) |
 | VSOLAR | ≤10V (Voc) | Solar input after D6 diode = CN3791 VCC node (6 V-nominal panel) |
 | VSOLAR_IN | ≤10V (Voc) | Solar panel raw (J12 terminal, before D6) |
@@ -147,7 +149,7 @@ Changes #1–#17 (2026-07-05…07-14) belong to the superseded 2S design and are
 | C17, C21 | pin 2 | CN3791 VIN filters |
 | C18 | pin 2 | CN3791 BAT cap |
 | C19 | pin 2 | MT3608B VIN bypass |
-| C20 (DNF), C22 | pin 2 | VLOOP output caps |
+| C20, C22 | pin 2 | VLOOP output caps |
 | C23, C24 | pin 2 | ADS1115 VDD decoupling (+3V3_ADS side) |
 | C13 | pin 2 | ESP32-C6 VCC3V3 decoupling (100 nF; with C15 = Espressif's 10 µF + 100 nF reference) |
 | C15 | pin 2 | ESP32-C6 bulk |
@@ -282,7 +284,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | Q3 AO3401A | D | VLOOP_L | To inductor |
 | Q3 AO3401A | G | Q3_GATE | Through R79 (100k) from LOOP_ON_N, C47 (220nF) to VBAT: closes 7–20 ms after Q16 (#32) |
 | Q16 AO3401A | S / D / G | VBAT / LOOP_PRE / LOOP_ON_N | Start switch: on at once (#32) |
-| R78 (3.3 Ω 1206) | 1 / 2 | LOOP_PRE / VLOOP_L | Limits the current that charges C22 until Q3 closes |
+| R78 (3.3 Ω 1206) | 1 / 2 | LOOP_PRE / VLOOP_L | Limits the current that charges C20 and C22 until Q3 closes |
 | R29 (100k) | 1 / 2 | VBAT / LOOP_ON_N | Holds Q16 and, through R79, Q3 off |
 | Q4 AO3400A | D | LOOP_ON_N | Level shifter: pulls Q16's gate low, and Q3's through R79 |
 | Q4 AO3400A | G | VBOOST_EN | With R27 pull-down |
@@ -293,7 +295,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | U8 MT3608B | pin 6 | — (no-connect) | NC per the MT3608B datasheet; the unfitted C43 was removed 2026-12-06 |
 | D15 MBRA340T3G | anode | VLOOP_SW | Boost rectifier |
 | D15 MBRA340T3G | cathode | VLOOP | |
-| C22 (10µF 50V), C20 (DNF, #31) | pin 1 | VLOOP | Output filter (50 V ≥ 1.2 × 16.7 V) |
+| C22, C20 (10µF 50V each; C20 1210, #33) | pin 1 | VLOOP | Output filter (50 V ≥ 1.2 × 16.7 V) |
 | R23 (1.91M) | pin 1 | VLOOP | FB divider high side; pin 2 → MT_FB |
 | R24 (**75k**) | pin 1 | MT_FB | pin 2 → GND. VOUT = 0.6 × (1 + 1910/75) = **15.88 V** (#21; was 100 k → 12.06 V) |
 | U8 MT3608B | FB | MT_FB | |
@@ -412,8 +414,9 @@ Design notes: the clamp is small-signal (through R20 316 k from VSOLAR) — no p
 | U11 USBLC6-2SC6 | VBUS | ESD clamp on VUSB_IN |
 | C44 (100nF) | pin 1 | On U11's VBUS pin, as ST DS4260 fig. 17 shows (the next VUSB_IN-side capacitor is behind F2) |
 | U11 | IO1 (1/6) / IO2 (3/4) | J13 D− → IO1 (pin 1); IO1' (pin 6) → **ESP32 GPIO12 (USB D−)**. J13 D+ → IO2 (pin 3); IO2' (pin 4) → **ESP32 GPIO13 (USB D+)**. USB-C now carries data (console/programming), not just power |
-| F2 polyfuse (1.5 A hold, 3 A trip) | pin 1 / pin 2 | VUSB_IN → VUSB (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
-| C27 (4.7µF) | pin 1 | VUSB after F2 |
+| F2 polyfuse (1.5 A hold, 3 A trip) | pin 1 / pin 2 | VUSB_IN → VUSB_F (TP4056 draws ≈0.58 A charge + margin; linear, no boost input multiplication) |
+| R81 (0.47 Ω 1206) | pin 1 / pin 2 | VUSB_F → VUSB; damps the ringing when a live USB cable is plugged in (#33) |
+| C27 (4.7µF) | pin 1 | VUSB after R81 |
 | U12 TP4056 | VCC (4) | VUSB; C28 (10µF) pin 1 at pin |
 | R57 (10k) | pin 1 | VUSB → USB_CE pull-up (TP4056 CE; Q13 pulls it low while solar charges — #24) |
 | R64 (5.6k) | pin 1 | VUSB → TEMP-node divider top (see TP4056 PROG / TEMP below) |
@@ -666,7 +669,7 @@ No RF net on the board: U6 is the **ESP32-C6-MINI-1U-H4** (decision 2026-12-06),
 1. Cell inserted into BT1 → DW01A powers from cell+ (R_DW1/C38) and enables both Q6 FETs (BATT_N ≈ GND) → VBAT_RAW → D5 body diode conducts, then channel enhances (gate at GND via R31) → VBAT. A reversed cell is blocked by D5 and — because D13 is bidirectional (#27) — draws only ≈30 mA through R_DW1 and the DW01A's input diode until it is taken out; a deeply-discharged cell is isolated by the DW01A until a charger raises it.
 2. U1 RT9080 LDO regulates (EN tied to VIN — always on) → +3V3 → C36/R15 delay → ESP32 boots. U10 MAX17048 powers up from VBAT and has its first VCELL/SOC ≈1 s later.
 3. Boost idles: R27 holds MT3608B EN + Q4 low. Both chargers are autonomous — the CN3791 charges whenever panel power is present, the TP4056 whenever VBUS is present **and the CN3791 is not charging** (interlock Q12/Q13, #24; no enable GPIOs).
-4. Firmware: GPIO5 HIGH → U8 EN + Q4 → Q16 closes, then Q3 → VLOOP = 16 V (`CONFIG_WELLD_VLOOP_SETTLE_MS`, default 30 ms, for C22 to charge through R78 and then Q3, and the transducer to start, #32; the rail passes the old 12 V level sooner than it used to reach it) → each LOOP+ fed through its ≈26–36 mA limiter → loop read → GPIO5 LOW.
+4. Firmware: GPIO5 HIGH → U8 EN + Q4 → Q16 closes, then Q3 → VLOOP = 16 V (`CONFIG_WELLD_VLOOP_SETTLE_MS`, default 30 ms, for C20 and C22 to charge through R78 and then Q3, and the transducer to start, #32; the rail passes the old 12 V level sooner than it used to reach it) → each LOOP+ fed through its ≈26–36 mA limiter → loop read → GPIO5 LOW.
 5. Firmware: GPIO15 HIGH → Q2 → Q5 closes → divider live (settles < 1 ms with C8 = 1 nF) → AIN2 read → GPIO15 LOW.
 6. Deep sleep: all control GPIOs driven LOW then isolated; R27/R26/R31 define every switch state passively. No DC path from VBAT except U1 (2 µA Iq), U10 (≈4 µA in hibernate) and IC quiescents.
 

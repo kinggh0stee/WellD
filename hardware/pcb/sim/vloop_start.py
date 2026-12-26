@@ -4,7 +4,8 @@
 Usage:  python3 vloop_start.py     (needs ngspice on the PATH; about 5 minutes)
 
 Models the whole path: cell and its resistance, protection, D5, Q16/R78, Q3 with
-its gate delay R79/C47, L1 with saturation, MT3608B, D15, C22 with DC bias, and
+its gate delay R79/C47, L1 with saturation, MT3608B, D15, C20 and C22 with DC
+bias (C20 is 10 uF 50 V since design change #33; the "old" runs leave it off), and
 the RT9080 feeding +3V3. MT3608B and RT9080 are behavioural models built from
 datasheet numbers (no maker's model exists); "noSS" means that the MT3608B has
 no soft-start at all, the worst case. The processor restarts at +3V3 = 2.51 V.
@@ -93,7 +94,7 @@ XC41 v33 0 mlcc PARAMS: C=6u
 XC15 v33 0 mlcc PARAMS: C=6u
 C12 v33 0 0.9u
 Iesp v33 0 0.04
-.ic V(vloop)=0.6 V(c22)=0.6 V(dq)=0
+.ic V(vloop)=0.6 V(c22)=0.6 {ic20} V(dq)=0
 .options reltol=2e-3 abstol=1e-9 vntol=1e-5 method=gear maxord=2 itl4=100
 .tran 50n {tstop} 0 200n
 .control
@@ -124,13 +125,15 @@ MQ3 lin q3g vb8 vb8 AO3401 W=1 L=1
 Cgs3 q3g vb8 590p
 Cgd3 q3g lin 55p
 DQ3 lin vb8 DBODY'''
-def run(name,ocv=3.4,rcell=.25,start=NEW,tss=1e-7,iload=.022,tstop=4e-3,c20=''):
-    s=T.format(name=name,ocv=ocv,rcell=rcell,start=start,iload=iload,tstop=tstop,tm=tstop*.99,tsse=20.1e-6+tss,c20=c20)
+C20="Rc20 vloop c20n 4m\nC20 c20n 0 Q='1e-05*28*atan(V(c20n)/28)'"   # 10 uF 50 V X7R 1210, about 7.5 uF at 16 V
+def run(name,ocv=3.4,rcell=.25,start=NEW,tss=1e-7,iload=.022,tstop=5e-3,c20=C20):
+    s=T.format(name=name,ocv=ocv,rcell=rcell,start=start,iload=iload,tstop=tstop,tm=tstop*.99,tsse=20.1e-6+tss,c20=c20,ic20='V(c20n)=0.6' if c20 else '')
     open(name+'.cir','w').write(s)
     o=subprocess.run(['ngspice','-b',name+'.cir'],capture_output=True,text=True)
     r=dict(re.findall(r'^(\w+)\s*=\s*([-+0-9.eE]+)',o.stdout,re.M))
     print(name,{k:round(float(v),6) for k,v in r.items()} or (o.stdout+o.stderr)[-500:],flush=True)
 os.chdir(tempfile.mkdtemp())
-C={'old_noC20_noSS':dict(start=OLD,tstop=1e-3),'old_noC20_SS1ms':dict(start=OLD,tss=1e-3,tstop=1.5e-3),'new_noSS':dict(),'new_SS1ms':dict(tss=1e-3),
- 'new_noSS_3V2':dict(ocv=3.2),'new_noSS_good4V2':dict(ocv=4.2,rcell=.03),'new_long_2sensors':dict(iload=.044,tstop=30e-3)}
+C={'old_noC20_noSS':dict(start=OLD,c20='',tstop=1e-3),'old_noC20_SS1ms':dict(start=OLD,c20='',tss=1e-3,tstop=1.5e-3),'new_noSS':dict(),'new_SS1ms':dict(tss=1e-3),
+ 'new_noSS_3V2':dict(ocv=3.2),'new_noSS_good4V2':dict(ocv=4.2,rcell=.03),'new_long_2sensors':dict(iload=.044,tstop=30e-3),
+ 'new_long_3V2':dict(ocv=3.2,tstop=30e-3)}
 with cf.ThreadPoolExecutor(3) as ex:list(ex.map(lambda k:run(k,**C[k]),C))

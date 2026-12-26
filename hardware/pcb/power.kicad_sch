@@ -4937,6 +4937,26 @@
 	)
 	(wire
 		(pts
+			(xy 124.46 148.59) (xy 124.46 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "21be3c06-af69-5d3b-bd57-5409d0d4a939")
+	)
+	(wire
+		(pts
+			(xy 124.46 161.29) (xy 124.46 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e99dcd82-e1a4-5194-89eb-4ea71f475258")
+	)
+	(wire
+		(pts
 			(xy 97.79 257.81) (xy 100.33 257.81)
 		)
 		(stroke
@@ -7004,6 +7024,16 @@
 			(type default)
 		)
 		(uuid "ff539f5e-fc2e-4adb-9cd0-f2b37ede3fb8")
+	)
+	(label "VUSB_F"
+		(at 124.46 151.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ee9a1868-0516-57c3-81b1-53e4bfca0ad6")
 	)
 	(label "LOOP_ON_N"
 		(at 100.33 257.81 0)
@@ -10129,7 +10159,7 @@
 	)
 	(global_label "VUSB"
 		(shape passive)
-		(at 124.46 148.59 270)
+		(at 124.46 163.83 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10898,6 +10928,98 @@
 			(justify right)
 		)
 		(uuid "eee696b4-9e21-4adc-a05c-57d5c3e10ee8")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 124.46 157.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "345b942b-4d5b-5810-b798-2fd8806c7e7e")
+		(property "Reference" "R81"
+			(at 126.492 157.48 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "0R47"
+			(at 124.46 157.48 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 30.48 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 30.48 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "LCSC" "C104946"
+			(at 30.48 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "33dc87c5-4183-5852-9a0e-81cb93144ec4")
+		)
+		(pin "2"
+			(uuid "20fd3457-5052-5ac6-b8a4-210a200298bc")
+		)
+		(instances
+			(project "welld"
+				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/64fba67a-e021-5c3c-b6fb-14c5c55ee35f"
+					(reference "R81")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "welld:AO3407")
@@ -13947,7 +14069,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "62a70714-5fb9-5783-86a6-ba6c8d0c7794")
 		(property "Reference" "C20"
@@ -13961,7 +14083,7 @@
 				)
 			)
 		)
-		(property "Value" "22uF 25V DNF"
+		(property "Value" "10uF 50V"
 			(at 205.105 227.33 0)
 			(show_name no)
 			(do_not_autoplace no)

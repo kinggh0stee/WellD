@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed (firmware 1.6.2, found by simulating the board)
 - **Sleep current:** the ADS1115 keeps its ALERT pin low after a reading until the next one, so R61 drew 0.7 mA all through sleep, about 20 times the rest of the board. The pin is now released before sleep.
-- **The 16 V loop supply gets 30 ms before the reading** (`CONFIG_WELLD_VLOOP_SETTLE_MS`, default and minimum; was 10 ms). The board now starts that supply gently in hardware (design change #32 below), which can take up to 20 ms on a weak cell with two sensors. One sensor is ready in 3 ms.
+- **The 16 V loop supply gets 30 ms before the reading** (`CONFIG_WELLD_VLOOP_SETTLE_MS`, default and minimum; was 10 ms). The board now starts that supply gently in hardware (design change #32 below), which can take up to 20 ms on a weak cell with two sensors. One sensor is ready in about 5 ms.
+
+### Hardware (2026-12-26 — design change #33: USB plug-in spike, C20 back)
+- **USB plug-in can no longer overstress the charger.** In simulation, plugging in USB with a long cable rang up to 9–10 V on the TP4056's supply pin, above its 8 V limit. R81 (0.47 Ω) now sits between the fuse F2 and the charger, and the highest value is below 6 V. One part added, a new type.
+- **C20 is fitted again, as 10 µF 50 V.** Leaving it off (#31) was the fix for a board without a soft start. With #32 in place the battery no longer feels it, and the boost chip's datasheet asks for more output capacitance than C22 gives alone.
+- The order package now has **161 parts** (159 with #32 alone).
 
 ### Hardware (2026-12-26 — design change #32: soft start for the 16 V supply, new Gerbers)
 - **The board limits its own start-up surge.** Leaving off C20 (#31) still left a very worn or cold cell depending on the boost chip's own soft-start, whose length the datasheet doesn't give. Now Q16 charges C22 through R78 (3.3 Ω), and Q3 closes across them 7–20 ms later (R79 and C47 delay its gate). In simulation, a very worn cell at 3.4 V keeps the 3.3 V rail at 3.0 V or higher with no soft-start in the chip at all; before, it fell to 2.3 V, and the processor restarts at 2.51 V. Four parts added, one of them a new type (R78).
@@ -17,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Rebuild the whole order package** (`make_fab_outputs.py`) and replace every file at the board maker, the Gerber zip included: the copper changed.
 
 ### Hardware (2026-12-26 — design change #31, order fix)
-- **C20 is not fitted.** Charging C20 and C22 at every reading pulled the 3.3 V rail to about 2.4 V in simulation on a worn or very cold cell, and the processor restarts at 2.51 V. With C22 alone the rail stays at 2.9 V or higher. The pads stay on the board. The parts list loses the `22uF 25V` line and the placement file the C20 row.
+- **C20 is not fitted** (fitted again by #33 above, as another part). Charging C20 and C22 at every reading pulled the 3.3 V rail to about 2.4 V in simulation on a worn or very cold cell, and the processor restarts at 2.51 V. With C22 alone the rail stays at 2.9 V or higher. The pads stay on the board. The parts list loses the `22uF 25V` line and the placement file the C20 row.
 
 ### Changed (firmware 1.6.1, 2026-12-26)
 - **Secure Boot is off by default.** It was on, but the build signed nothing and the installation guide never mentioned it: `idf.py flash` leaves the bootloader out when it is on, and the chip refuses unsigned firmware, so a new board flashed by the guide would not start. Once a signed image had run, the chip would have been locked to one key for good. A board without it installs the released update files as they are. What it protected against is someone already on the Zigbee network offering a fake update. It can still be turned on before a board's first flash: the steps are in `sdkconfig.defaults.local.example`. The partition table stays at 0x10000. No firmware code changed.

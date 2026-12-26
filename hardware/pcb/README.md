@@ -1,6 +1,6 @@
 # WellD PCB — KiCad 10 project
 
-**Status (2026-12-25): ready to order.** `welld.kicad_pcb` is a 4-layer 115 × 116 mm board, fully routed (KiCad DRC: 0 errors, 0 unconnected, no schematic differences; ERC 0 violations), with a field-readable silkscreen, and the pre-production review is done (design change #27, then #28 to #30 on 2026-12-25 and #31 and #32 on 2026-12-26). `make_fab_outputs.py` writes the PCBWay package; what is left — the order-time checks and the first-article bench checks — is in `fab_checklist.md` sections 3 and 4.
+**Status (2026-12-25): ready to order.** `welld.kicad_pcb` is a 4-layer 115 × 116 mm board, fully routed (KiCad DRC: 0 errors, 0 unconnected, no schematic differences; ERC 0 violations), with a field-readable silkscreen, and the pre-production review is done (design change #27, then #28 to #30 on 2026-12-25 and #31 to #33 on 2026-12-26). `make_fab_outputs.py` writes the PCBWay package; what is left — the order-time checks and the first-article bench checks — is in `fab_checklist.md` sections 3 and 4.
 
 ## Files
 
@@ -26,6 +26,7 @@
 | `3dmodels/` | STEP models for parts KiCad's library lacks (its README lists the placements) |
 | `kicad_place_script.py` | Retired (2026-12-12). It gave the first layout a rough starting spread of all footprints; pasted into the routed board it would have moved every part, so its moves were removed and it only prints a notice. The old positions are in git history |
 | `sim/loop_limiter.cir` | ngspice deck for the loop current limiter (design change #21) |
+| `sim/vloop_start.py`, `sim/usb_plugin.py` | ngspice models of the 16 V start from a weak cell (#32) and of the USB plug-in spike (#33) |
 | `history/` | Superseded documents (2S design, early reviews, the old KiCad guide) — decision record only |
 
 Installation pictures for [`docs/installation.md`](../../docs/installation.md) are rendered from this board by `docs/gen_install_images.py`.
@@ -35,8 +36,8 @@ Installation pictures for [`docs/installation.md`](../../docs/installation.md) a
 Run both after any schematic edit (they need only Python 3; `footprint_check.py` downloads the KiCad footprints it needs once, or uses a local KiCad install via `--kicad-footprints`):
 
 ```bash
-python3 hardware/pcb/netlist_check.py      # 497 pins / 92 nets / 0 mismatches
-python3 hardware/pcb/footprint_check.py    # 181 symbols — every pin has its pad
+python3 hardware/pcb/netlist_check.py      # 510 pins / 96 nets / 0 mismatches
+python3 hardware/pcb/footprint_check.py    # 187 symbols — every pin has its pad
 ```
 
 KiCad 10.0.8 ERC (2026-12-12): **0 errors, 0 warnings**. CI runs the same ERC (all severities) and both scripts on every push and pull request, in the *Schematic checks* job (KiCad's 10.0.8 Docker image), so a change that breaks one of them fails the build.

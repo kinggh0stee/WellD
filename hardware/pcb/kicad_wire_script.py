@@ -135,7 +135,8 @@ NETS = {
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
         "CC2": ["J13.B5", "R51.1"],
-        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4", "R64.1",
+        "VUSB_F": ["F2.2", "R81.1"],   # 0.47 ohm damps the USB plug-in spike (#33)
+        "VUSB": ["R81.2", "C27.1", "C28.1", "U12.4", "R64.1",
                  "R57.1"],          # TP4056 CE pull-up
         # --- charger interlock (design change #24): solar charging disables the
         # TP4056. /CHRG_SOLAR low -> Q12 (P-FET from +3V3) on -> CHG_INH high ->

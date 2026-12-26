@@ -252,6 +252,9 @@ jobs:
               python3 hardware/pcb/netlist_check.py
               kicad-cli pcb drc --refill-zones --schematic-parity --severity-error \
                 --exit-code-violations -o /tmp/drc.rpt hardware/pcb/welld.kicad_pcb || { cat /tmp/drc.rpt; exit 1; }
+              # Warnings do not fail the job, but show them (2 expected: U6 over the edge).
+              kicad-cli pcb drc --refill-zones --severity-warning -o /tmp/warn.rpt hardware/pcb/welld.kicad_pcb
+              cat /tmp/warn.rpt
               FP=/usr/share/kicad/footprints
               if [ -d "$FP" ]; then
                 python3 hardware/pcb/footprint_check.py --kicad-footprints "$FP"

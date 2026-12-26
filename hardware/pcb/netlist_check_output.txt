@@ -1,6 +1,6 @@
-pins checked      : 508
-intended nets     : 95
-extracted nets ok : 95
+pins checked      : 510
+intended nets     : 96
+extracted nets ok : 96
 no-connect pins   : 7
 NC-type pins      : 10 (no marker needed)
 

@@ -58,7 +58,8 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | U11 | USBLC6-2SC6 | `Package_TO_SOT_SMD:SOT-23-6` | USBLC6-2SC6 (ST) | C7519 | VBUS + D± ESD clamp (flow-through: 1/6 and 3/4 are the same line) |
 | C44 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U11 VBUS bypass on its pin (ST DS4260 fig. 17); the next VUSB_IN capacitor sits behind F2 |
 | F2 | PTC 1.5A hold | `Fuse:Fuse_1812_4532Metric` | MF-MSMF150/24X-2 (Bourns) | C78695 | 1.5 A hold / 3.0 A trip, 24 V, 0.03–0.12 Ω. Still holds 1.00 A at 60 °C and 0.69 A at 85 °C, above the 0.58 A linear charge. The 2.5 A / 5 A part before it (#30) could not trip on a 3 A USB supply |
-| C27 | 4.7uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VUSB input filter after F2 |
+| R81 | 0R47 | `Resistor_SMD:R_1206_3216Metric` | RTT06R470FTP (RALEC) | C104946 | In series between F2 and the charger: damps the USB plug-in spike (#33). 1 %, 0.33 W; carries 0.16 W while charging |
+| C27 | 4.7uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | VUSB input filter after F2 and R81 |
 | U12 | TP4056 | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm` | TP4056-42-ESOP8 (Top Power) | C16581 | ≈580 mA linear charger. EPAD to a GND pour with thermal vias (≈0.8 W at mid-charge; thermal regulation folds back at ≈120 °C die). Land = LCSC/JLC pattern (EP 2.40 × 3.30 mm). CE is driven by the solar-priority interlock (Q12/Q13) |
 | C28 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 VCC bypass |
 | C29 | 10uF 25V | `Capacitor_SMD:C_0805_2012Metric` | — | generic | TP4056 BAT bypass |
@@ -144,7 +145,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | L1 | 4.7uH | `Inductor_SMD:L_Vishay_IFSC-1515AH_4x4x1.8mm` | IFSC1515AHER4R7M01 (Vishay) | C844955 | 4.7 µH, Isat ≈2 A (≥ 1 A required: ≈0.9 A peak with both loops in current limit), DCR 90 mΩ |
 | D15 | MBRA340T3G | `Diode_SMD:D_SMA` | MBRA340T3G (onsemi) | C26178 | Boost rectifier SW → VLOOP |
 | Q3 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | VLOOP input disconnect (VBAT → L1) — stops sleep leakage into the loop terminals. Logic-level part like D5 (#27): carries the boost's ≈0.9 A inductor peaks with V_GS = −VBAT |
-| Q16 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | Start switch of the 16 V supply (design change #32): on at once, charges C22 through R78 |
+| Q16 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | Start switch of the 16 V supply (design change #32): on at once, charges C20 and C22 through R78 |
 | R78 | 3R3 HP | `Resistor_SMD:R_1206_3216Metric` | CRCW12063R30FKEAHP (Vishay, pulse-proof, 0.75 W) | C844038 | Limits the start-up surge until Q3 closes (#32). 11,820 in stock (LCSC, 2026-12-26). Don't substitute a standard thick-film part: it takes up to 4.4 W for under a millisecond at every reading |
 | R79 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate delay with C47 (≈22 ms, #32) |
 | C47 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Q3 gate delay (#32) |
@@ -154,7 +155,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R23 | 1.91M | `Resistor_SMD:R_0402_1005Metric` | — | generic | FB top: VLOOP = 0.6 × (1 + 1910/75) = 15.88 V |
 | R24 | 75k | `Resistor_SMD:R_0402_1005Metric` | — | generic | FB bottom (design change #21: was 100 k → 12 V) |
 | C19 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U8 VIN bypass |
-| C20 | 22uF 25V DNF **DNF** | `Capacitor_SMD:C_1210_3225Metric` | — | generic | DNF (design change #31): charging it at every reading pulled +3V3 below the brownout level on a worn or cold cell. C22 alone carries VLOOP. If bench check 8 shows an unsteady VLOOP, fit 4.7 µF 50 V here |
+| C20 | 10uF 50V | `Capacitor_SMD:C_1210_3225Metric` | GRM32ER71H106KA12L (Murata) | C77102 | VLOOP output beside C22, X7R 1210 (#33). Not the 22 µF 25 V part of the first package |
 | C22 | 10uF 50V | `Capacitor_SMD:C_1206_3216Metric` | CGA5L1X7R1H106KT0Y0N (TDK) | C531431 | VLOOP output, X7R 1206 |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
 | SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Leave open; bridge only to hold the loop supply on for a measurement (`docs/installation.md` section 11) |
@@ -336,7 +337,7 @@ Every fitted line was checked for rating against its circuit, operating temperat
 
 - **Changed:** U14 LM393 → **LM2903DR2G** (C57474). U14 is the solar cold-charge cutoff, so it must work below freezing; the LM393 is rated 0…+70 °C, the LM2903 −40…+105 °C with the same pinout.
 - **Temperature:** every MLCC is X7R (−55…+125 °C; X5R removed 2026-12-06), the ICs −40 °C or lower, and BT1 −25 °C, the same as a Li-ion cell's discharge limit. J13 (USB-C, −30 °C) is used only for service.
-- **Ratings confirmed:** R2/R4 (125 mW) dissipate 122 mW at the 35 mA limiter maximum into a shorted sensor, but VLOOP is on for only ~10–100 ms per wakeup, well inside a thin-film resistor's short-time overload. C22 on the 16.7 V VLOOP rail is a 50 V part (C20 is not fitted since #31). The SMAJ18A on VLOOP stands off 18 V against 16.7 V.
+- **Ratings confirmed:** R2/R4 (125 mW) dissipate 122 mW at the 35 mA limiter maximum into a shorted sensor, but VLOOP is on for only ~10–100 ms per wakeup, well inside a thin-film resistor's short-time overload. C20 and C22 on the 16.7 V VLOOP rail are 50 V parts. The SMAJ18A on VLOOP stands off 18 V against 16.7 V.
 - **Clones kept:** U13 DW01A (PUOLOP) is a second-source copy of the Fortune part, which LCSC does not sell. Q6 was one too (HXY 8205A) until #30.
 - **3D models:** every fitted part has one; see `3dmodels/README.md`.
 

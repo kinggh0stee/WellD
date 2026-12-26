@@ -23,7 +23,7 @@ These components must land on a specific board edge:
 ## Must-Be-Near Groups (hard rules from datasheets)
 
 ### Group A — MT3608B boost hot loop
-`Q3 (and Q16 → R78 at start-up) → L1 → U8 SW → D15 → C22` (and the empty C20 pads) — the SW→D15→C22 loop must be tight.
+`Q3 (and Q16 → R78 at start-up) → L1 → U8 SW → D15 → C22` and C20 — the SW→D15→C22 loop must be tight.
 - L1 within **3mm** of U8 SW pin
 - D15 (MBRA340T3G rectifier) within **3mm** of U8 SW pin; C20/C22 within **3mm** of D15 cathode
 - U8 pin 6 is NC (MT3608B datasheet); its unfitted cap C43 was removed 2026-12-06
@@ -86,7 +86,7 @@ These components must land on a specific board edge:
 - Antenna rules are in *RF Layout Rules* below — the module sits at a board edge
 
 ### Group G — TP4056 USB linear-charger cluster (rewritten 2026-07-19 for the 1S conversion — no switching loop anymore)
-`J13, U11, F2, U12, C27, C28, C29, R65, R64, R38, R50, R51, RT1`
+`J13, U11, F2, R81, U12, C27, C28, C29, R65, R64, R38, R50, R51, RT1`
 
 **No hot loop** — the TP4056 is linear. The dominant constraint is **thermal**, not di/dt:
 - **EPAD thermal**: solder the exposed pad (land 2.41 × 3.3 mm) to a GND pour; **10×10mm solid GND copper on F.Cu** around U12, ≥6 thermal vias (0.3 mm drill in or right beside the EP) through to a matching B.Cu pour — **580 mA charge from 5 V dissipates ≈0.8 W at mid-charge** (R65 2 kΩ since design change #24; the TP4056 thermally regulates at ≈120 °C die, so an undersized pour silently slows charging rather than failing). *As built (2026-12-06):* four 0.3 mm vias inside the EP, set between its four paste windows so they cannot wick the paste, straight into the solid In1 GND plane 0.2 mm below and on to the B.Cu pour (≈92 mm² of B.Cu GND in the 10 × 10 mm window; the F.Cu pour is broken up by U12's own signal traces). Six would put vias under the paste windows; first-article check #4 confirms the margin.
@@ -95,7 +95,7 @@ These components must land on a specific board edge:
 - C29 (10µF) within **3mm** of BAT (5) — output (VBAT) side
 - R65 within **3mm** of PROG (2), GND end to quiet ground (it is the current-set sense — keep it off the EPAD pour's high-ripple return)
 - R64 + RT1: divider junction at TEMP (1); route the NTC pair away from the hot U12 area; thermistor body thermally coupled to the **pack**, so expect a wired stub or pack-adjacent placement
-- R50/R51 within **3mm** of J13 CC1/CC2 pins; U11 and F2 between J13 VBUS and U12 VCC — total VUSB trace under **15mm**
+- R50/R51 within **3mm** of J13 CC1/CC2 pins; U11, F2 and R81 between J13 VBUS and U12 VCC — total VUSB trace under **15mm**
 - **USB data**: both pad rows are wired (A6+B6 = D+, A7+B7 = D−) — join each pair at the connector, then run D+/D− side by side through U11 to U6 pins 17/18 (full-speed USB: keep the pair short and together; no impedance control needed at this length)
 
 ### Group L — CN3791 external buck stage (re-corrected 2026-07-19 — the CN3791 is a controller; FET stage restored)

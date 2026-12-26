@@ -48,6 +48,7 @@ GENERIC = {
     # C17 (VSOLAR, 17 V clamp) and C22 (16.7 V VLOOP): 1206 50 V keeps most of its
     # capacitance at 16 V bias. AEC-Q200 part.
     ("10uF 50V", "Capacitor_SMD:C_1206_3216Metric"): "C531431",   # TDK CGA5L1X7R1H106KT0Y0N 50 V X7R
+    ("10uF 50V", "Capacitor_SMD:C_1210_3225Metric"): "C77102",    # C20: Murata GRM32ER71H106KA12L 50 V X7R
     ("1k", "Resistor_SMD:R_0402_1005Metric"): "C11702",
     ("2k", "Resistor_SMD:R_0402_1005Metric"): "C4109",
     ("4k7", "Resistor_SMD:R_0402_1005Metric"): "C25900",

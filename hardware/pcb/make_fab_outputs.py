@@ -30,7 +30,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD = os.path.join(HERE, "welld.kicad_pcb")
-DNP = ("C4", "C6", "C20", "R22", "J8", "J9")
+DNP = ("C4", "C6", "R22", "J8", "J9")
 LAYERS = ("F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,"
           "F.Mask,B.Mask,Edge.Cuts")
 DEFAULT_CLI = r"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe"
