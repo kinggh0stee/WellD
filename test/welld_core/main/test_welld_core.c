@@ -45,6 +45,101 @@ static void test_post_send_failure_ignores_count(void)
     TEST_ASSERT_EQUAL_INT(WELLD_FAIL_INCREMENT, welld_post_send_action(0xFFFFFFFFu, false));
 }
 
+/* State kept in RTC memory across a crash ------------------------------------ */
+
+typedef struct {
+    welld_rtc_header_t hdr;
+    uint8_t  count;
+    float    value[4];
+} rtc_sample_t;
+
+#define RTC_SAMPLE_MAGIC 0x574C44F0UL
+
+static rtc_sample_t make_rtc_sample(void)
+{
+    rtc_sample_t s;
+    memset(&s, 0, sizeof(s));
+    s.count    = 2;
+    s.value[1] = 3.25f;
+    welld_rtc_seal(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s));
+    return s;
+}
+
+static void test_rtc_sealed_is_valid(void)
+{
+    rtc_sample_t s = make_rtc_sample();
+    TEST_ASSERT_TRUE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+}
+
+static void test_rtc_change_needs_a_new_seal(void)
+{
+    rtc_sample_t s = make_rtc_sample();
+    s.count = 3;
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    welld_rtc_seal(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s));
+    TEST_ASSERT_TRUE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+}
+
+static void test_rtc_other_layout_is_invalid(void)
+{
+    rtc_sample_t s = make_rtc_sample();
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC + 1, sizeof(s)));
+}
+
+static void test_rtc_power_on_contents_are_invalid(void)
+{
+    /* After a power-on the memory holds anything, also all zeros or ones. */
+    rtc_sample_t s;
+    memset(&s, 0x00, sizeof(s));
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    memset(&s, 0xFF, sizeof(s));
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+}
+
+static void test_rtc_any_flipped_bit_is_found(void)
+{
+    /* A brownout can corrupt single bits while the magic stays intact. */
+    for (size_t bit = 0; bit < sizeof(rtc_sample_t) * 8; bit++) {
+        rtc_sample_t s = make_rtc_sample();
+        ((uint8_t *)&s)[bit / 8] ^= (uint8_t)(1U << (bit % 8));
+        TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    }
+}
+
+/* OTA rollback decision ------------------------------------------------------ */
+
+static void test_boot_attempt_crashing_image_rolls_back_on_third_boot(void)
+{
+    uint32_t image = 0;
+    uint8_t  count = 0;
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+    TEST_ASSERT_TRUE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+}
+
+static void test_boot_attempt_proven_image_never_rolls_back(void)
+{
+    uint32_t image = 0xAAAA;
+    uint8_t  count = 2;
+    for (int boot = 0; boot < 300; boot++) {
+        TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, true, 3));
+        TEST_ASSERT_EQUAL_INT(0, count);
+    }
+}
+
+static void test_boot_attempt_new_image_starts_from_zero(void)
+{
+    /* The old image had 2 failed wakeups when it installed the update: the
+     * new image must still get a count of its own. */
+    uint32_t image = 0xAAAA;
+    uint8_t  count = 2;
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+    TEST_ASSERT_EQUAL_INT(1, count);
+    TEST_ASSERT_TRUE(image == 0xBBBB);
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+    TEST_ASSERT_TRUE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+}
+
 /* welld_send_result --------------------------------------------------------- */
 /* Resolves the outcome of a zigbee_send() cycle from SENT_BIT / FAIL_BIT and
  * the "finish window elapsed while an OTA download owned the radio" flag.
@@ -877,6 +972,15 @@ static int run_tests(void)
     RUN_TEST(test_post_send_failure_increments);
     RUN_TEST(test_post_send_success_after_many_failures);
     RUN_TEST(test_post_send_failure_ignores_count);
+    RUN_TEST(test_rtc_sealed_is_valid);
+    RUN_TEST(test_rtc_change_needs_a_new_seal);
+    RUN_TEST(test_rtc_other_layout_is_invalid);
+    RUN_TEST(test_rtc_power_on_contents_are_invalid);
+    RUN_TEST(test_rtc_any_flipped_bit_is_found);
+    RUN_TEST(test_boot_attempt_crashing_image_rolls_back_on_third_boot);
+    RUN_TEST(test_boot_attempt_proven_image_never_rolls_back);
+    RUN_TEST(test_boot_attempt_new_image_starts_from_zero);
+
     RUN_TEST(test_send_result_sent_only);
     RUN_TEST(test_send_result_sent_with_late_ota_fail);
     RUN_TEST(test_send_result_sent_before_ota_then_ota_fail);

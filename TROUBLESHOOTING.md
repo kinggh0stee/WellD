@@ -102,6 +102,7 @@ This is invaluable for diagnosing devices that failed in the field and are later
 | `FACTORY_RESET` | GPIO23 factory reset — NVS and Zigbee network state erased |
 | `BROWNOUT` | Previous reset was a brownout |
 | `WATCHDOG` | Previous reset was a task/interrupt watchdog |
+| `CRASH` | The previous run ended in a crash (panic); the log and the unsent readings are kept |
 | `BATT_INVALID` | Battery read failed or was implausible (see 5a): the low-battery guard was skipped and EP2 reported "unknown" |
 | `SETTINGS` | Settings written from Zigbee2MQTT (range, offset, report interval) were saved; the serial log shows `setting N = …` for each |
 | `NVS_WIPE` | Retired in 1.2.0 (the automatic 5-failure wipe was removed); appears only in logs written by older firmware |

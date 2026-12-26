@@ -426,7 +426,12 @@ List the file in a local OTA override index (`ota: zigbee_ota_override_index_loc
 
 ### OTA rollback guard
 
-The firmware tracks consecutive boot failures in RTC memory. If 3 consecutive boots complete without a successful Zigbee send, the device automatically rolls back to the previous image in the **inactive OTA slot** (`esp_ota_get_next_update_partition()` — nothing in this app-level scheme ever marks the old slot invalid, so `esp_ota_get_last_invalid_partition()` would never fire). The rollback is skipped when the inactive slot holds no valid image (first flash), and the boot-attempt counter is cleared before the restart so the rolled-back image doesn't immediately bounce back to the broken slot. This prevents a bad OTA image from permanently bricking the device in the field.
+A bad update is undone in one of two ways, depending on how far it gets:
+
+- **It crashes before the firmware's own guard runs:** the bootloader starts a new image once on trial (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`) and goes back to the previous image at the next reset. This part lives in the bootloader, which only a USB flash can change.
+- **It crashes later, or runs but never manages to send:** the firmware counts consecutive boots without a successful Zigbee send. On the 3rd it rolls back to the previous image in the **inactive OTA slot** (`esp_ota_get_next_update_partition()`). The counter is kept in RTC memory that a crash or watchdog restart leaves alone (`RTC_NOINIT_ATTR`, with a checksum), and it belongs to one image, so a freshly updated or rolled-back image starts from 0.
+
+An image that has sent successfully once is never rolled back, and nothing happens when the inactive slot holds no valid image (first flash).
 
 ---
 

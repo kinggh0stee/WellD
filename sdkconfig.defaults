@@ -12,6 +12,13 @@ CONFIG_ZB_ZED=y
 # esp_zb_* APIs that did not change continue to compile and link.
 CONFIG_ZB_SDK_1xx=y
 
+# Update rollback in the bootloader: a new image that resets before app_main
+# reaches the rollback guard (main.c boot_attempts_init) is undone at once. From
+# there on the guard decides: it rolls back on the 3rd start in a row without a
+# successful send. This is a bootloader option, and an update over Zigbee can't
+# change the bootloader: a board flashed without it needs one USB flash.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
 # Watchdog — reboot if a task (e.g. Zigbee stack callback) hangs.
 CONFIG_ESP_TASK_WDT_EN=y
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=30

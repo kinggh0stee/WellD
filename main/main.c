@@ -38,7 +38,15 @@ static const char *TAG = "main";
 
 /* OTA rollback: count consecutive boots without a successful Zigbee send.
  * If the new OTA image is broken (crashes before send), we roll back to
- * the previous partition after 3 failed boot attempts.
+ * the previous partition after 3 failed boot attempts. An image that crashes
+ * even before this guard runs is caught by the bootloader instead — see
+ * boot_attempts_init().
+ *
+ * RTC_NOINIT_ATTR, not RTC_DATA_ATTR: the bootloader loads RTC_DATA_ATTR
+ * variables again on every reset except a deep-sleep wakeup, so a crashing
+ * image would reset its own counter each time and never reach the limit
+ * (the case until 1.5.2). The header's checksum tells real data from the
+ * random contents after a power-on.
  *
  * The counter is armed only while the running image is UNPROVEN: NVS key
  * WELLD_NVS_KEY_IMG_OK stores the version string of the last image that
@@ -49,13 +57,20 @@ static const char *TAG = "main";
  * (rather than a bool) self-invalidates the marker when a new image boots:
  * a fresh OTA image sees a mismatching string and is unproven until its own
  * first successful send. */
-#define BOOT_ATTEMPTS_MAGIC  0x574C4403UL
+/* Magic bumped 0x574C4403 → 0x574C4408 for the checksum and image_id. */
+#define BOOT_ATTEMPTS_MAGIC  0x574C4408UL
 #define BOOT_ATTEMPTS_LIMIT  3
 
-RTC_DATA_ATTR static struct {
-    uint32_t magic;
-    uint8_t  count;   /* increments each boot, cleared on ZB_SENT */
+RTC_NOINIT_ATTR static struct {
+    welld_rtc_header_t hdr;
+    uint32_t image_id;   /* the image that count belongs to */
+    uint8_t  count;      /* increments each boot, cleared on ZB_SENT */
 } s_boot_attempts;
+
+static void boot_attempts_seal(void)
+{
+    welld_rtc_seal(&s_boot_attempts.hdr, BOOT_ATTEMPTS_MAGIC, sizeof(s_boot_attempts));
+}
 
 /* True when the proven-image marker in NVS matches the running image's
  * version string. Requires NVS to be initialised. */
@@ -100,21 +115,43 @@ static void image_mark_proven(void)
     }
 }
 
+/* Hand a freshly updated image over from the bootloader's rollback to the
+ * counter below. With CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE the bootloader
+ * starts a new image once in the PENDING_VERIFY state and goes back to the
+ * previous one if it resets before it is marked valid — which covers a crash
+ * ahead of this point. From here on the counter takes over: the bootloader's
+ * single attempt would undo a good update as soon as the coordinator was
+ * unreachable for one wakeup.
+ * The state is checked first so that an image flashed over USB, which has no
+ * update state, does not log an error on every boot. */
+static void image_confirm_started(void)
+{
+    esp_ota_img_states_t state;
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK &&
+        state == ESP_OTA_IMG_PENDING_VERIFY) {
+        esp_err_t err = esp_ota_mark_app_valid_cancel_rollback();
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "new image not marked as started: %s", esp_err_to_name(err));
+        }
+    }
+}
+
 static void boot_attempts_init(void)
 {
-    if (s_boot_attempts.magic != BOOT_ATTEMPTS_MAGIC) {
+    if (!welld_rtc_valid(&s_boot_attempts.hdr, BOOT_ATTEMPTS_MAGIC, sizeof(s_boot_attempts))) {
         memset(&s_boot_attempts, 0, sizeof(s_boot_attempts));
-        s_boot_attempts.magic = BOOT_ATTEMPTS_MAGIC;
     }
-    if (image_is_proven()) {
-        /* This image has already sent successfully — rollback stays
-         * disarmed. Pin the counter to 0 so accumulated coordinator
-         * outages can never roll back a known-good image. */
-        s_boot_attempts.count = 0;
-        return;
-    }
-    s_boot_attempts.count++;
-    if (s_boot_attempts.count >= BOOT_ATTEMPTS_LIMIT) {
+    uint32_t running_id;
+    memcpy(&running_id, esp_app_get_description()->app_elf_sha256, sizeof(running_id));
+    /* A proven image is pinned to 0, so accumulated coordinator outages can
+     * never roll back a known-good image. */
+    bool roll_back = welld_boot_attempt(&s_boot_attempts.image_id, &s_boot_attempts.count,
+                                        running_id, image_is_proven(), BOOT_ATTEMPTS_LIMIT);
+    boot_attempts_seal();
+    /* Only now: the attempt is on record before the bootloader lets go. */
+    image_confirm_started();
+
+    if (roll_back) {
         ESP_LOGW(TAG, "boot attempt %d/%d — rolling back to previous firmware",
                  s_boot_attempts.count, BOOT_ATTEMPTS_LIMIT);
         /* The previous image lives in the inactive OTA slot. We cannot use
@@ -131,11 +168,11 @@ static void boot_attempts_init(void)
             esp_err_t err = esp_ota_set_boot_partition(prev);
             if (err == ESP_OK) {
                 ESP_LOGI(TAG, "OTA rollback → %s (v%s)", prev->label, prev_desc.version);
-                /* Clear the counter before restarting: it lives in RTC memory
-                 * and survives esp_restart(). Left at the limit, the rolled-
-                 * back image would immediately bounce back to the broken
-                 * slot on its own first boot. */
+                /* Clear the counter before restarting: it survives
+                 * esp_restart(). (The previous image has another image_id
+                 * and starts from 0 anyway.) */
                 s_boot_attempts.count = 0;
+                boot_attempts_seal();
                 esp_restart();
             } else {
                 ESP_LOGE(TAG, "rollback failed: %s", esp_err_to_name(err));
@@ -144,12 +181,14 @@ static void boot_attempts_init(void)
             ESP_LOGW(TAG, "no valid previous partition to roll back to");
         }
         s_boot_attempts.count = 0;
+        boot_attempts_seal();
     }
 }
 
 static void boot_attempts_clear(void)
 {
     s_boot_attempts.count = 0;
+    boot_attempts_seal();
 }
 
 /* A wakeup that never attempts a send (low-battery guard) must not count
@@ -161,6 +200,7 @@ static void boot_attempts_uncount(void)
 {
     if (s_boot_attempts.count > 0) {
         s_boot_attempts.count--;
+        boot_attempts_seal();
     }
 }
 
@@ -179,7 +219,9 @@ static struct {
  * spurious rate-of-change spike. Encode as 'W','E','L','D' + version byte. */
 #define HISTORY_MAGIC 0x574C4401UL
 
-/* RTC slow memory: preserved across deep sleep, zeroed on cold boot.
+/* RTC slow memory: preserved across deep sleep, zeroed on any other reset —
+ * after a crash or an update the elapsed time is not known, so the next rate
+ * is NaN rather than a wrong one.
  *
  * Tracks the last valid water level and the cumulative time elapsed since that
  * reading (sleep duration + active phase of each intermediate wakeup) so the
@@ -197,21 +239,50 @@ RTC_DATA_ATTR static struct {
 /* Store-and-forward buffer: readings saved when Zigbee send fails.
  * On the next successful send, the backlog is burst-reported so the
  * coordinator receives the full history (preserving rate accuracy).
- * Preserved across deep sleep, zeroed on cold boot. */
+ * Preserved across deep sleep and across a crash or watchdog restart
+ * (RTC_NOINIT_ATTR, see s_boot_attempts); empty after a power-on. */
 /* Magic bumped 0x574C4404 → 0x574C4406 when the dead sleep_sec[] field was
  * removed (RTC layout change; 0x574C4405 is taken by the RTC event log), and
- * 0x574C4406 → 0x574C4407 when level2_m[] was added for loop 2 (1.4.0). */
-#define STORE_MAGIC      0x574C4407UL
+ * 0x574C4406 → 0x574C4407 when level2_m[] was added for loop 2 (1.4.0), and
+ * 0x574C4407 → 0x574C4409 for the checksum (1.6.0). */
+#define STORE_MAGIC      0x574C4409UL
 #define STORE_ENTRIES    8
 
-RTC_DATA_ATTR static struct {
-    uint32_t magic;
+RTC_NOINIT_ATTR static struct {
+    welld_rtc_header_t hdr;
     uint8_t  count;
     float    level_m[STORE_ENTRIES];
     float    level2_m[STORE_ENTRIES];   /* loop 2 (J5); -1 when disabled or no reading */
     float    battery_v[STORE_ENTRIES];
     float    temp_c[STORE_ENTRIES];
 } s_store;
+
+static void store_seal(void)
+{
+    welld_rtc_seal(&s_store.hdr, STORE_MAGIC, sizeof(s_store));
+}
+
+static void store_clear(void)
+{
+    s_store.count = 0;
+    store_seal();
+}
+
+/* Once per boot, before the store is used. A software restart is the end of
+ * an update (the backlog went out before the download), a rollback or a
+ * factory reset: what is still stored was sent already or belongs to a
+ * network the device has left, so it starts empty. */
+static void store_init(bool software_restart)
+{
+    if (!welld_rtc_valid(&s_store.hdr, STORE_MAGIC, sizeof(s_store))) {
+        memset(&s_store, 0, sizeof(s_store));
+        store_seal();
+    } else if (software_restart) {
+        store_clear();
+    } else if (s_store.count > 0) {
+        ESP_LOGI(TAG, "%u reading(s) waiting to be sent", (unsigned)s_store.count);
+    }
+}
 
 static void store_push(float level_m, float level2_m, float battery_v, float temp_c)
 {
@@ -230,22 +301,21 @@ static void store_push(float level_m, float level2_m, float battery_v, float tem
     s_store.level2_m[idx]  = level2_m;
     s_store.battery_v[idx] = battery_v;
     s_store.temp_c[idx]    = temp_c;
-}
-
-static void store_clear(void)
-{
-    s_store.count = 0;
+    store_seal();
 }
 
 /* RTC event log — small ring buffer of structured events for field debugging.
- * Preserved across deep sleep, zeroed on cold boot. Each entry is a 32-bit
+ * Preserved across deep sleep and across a crash or watchdog restart
+ * (RTC_NOINIT_ATTR, see s_boot_attempts) — the crash is what one wants to
+ * read about; empty after a power-on. Each entry is a 32-bit
  * timestamp — seconds since the last cold boot, from the RTC-backed system
  * clock (time()), which keeps running through deep sleep; esp_timer would
  * restart at 0 on every wakeup — and an 8-bit event code. */
 /* Magic bumped 0x574C4402 → 0x574C4405 when head grew uint8_t → uint32_t
  * (a uint8_t head wrapped after 256 events, making rtc_log_print() report
- * an empty/short log once per wrap). */
-#define RTC_LOG_MAGIC    0x574C4405UL
+ * an empty/short log once per wrap), and 0x574C4405 → 0x574C440A for the
+ * checksum (1.6.0). */
+#define RTC_LOG_MAGIC    0x574C440AUL
 #define RTC_LOG_ENTRIES  16
 
 /* Codes are stable across firmware versions (the ring survives OTA), so
@@ -265,10 +335,11 @@ typedef enum {
     RTC_EVT_WATCHDOG        = 0x0D,
     RTC_EVT_BATT_INVALID    = 0x0E,   /* battery read failed or implausible — guard blind */
     RTC_EVT_SETTINGS        = 0x0F,   /* settings written over Zigbee and saved */
+    RTC_EVT_CRASH           = 0x10,   /* previous run ended in a panic */
 } rtc_event_t;
 
-RTC_DATA_ATTR static struct {
-    uint32_t magic;
+RTC_NOINIT_ATTR static struct {
+    welld_rtc_header_t hdr;
     uint32_t head;   /* total events ever logged; index = head % RTC_LOG_ENTRIES */
     uint32_t ts[RTC_LOG_ENTRIES];
     uint8_t  ev[RTC_LOG_ENTRIES];
@@ -276,9 +347,9 @@ RTC_DATA_ATTR static struct {
 
 static void rtc_log_init(void)
 {
-    if (s_rtc_log.magic != RTC_LOG_MAGIC) {
+    if (!welld_rtc_valid(&s_rtc_log.hdr, RTC_LOG_MAGIC, sizeof(s_rtc_log))) {
         memset(&s_rtc_log, 0, sizeof(s_rtc_log));
-        s_rtc_log.magic = RTC_LOG_MAGIC;
+        welld_rtc_seal(&s_rtc_log.hdr, RTC_LOG_MAGIC, sizeof(s_rtc_log));
     }
 }
 
@@ -289,6 +360,7 @@ static void rtc_log_event(rtc_event_t ev)
     s_rtc_log.ts[idx] = now_sec;
     s_rtc_log.ev[idx] = (uint8_t)ev;
     s_rtc_log.head++;
+    welld_rtc_seal(&s_rtc_log.hdr, RTC_LOG_MAGIC, sizeof(s_rtc_log));
 }
 
 #ifdef CONFIG_WELLD_RTC_LOG_PRINT_ENABLED
@@ -316,6 +388,7 @@ static void rtc_log_print(void)
             case RTC_EVT_WATCHDOG:      name = "WATCHDOG";      break;
             case RTC_EVT_BATT_INVALID:  name = "BATT_INVALID";  break;
             case RTC_EVT_SETTINGS:      name = "SETTINGS";      break;
+            case RTC_EVT_CRASH:         name = "CRASH";         break;
         }
         ESP_LOGI(TAG, "  [%u] t=%lus  %s", (unsigned)i, (unsigned long)s_rtc_log.ts[idx], name);
     }
@@ -498,9 +571,14 @@ void app_main(void)
             rtc_log_event(RTC_EVT_BROWNOUT);
             break;
         case ESP_RST_TASK_WDT:
+        case ESP_RST_INT_WDT:
         case ESP_RST_WDT:
             ESP_LOGW(TAG, "boot reason: watchdog timeout");
             rtc_log_event(RTC_EVT_WATCHDOG);
+            break;
+        case ESP_RST_PANIC:
+            ESP_LOGW(TAG, "boot reason: crash");
+            rtc_log_event(RTC_EVT_CRASH);
             break;
         case ESP_RST_DEEPSLEEP:
             ESP_LOGI(TAG, "boot reason: deep-sleep wakeup");
@@ -532,17 +610,15 @@ void app_main(void)
     /* OTA rollback protection: count boots without a successful send */
     boot_attempts_init();
 
-    /* Detect a stale or uninitialised RTC struct: cold boot (zeroed by hardware)
-     * or an OTA that changed the struct layout (magic mismatch). Either way,
-     * zero the struct and re-stamp the magic so subsequent wakeups are clean. */
+    /* Detect a stale or uninitialised RTC struct: any start but a deep-sleep
+     * wakeup (the image's zeros), or an OTA that changed the struct layout.
+     * Either way, zero the struct and re-stamp the magic so subsequent
+     * wakeups are clean. */
     if (s_history.magic != HISTORY_MAGIC) {
         memset(&s_history, 0, sizeof(s_history));
         s_history.magic = HISTORY_MAGIC;
     }
-    if (s_store.magic != STORE_MAGIC) {
-        memset(&s_store, 0, sizeof(s_store));
-        s_store.magic = STORE_MAGIC;
-    }
+    store_init(reason == ESP_RST_SW);
 
     /* Accumulate elapsed time from the previous wakeup: both the programmed sleep
      * duration and the active phase, so the rate calculation reflects wall-clock

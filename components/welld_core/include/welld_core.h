@@ -6,6 +6,32 @@
 /* Pure helpers extracted from main/sensor/zigbee for unit testing.
  * No ESP-IDF or hardware dependencies — safe to call from a host harness. */
 
+/* ── State kept in RTC memory across a crash ──────────────────────────────
+ *
+ * RTC_DATA_ATTR variables survive deep sleep only: on every other reset the
+ * bootloader loads them again from the image. State that must survive a crash
+ * is RTC_NOINIT_ATTR instead, which nothing initialises — after a power-on it
+ * holds random bits, and a brownout can corrupt part of it. Such a struct
+ * starts with this header, and is used only when welld_rtc_valid() accepts it.
+ * Zero the whole struct before its first welld_rtc_seal() (the checksum
+ * includes padding) and seal it again after every change. */
+typedef struct {
+    uint32_t magic;   /* layout version — bump it when the struct changes */
+    uint32_t crc;     /* CRC-32 of everything after this header */
+} welld_rtc_header_t;
+
+void welld_rtc_seal(welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size);
+bool welld_rtc_valid(const welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size);
+
+/* OTA rollback decision, once per boot. *count is the number of consecutive
+ * boots of image *image_id without a successful send; both are updated here.
+ * A different running_id means that another image was running before: its
+ * count says nothing about this one, so it starts again. A proven image (one
+ * that has sent successfully) is pinned to 0. Returns true when this boot is
+ * the limit-th in a row, i.e. the image should be rolled back. */
+bool welld_boot_attempt(uint32_t *image_id, uint8_t *count, uint32_t running_id,
+                        bool proven, uint8_t limit);
+
 typedef enum {
     WELLD_FAIL_NONE,        /* sent ok, counter already 0 — no NVS write needed */
     WELLD_FAIL_RESET,       /* sent ok, counter was nonzero — clear it */

@@ -2,6 +2,51 @@
 #include <math.h>
 #include <string.h>
 
+/* CRC-32 (IEEE 802.3, reflected), bit by bit: the RTC structs are < 200 bytes
+ * and are sealed a few times per wakeup, so a table is not worth its flash. */
+static uint32_t crc32_of(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFUL;
+    for (size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (int bit = 0; bit < 8; bit++) {
+            crc = (crc >> 1) ^ ((crc & 1U) ? 0xEDB88320UL : 0U);
+        }
+    }
+    return ~crc;
+}
+
+static uint32_t rtc_payload_crc(const welld_rtc_header_t *hdr, size_t struct_size)
+{
+    return crc32_of((const uint8_t *)hdr + sizeof(*hdr), struct_size - sizeof(*hdr));
+}
+
+void welld_rtc_seal(welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size)
+{
+    hdr->magic = magic;
+    hdr->crc   = rtc_payload_crc(hdr, struct_size);
+}
+
+bool welld_rtc_valid(const welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size)
+{
+    return hdr->magic == magic && hdr->crc == rtc_payload_crc(hdr, struct_size);
+}
+
+bool welld_boot_attempt(uint32_t *image_id, uint8_t *count, uint32_t running_id,
+                        bool proven, uint8_t limit)
+{
+    if (*image_id != running_id) {
+        *image_id = running_id;
+        *count    = 0;
+    }
+    if (proven) {
+        *count = 0;
+        return false;
+    }
+    if (*count < UINT8_MAX) (*count)++;
+    return *count >= limit;
+}
+
 welld_fail_action_t welld_post_send_action(uint32_t effective_count, bool sent)
 {
     if (!sent) return WELLD_FAIL_INCREMENT;
