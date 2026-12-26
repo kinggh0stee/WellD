@@ -217,7 +217,7 @@ All options have sensible defaults. Only change what differs from your hardware.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `CONFIG_WELLD_ZIGBEE_CHANNEL_MASK` | `0x07FFF800` | Channels to scan; narrow to your coordinator's channel to speed up joins |
-| `CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS` | `2000` | Time the stack stays alive after sending, to allow coordinator ACK |
+| `CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS` | `2000` | Minimum time the device stays awake after its last report, in which the coordinator can write settings or offer an update. The device stays awake longer only while a report is still waiting for its acknowledgement (a missing one is given up on after about 6.4 s) |
 
 ### Hardware I/O
 
@@ -308,6 +308,7 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
 - `spare_input` (EP10, firmware ≥ 1.5.0) is the contact on the spare terminal J7, `true` = active; only from devices built with `CONFIG_WELLD_SPARE_INPUT_ENABLED`.
 - `transducer_range`, `level_offset` and `report_interval` (plus `transducer_range_2` / `level_offset_2` with loop 2) are the [device settings](#5-device-settings) the device is using, reported every wakeup (firmware ≥ 1.5.0).
 - When previous sends failed, the buffered readings (up to 8, RTC store-and-forward) are burst-reported oldest-first before the current reading, so the coordinator receives the full history in order.
+- A wakeup counts as sent only when the coordinator has acknowledged every report (firmware ≥ 1.6.0); otherwise its reading is buffered. The acknowledgement comes from the coordinator's radio. An adapter that keeps running while Zigbee2MQTT is stopped may still acknowledge, and that reading is lost.
 - The converter rejects malformed reports: any non-numeric or non-finite `presentValue` is dropped instead of being published.
 
 ### 4. Home Assistant

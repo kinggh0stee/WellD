@@ -95,8 +95,8 @@ This is invaluable for diagnosing devices that failed in the field and are later
 |-----------|---------|
 | `BOOT` | Cold boot or deep-sleep wakeup |
 | `SENSOR_OK` | Valid water-level reading |
-| `ZB_SENT` | Reports queued with the network up and the send window elapsed (no end-to-end ACK is requested) |
-| `ZB_FAIL` | Zigbee send failed or timed out |
+| `ZB_SENT` | The coordinator acknowledged every report (before 1.6.0: reports queued and the send window elapsed) |
+| `ZB_FAIL` | No network, a report not acknowledged by the coordinator, or a timeout; the reading is buffered |
 | `LOW_BATT_SKIP` | Battery at/below threshold; sensors, send and NVS writes skipped |
 | `OTA_ABORT` | OTA download aborted (stall, malformed file, flash/validation error, or by the server) |
 | `FACTORY_RESET` | GPIO23 factory reset — NVS and Zigbee network state erased |

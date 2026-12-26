@@ -14,8 +14,10 @@ menu "WellD Zigbee"
         default 2000
         range 500 5000
         help
-            Time the Zigbee stack stays alive after sending the report,
-            giving the coordinator time to acknowledge. Reduce to save
-            battery; increase on slow or congested networks.
+            Minimum time the device stays awake after the last report, so
+            that the coordinator can write settings or offer an update.
+            Reduce to save battery; increase on slow or congested networks.
+            The device waits longer than this only while a report is still
+            waiting for its acknowledgement.
 
 endmenu

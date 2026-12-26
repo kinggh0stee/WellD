@@ -62,18 +62,36 @@ uint32_t welld_fail_backoff_sleep_sec(uint32_t consecutive_fails,
     return backoff_sec > normal_sec ? backoff_sec : normal_sec;
 }
 
-bool welld_send_result(bool sent_bit, bool fail_bit, bool sent_before_ota)
+bool welld_delivery_can_send(const welld_delivery_t *d)
 {
-    if (sent_bit || sent_before_ota) {
-        /* Report delivered. Any FAIL_BIT alongside is OTA-origin (the OTA
-         * failure is logged separately) — never a send failure. */
-        return true;
-    }
-    /* No sent flag: failure regardless of fail_bit — an explicit FAIL_BIT
-     * (init/steering error, timeout watchdog) and a bare wait timeout are
-     * equally fatal to the report. */
-    (void)fail_bit;
-    return false;
+    if (d->failed > 0 || d->requested >= d->total) return false;
+    uint8_t in_flight = (uint8_t)(d->requested - d->confirmed);   /* failed == 0 */
+    if (d->backlog > 0 && d->requested == d->backlog && in_flight > 0) return false;
+    return in_flight < WELLD_DELIVERY_MAX_IN_FLIGHT;
+}
+
+welld_delivery_state_t welld_delivery_state(const welld_delivery_t *d)
+{
+    if (d->failed > 0) return WELLD_DELIVERY_FAILED;
+    /* total == 0: the network never came up, so nothing was prepared. */
+    if (d->total == 0 || d->confirmed < d->total) return WELLD_DELIVERY_PENDING;
+    return WELLD_DELIVERY_DONE;
+}
+
+bool welld_delivery_backlog_done(const welld_delivery_t *d)
+{
+    /* The reports after the backlog wait for all of it, so the first
+     * `backlog` confirmations are the backlog's. */
+    return d->backlog > 0 && d->confirmed >= d->backlog;
+}
+
+welld_cycle_t welld_cycle_next(welld_delivery_state_t delivery, bool window_elapsed,
+                               bool ota_running)
+{
+    if (ota_running) return WELLD_CYCLE_WAIT;
+    if (delivery == WELLD_DELIVERY_FAILED) return WELLD_CYCLE_FAILED;
+    if (delivery == WELLD_DELIVERY_DONE && window_elapsed) return WELLD_CYCLE_SENT;
+    return WELLD_CYCLE_WAIT;
 }
 
 welld_batt_state_t welld_battery_state(float battery_v, uint32_t empty_mv,

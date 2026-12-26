@@ -247,7 +247,7 @@ RTC_DATA_ATTR static struct {
  * 0x574C4406 → 0x574C4407 when level2_m[] was added for loop 2 (1.4.0), and
  * 0x574C4407 → 0x574C4409 for the checksum (1.6.0). */
 #define STORE_MAGIC      0x574C4409UL
-#define STORE_ENTRIES    8
+#define STORE_ENTRIES    ZIGBEE_MAX_BACKLOG
 
 RTC_NOINIT_ATTR static struct {
     welld_rtc_header_t hdr;
@@ -843,6 +843,10 @@ void app_main(void)
         ESP_LOGW(TAG, "Zigbee send failed (%lu consecutive)",
                  (unsigned long)(fail_count + 1));
         rtc_log_event(RTC_EVT_ZB_FAIL);
+        /* The backlog may have arrived before the link failed. */
+        if (zb_storage_ok && zigbee_backlog_delivered()) {
+            store_clear();
+        }
         /* Save reading for next successful send */
         store_push(level_m, level2_m, battery_v, temperature_c);
         break;
