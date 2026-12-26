@@ -70,6 +70,11 @@ float sensor_level_with_offset(float column_m, int offset_cm)
     return level_m < 0.0f ? 0.0f : level_m;
 }
 
+bool sensor_probe_search_continue(bool found, bool bad_crc, int steps)
+{
+    return (found || bad_crc) && steps < SENSOR_PROBE_SEARCH_MAX;
+}
+
 bool sensor_temp_in_range(float temp_c)
 {
     return temp_c >= -55.0f && temp_c <= 125.0f;
