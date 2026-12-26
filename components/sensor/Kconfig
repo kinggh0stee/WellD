@@ -68,8 +68,8 @@ menu "WellD Sensor"
         depends on WELLD_LOOP2_ENABLED
         help
             Added to loop 2's water column, as WELLD_SENSOR_OFFSET_CM is to
-            loop 1's (the result is clamped at 0 m). Set at build time only;
-            there is no NVS override for loop 2.
+            loop 1's (the result is clamped at 0 m). The default for
+            level_offset_2, which can be changed from Zigbee2MQTT.
 
     config WELLD_BATT_REPORT_ENABLED
         bool "Report the battery over Zigbee (EP2 voltage, EP8 state of charge)"

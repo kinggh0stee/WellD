@@ -246,14 +246,14 @@ NETS = {
         "FIELD_SIG_CH1": ["J4.2", "R71.1", "GDT1.3"],
         "FIELD_PWR_CH2": ["J5.1", "R72.1", "GDT2.1"],
         "FIELD_SIG_CH2": ["J5.2", "R73.1", "GDT2.3"],
-        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "GDT4.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to the well casing)
+        "EARTH": ["GDT1.2", "GDT2.2", "GDT3.2", "GDT4.2", "H5.1", "R74.2"],   # H5 = M4 earth lug (bond to a steel well casing)
         # battery divider (high-side switch Q5/R16 on power sheet)
         "VBAT_SW": ["R7.1"],
         "ADC_CH2": ["U9.6", "R7.2", "R8.1", "C8.1"],
         "Q5_GATE": ["Q2.3"],
         "BATT_DIV_EN": ["Q2.1", "R26.1"],
         # DS18B20
-        # DS18B20 probe cable (5 m down the well, 2026-12-06): 3-pole GDT3 to EARTH at
+        # DS18B20 probe cable (up to 5 m down the well, 2026-12-06): 3-pole GDT3 to EARTH at
         # the terminal; VCC fed through R28 (100R pulse-proof) straight from +3V3, whose
         # bulk caps absorb the pre-sparkover current; DQ through R75 (220R pulse-proof)
         # so the D12 clamp sees <= 2.7 A before the GDT fires.

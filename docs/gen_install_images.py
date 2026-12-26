@@ -308,9 +308,9 @@ def wiring(top, B, out):
          [("+ (red)", "red", "1"), ("- (black)", "black", "2")]),
         ("J7", "Spare (optional)", ["max 5 mA at 3V3"],
          [("3V3: supply", "red", "1"), ("SIG: to GPIO3", "blue", "2"), ("GND", "black", "3")]),
-        ("J6", "DS18B20 probe", ["colours vary"],
+        ("J6", "DS18B20 probe", ["optional, colours vary"],
          [("3V3: red", "red", "1"), ("DQ: yellow/white", "yellow", "2"), ("GND: black", "black", "3")]),
-        ("H5", "Earth", ["2.5 mm2 / 14 AWG+", "to casing or rod"], [("green/yellow", "earth", None)]),
+        ("H5", "Earth", ["steel casing only,", "4 mm2 / 12 AWG+"], [("green/yellow", "earth", None)]),
         ("J4", "Transducer 1", ["2-wire 4-20 mA"],
          [("+V: supply +", "red", "1"), ("SIG: signal -", "black", "2"), ("GND: shield", "grey", "3")]),
         ("J5", "Transducer 2", ["optional, as J4", "(firmware: LOOP2 option)"],
@@ -318,7 +318,7 @@ def wiring(top, B, out):
     ]
     for i, (ref, title, lines, wires) in enumerate(boxes):
         bx0 = 20 + i * (bw + gap)
-        optional = ref in ("J7", "J5")
+        optional = ref in ("J7", "J6", "H5", "J5")
         k = len(wires)
         for j, (name, col, pad) in enumerate(wires):
             ex = bx0 + bw * (j + 1) / (k + 1)

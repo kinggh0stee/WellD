@@ -63,10 +63,10 @@ Done in the 2026-11-28 / 12-01 passes (no action needed): official Espressif sym
 
 **Loop current limiters + 16 V loop (design change #21):**
 
-- VLOOP at TP2 with the loop supply held on: 15.1–16.7 V. Hold it on with 10 kΩ from TP3 to SJ1's left pad while the board is in reset (`docs/installation.md` section 11). **Never bridge SJ1:** it puts the cell voltage straight on GPIO5. With a 20 mA calibrator in the loop, VLOOP ≥ 15.1 V; then, with the resistor off and the firmware running, the reading settled within ±20 µA at the 10 ms sample (a 12 V-minimum transducer at 20 mA needs VLOOP ≥ ≈14.5 V)
+- VLOOP at TP2 with the loop supply held on: 15.1–16.7 V. Hold it on with 10 kΩ from TP3 to SJ1's left pad while the board is in reset (`docs/installation.md` section 11). **Never bridge SJ1:** it puts the cell voltage straight on GPIO5. With a 20 mA calibrator in the loop, VLOOP ≥ 15.1 V; then, with the resistor off and the firmware running, the reading settled within ±20 µA at the 10 ms sample (a 12 V-minimum transducer at 20 mA needs VLOOP ≥ ≈14.9 V: 2.0 V shunt, 0.4 V R70/R71, ≈0.5 V limiter)
 - J4 LOOP+ shorted to SIG through an ammeter: ≈26–36 mA (≈32 mA at room temperature, simulated with the MMBT5401 clamp and 20 Ω R52/R54; outside ≈29–35 mA at room temperature the CJ part's V_BE differs from the model, so recheck the hot end: it must stay above 21 mA for short detection, and above 25 mA for the firmware's early cut with a raised `CONFIG_WELLD_VLOOP_SETTLE_MS` — simulated ≈26 mA at 85 °C); the firmware logs `transducer short-circuit`; the device keeps running (no DW01A trip)
 - J4 LOOP+ shorted to GND: same current, no DW01A trip; the firmware logs `transducer open loop` (the shunt sees nothing)
-- 20 mA calibrator: LOOP+ ≥ VLOOP − 0.55 V (limiter drop ≈0.5 V); repeat on J5 with SJ2 bridged
+- 20 mA calibrator: LOOP+ at the J4 plug ≥ VLOOP − 0.75 V (≈0.66 V expected: limiter ≈0.46 V, R70 0.2 V); repeat on J5 with SJ2 bridged
 - With SJ2 open: J5 LOOP+ ≈0 V while VLOOP is on (channel 2 isolated) — leave J5 LOOP+ unconnected in that state
 - D9, D10, D11, D18, D20 are unidirectional parts drawn with the generic TVS symbol: polarity comes only from the D_SMA pad 1 = cathode (band) convention, so check every SMAJ orientation at assembly (a reversed D18/D20 is a limited LOOP+→GND short that reads as an open loop)
 

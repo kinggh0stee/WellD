@@ -102,7 +102,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C42 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | COM compensation (series with R60) |
 | R60 | 120R | `Resistor_SMD:R_0402_1005Metric` | — | generic | COM compensation |
 | R25 | 4k7 | `Resistor_SMD:R_0402_1005Metric` | — | generic | /CHRG_SOLAR pull-up (GPIO6 and the interlock gate Q12) |
-| D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR) |
+| D7 | LED | `LED_SMD:LED_0603_1608Metric` | — | generic | Solar-charging LED (+3V3 → R22 → D7 → /CHRG_SOLAR). Stays dark until R22 is fitted |
 | R22 | 1k DNF **DNF** | `Resistor_SMD:R_0402_1005Metric` | — | generic | D7 series resistor — DNF by default (fit for bench debug) |
 
 ## Solar cold-charge cutoff (LM2903)
@@ -166,14 +166,14 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | D10 | SMAJ5.0A | `Diode_SMD:D_SMA` | SMAJ5.0A-TR (ST) | C98802 | CH2 SIG clamp |
 | GDT1 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: CH1 LOOP+ and SIG to EARTH; 10 kA (10× 8/20 µs), −40…+125 °C, UL 497B. THT, hand-soldered or PCBWay THT assembly |
 | GDT2 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: as GDT1, CH2 |
-| GDT3 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: J6 DS18B20 cable (VCC, DQ) to EARTH — the probe hangs 5 m down the well |
+| GDT3 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: J6 DS18B20 cable (VCC, DQ) to EARTH — the optional probe can hang 5 m down the well |
 | R75 | 220R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206220RFKEAHP (Vishay, pulse-proof) | C2078575 | DQ surge-coordination resistor between J6 and D12 (#25) |
 | GDT4 | GDT 90V 3-pole | `WellD:GDT_TDK_T83-A90X_3Pin_P4.40mm` | B88069X8300B502 (TDK/EPCOS T83-A90X) | C2760379 | **Fitted (#25)**: J7 spare terminal (supply, signal) to EARTH |
 | R76 | 100R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206100RFKEAHP (Vishay, pulse-proof) | C844642 | J7 supply feed from +3V3 + surge coordination, as R28 (#25) |
 | R77 | 220R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW1206220RFKEAHP (Vishay, pulse-proof) | C2078575 | J7 signal surge-coordination resistor between J7 and D12 I/O2 (#25) |
 | R70, R71, R72, R73 | 10R HP | `Resistor_SMD:R_1206_3216Metric` | CRCW120610R0FKEAHP (Vishay, pulse-proof) | C511457 | Surge-coordination series resistors between the J4/J5 terminals and the TVS (#25) |
 | R74 | 0R | `Resistor_SMD:R_1206_3216Metric` | 1206W4F0000T5E (UNI-ROYAL) | C17888 | GND–EARTH bond — remove to float the board (#25) |
-| H5 | EARTH M4 *(not in BOM)* | `MountingHole:MountingHole_4.3mm_M4_Pad_Via` | — | — | Earth lug pad at the cable edge: M4 screw + ring lug, bond to the well casing (#25) |
+| H5 | EARTH M4 *(not in BOM)* | `MountingHole:MountingHole_4.3mm_M4_Pad_Via` | — | — | Earth lug pad at the cable edge: M4 screw + ring lug, bond to a steel well casing; left empty on a dug well (#25) |
 | R2 | 100R 0.1% | `Resistor_SMD:R_0805_2012Metric` | RT0805BRD07100RL (Yageo) | C110773 | CH1 shunt, 0.1 %, 25 ppm/°C, 125 mW (0.12 W in a limited short, 10–15 ms per wake) |
 | R4 | 100R 0.1% | `Resistor_SMD:R_0805_2012Metric` | RT0805BRD07100RL (Yageo) | C110773 | CH2 shunt (as R2) |
 | C34 | 10nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | HF bypass across R2 |

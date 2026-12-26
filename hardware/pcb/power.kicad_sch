@@ -4874,7 +4874,7 @@
 		)
 		(uuid "c24757f2-e742-47d4-bca2-4fcadfa4a454")
 	)
-	(text "BATTERY + 1S PROTECTION  (18650; DW01A + 8205A; reverse-cell FET D5)"
+	(text "BATTERY + 1S PROTECTION  (18650; DW01A + AO8810; reverse-cell FET D5)"
 		(exclude_from_sim no)
 		(at 226.06 105.41 0)
 		(effects

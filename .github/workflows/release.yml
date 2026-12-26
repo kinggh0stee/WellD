@@ -4,9 +4,9 @@ name: Release
 # commit and publish a GitHub Release with the app image and its Zigbee OTA
 # file. The tag must equal PROJECT_VER in the root CMakeLists.txt.
 #
-# The images are UNSIGNED: the Secure Boot signing key never leaves your
-# machine, and a board with Secure Boot on refuses an unsigned update. Sign
-# the release locally before handing it to Zigbee2MQTT:
+# The images are UNSIGNED. Boards built from sdkconfig.defaults have Secure
+# Boot off and install them as they are. A board with Secure Boot on refuses
+# them: sign the release locally before handing it to Zigbee2MQTT:
 #   python tools/sign_ota.py --key secure_boot_signing_key.pem welld-<ver>-unsigned.bin
 
 on:
@@ -63,13 +63,13 @@ jobs:
           {
             echo "Firmware ${VER} for the WellD ESP32-C6 well-level monitor."
             echo
-            echo "**These images are unsigned.** Boards built from \`sdkconfig.defaults\` have Secure Boot on and refuse an unsigned update. Sign the app image with your own key, which packs the OTA file Zigbee2MQTT serves:"
+            echo "Give \`welld-${VER}-unsigned.ota.zigbee\` to Zigbee2MQTT as described under *OTA firmware updates* in the README."
+            echo
+            echo "**These images are unsigned.** Only a board you built with Secure Boot on (off by default) refuses them. For that one, sign the app image with your own key, which packs its OTA file:"
             echo
             echo '```'
             echo "python tools/sign_ota.py --key secure_boot_signing_key.pem welld-${VER}-unsigned.bin"
             echo '```'
-            echo
-            echo "Then follow *OTA firmware updates* in the README. \`welld-${VER}-unsigned.ota.zigbee\` is only for boards without Secure Boot."
             if [ -s notes_changelog.md ]; then echo; cat notes_changelog.md; fi
           } > notes.md
 

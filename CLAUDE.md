@@ -144,11 +144,11 @@ The partition table (`partitions.csv`) defines dual 1.5 MB OTA slots (`ota_0` / 
 
 ### Secure Boot V2
 
-`sdkconfig.defaults` enables Secure Boot V2 (ECDSA-P256). Because the bootloader grows to ~44 KB, the partition table is pushed to offset `0x10000` — keep `partitions.csv` and `CONFIG_PARTITION_TABLE_OFFSET` in agreement. **CI builds are intentionally unsigned**; `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES` is enabled only in `sdkconfig.defaults.local` on the machine holding `secure_boot_signing_key.pem` (gitignored — never commit it). Signing instructions are in the comments of `sdkconfig.defaults`.
+**Off by default (2026-12-26).** With it on, `idf.py flash` leaves the bootloader out and the chip refuses unsigned firmware, so a new board flashed by the guide never started. Turning it on is a local, permanent choice per board: the steps are in `sdkconfig.defaults.local.example`. The partition table stays at offset `0x10000` because a Secure Boot bootloader is ~44 KB — keep `partitions.csv` and `CONFIG_PARTITION_TABLE_OFFSET` in agreement. **CI builds are intentionally unsigned**, and a board with Secure Boot off installs them as they are; `CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES` belongs only in `sdkconfig.defaults.local` on the machine holding `secure_boot_signing_key.pem` (gitignored — never commit it).
 
 ### Configuration layering
 
-- `sdkconfig.defaults` — **committed**, contains only settings that must hold regardless of local config (flash size, Zigbee role, watchdog, brownout, secure boot).
+- `sdkconfig.defaults` — **committed**, contains only settings that must hold regardless of local config (flash size, Zigbee role, watchdog, brownout).
 - `sdkconfig.defaults.local` — **gitignored**, user-specific overrides (`.example` template at repo root). The root `CMakeLists.txt` appends it to `SDKCONFIG_DEFAULTS` when present (ESP-IDF alone reads only `sdkconfig.defaults`). Defaults only seed a **new** `sdkconfig`, so after editing it regenerate with `idf.py set-target esp32c6`.
 - `sdkconfig` — **committed and regenerated** by `menuconfig` (CI regenerates its own copy from `sdkconfig.defaults` via `set-target`). Updates land via PRs.
 - `dependencies.lock` — managed component pins, committed.

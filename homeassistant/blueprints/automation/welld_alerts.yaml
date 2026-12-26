@@ -42,8 +42,10 @@ blueprint:
       description: >-
         Alert when the level falls faster than this. The rate is measured
         between two wakeups, so a pump cycle can show up here; set it above
-        your normal pumping draw-down.
-      default: 30
+        your normal pumping draw-down. In a dug well with a 36-inch ring,
+        15 litres a minute lowers the level by about 137 cm/h; a narrow
+        drilled well drops much faster.
+      default: 300
       selector:
         number:
           min: 1
