@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (firmware 1.6.2, found by simulating the board)
+- **Sleep current:** the ADS1115 keeps its ALERT pin low after a reading until the next one, so R61 drew 0.7 mA all through sleep, about 20 times the rest of the board. The pin is now released before sleep.
+- **Gentler start of the 16 V loop supply:** the enable pin is pulsed for about 0.1 s, each pulse a little longer than the last, before it stays on (`CONFIG_WELLD_VLOOP_SOFT_START`, default on). It limits the draw from a worn or cold cell while the rail charges, because the MT3608B datasheet doesn't say how long its own soft-start lasts. Bench check 16 measures it.
+
 ### Hardware (2026-12-26 — design change #31, order fix)
 - **C20 is not fitted.** Charging C20 and C22 at every reading pulled the 3.3 V rail to about 2.4 V in simulation on a worn or very cold cell, and the processor restarts at 2.51 V. With C22 alone the rail stays at 2.9 V or higher. The pads stay on the board; Gerbers are unchanged. **Rebuild the order package** (`make_fab_outputs.py`) before ordering: the parts list loses the `22uF 25V` line and the placement file the C20 row.
 

@@ -60,6 +60,7 @@
 # 2.6 mAh a day at 5-minute reports; the firmware's own default is 10). Lower it
 # with the bucket test in docs/installation.md, section 8.
 CONFIG_WELLD_VLOOP_SETTLE_MS=500
+# CONFIG_WELLD_VLOOP_SOFT_START=y   # growing pulses before the warm-up; see README before turning it off
 
 # Solar charging detect — /CHRG, active-low (CN3791 on 1S boards)
 # CONFIG_WELLD_SOLAR_DETECT_GPIO=6

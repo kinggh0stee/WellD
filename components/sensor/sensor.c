@@ -364,6 +364,7 @@ static int ads1115_read_mv_median(int ch)
 /* LSB: COMP_QUE = 00 (assert after one conversion — anything but 11 keeps
  * ALERT/RDY enabled), COMP_POL = 0 (active-low), COMP_LAT = 0. */
 #define ADS1115_COMP_QUE_ONE    (0U << 0)
+#define ADS1115_COMP_QUE_OFF    (3U << 0)   /* LSB: comparator off, ALERT/RDY high-impedance */
 
 /* Maximum time to wait for an ADS1115 conversion to complete (ms).
  * At 860 SPS one conversion takes ~1.16 ms; 10 ms gives an 8× safety margin. */
@@ -529,9 +530,42 @@ float sensor_apply_level_offset(float column_m)
 }
 
 /* Minimum VLOOP on-time before the shunt is sampled: MT3608B soft-start plus
- * the Q3/C20/C22 rail settle. CONFIG_WELLD_VLOOP_SETTLE_MS (>= this) adds the
+ * the Q3/C22 rail settle. CONFIG_WELLD_VLOOP_SETTLE_MS (>= this) adds the
  * transducer's own start-up time. */
 #define VLOOP_RAIL_SETTLE_MS  10
+
+#if CONFIG_WELLD_VLOOP_SOFT_START
+/* Paced switch-on of the 16 V boost: pulses on the enable pin that grow by
+ * 1.5 µs on average, from 2 µs to 500 µs, 20 µs apart (about 0.1 s in all).
+ * The MT3608B datasheet promises an internal soft-start but gives no time.
+ * If it is shorter than about 0.5 ms, a plain switch-on lets the chip pull
+ * its full 4 A while VLOOP charges, and a worn or cold cell sags far enough
+ * to brown out the 3.3 V rail. The growing width covers a chip that needs a
+ * while to react to its enable pin: whatever that delay is, each pulse adds
+ * only a little more charging time than the one before. */
+#define VLOOP_SS_FIRST_US     2
+#define VLOOP_SS_LAST_US      500
+#define VLOOP_SS_OFF_US       20
+
+static void vloop_soft_start(void)
+{
+    static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+    uint32_t step = 1;
+
+    for (uint32_t on_us = VLOOP_SS_FIRST_US; on_us <= VLOOP_SS_LAST_US; on_us += step) {
+        /* No interrupt may stretch the on time (at most 0.5 ms, before the
+         * radio is started). The off time may be longer. */
+        portENTER_CRITICAL(&mux);
+        gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 1);
+        esp_rom_delay_us(on_us);
+        gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 0);
+        portEXIT_CRITICAL(&mux);
+        esp_rom_delay_us(VLOOP_SS_OFF_US);
+        step = 3 - step;    /* +1, +2, +1, ... */
+    }
+}
+#endif /* CONFIG_WELLD_VLOOP_SOFT_START */
+
 /* Loop current at or above this during a long warm-up = cable shorted to
  * the signal wire (see sensor_read_levels()): above NAMUR alarm currents
  * (<= ~23 mA) and below the PCB limiter's current (~26-36 mA over
@@ -651,11 +685,14 @@ void sensor_read_levels(float *level_m, float *level2_m)
 #endif
 
     /* Gate VLOOP HIGH to enable the MT3608B boost converter. The 16 V output
-     * caps (C20/C22) charge through the Q3 load-disconnect P-FET, so the rail
+     * cap (C22) charges through the Q3 load-disconnect P-FET, so the rail
      * needs longer than the bare MT3608B soft-start (< 5 ms typ): at least
      * VLOOP_RAIL_SETTLE_MS (PCB review 2026-07: raised from 5 ms). The
      * transducer may need longer still to reach a valid output —
      * CONFIG_WELLD_VLOOP_SETTLE_MS (default = the 10 ms rail minimum). */
+#if CONFIG_WELLD_VLOOP_SOFT_START
+    vloop_soft_start();
+#endif
     gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 1);
     delay_at_least_ms(VLOOP_RAIL_SETTLE_MS);
 #if CONFIG_WELLD_VLOOP_SETTLE_MS > VLOOP_RAIL_SETTLE_MS
@@ -890,6 +927,22 @@ float sensor_read_battery_v(void)
  * Call this from every path that leads to esp_deep_sleep(). */
 void sensor_pre_sleep_cleanup(void)
 {
+    /* Release the ADS1115 ALERT/RDY pin. After a single-shot conversion it
+     * stays LOW until the next one starts, so without this R61 (4.7 kΩ to
+     * +3V3) draws 0.7 mA for the whole sleep, about 20 times the rest of the
+     * board. COMP_QUE = 11 makes the pin high-impedance; OS = 0 starts no
+     * conversion, and the ADC stays powered down in single-shot mode. */
+    if (s_ads_dev) {
+        const uint8_t release[3] = {
+            ADS1115_REG_CONFIG,
+            /* MSB */ ADS1115_MUX_AIN0 | ADS1115_PGA_4V096 | ADS1115_MODE_SINGLE,
+            /* LSB */ ADS1115_DR_860SPS | ADS1115_COMP_QUE_OFF
+        };
+        if (i2c_master_transmit(s_ads_dev, release, 3, 50) != ESP_OK) {
+            ESP_LOGW(TAG, "ADS1115 ALERT/RDY not released: higher sleep current");
+        }
+    }
+
     /* Remove ADS1115 DRDY ISR so GPIO22 cannot wake us prematurely. */
     if (s_ads_drdy_sem) {
         gpio_isr_handler_remove(CONFIG_WELLD_ADS1115_DRDY_GPIO);
