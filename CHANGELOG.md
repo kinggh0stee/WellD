@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation (2026-12-26)
+- **Solder jumper SJ1 must stay open on an assembled board.** The docs offered it as a bench aid, but it joins the cell straight to processor pin GPIO5: up to 4.2 V on a pin rated for 3.6 V, which the firmware also drives low at every boot. The installation guide, BOM, net table and fab checklist now say never to bridge it with the module fitted, and give a safe way to hold the 16 V loop supply on for a measurement (10 kΩ from +3V3, board in reset). Boards ship with SJ1 open, so no board, part or order-file change.
+
 ### Hardware (2026-12-25 — design change #30, part quality)
 - **Better parts for a small, long-life run.** Every line of the parts list was reviewed, and the cost-downs of 2026-12-05 that gave up quality are undone. Three parts also had to change because LCSC had none left (the 10 µF 0805 capacitors, the RT1/RT2 thermistors, the FB1 bead). All are drop-in: no net, footprint or copper change. Parts cost ≈$36.70 per board instead of ≈$29.40.
   - **Less battery drain in the dark:** D16 and D21, which hold off the cell voltage, are low-leakage ST STPS1L40A (35 µA maximum at 40 V instead of 500 µA).

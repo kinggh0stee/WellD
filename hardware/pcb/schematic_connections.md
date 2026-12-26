@@ -306,7 +306,7 @@ Current path: `VBAT → Q3 (P-FET switch) → L1 → SW node → D15 (Schottky) 
 | U8 MT3608B | EN | HIGH = boost active |
 | Q4 AO3400A | G | Enables Q3 simultaneously |
 | R27 (100k) | pin 1 | Pull-down to GND — holds boost + Q3 off while GPIO5 is isolated in deep sleep |
-| SJ1 | A/B | Open by default; bridging ties EN permanently to VBAT for bench debug (jumper from EN to VBAT side) |
+| SJ1 | A/B | Leave open (A = VBOOST_EN, B = VBAT). **Never bridge with U6 fitted:** there is no resistor between SJ1 and GPIO5, so the pin sees VBAT, up to 4.2 V against its 3.6 V limit (VDD + 0.3 V), and the firmware drives it LOW at every boot. To hold the loop supply on for a measurement, feed side A from +3V3 through 10 kΩ with U6 held in reset (`docs/installation.md` section 11) |
 
 ### VSOLAR / VSOLAR_IN
 

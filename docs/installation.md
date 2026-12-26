@@ -172,10 +172,18 @@ The whole board draws about 30–50 µA between readings.
 
 | Jumper | Factory | What it does |
 |--------|---------|--------------|
-| SJ1 VBOOST | Open | Bridging it keeps the 16 V loop supply on permanently, for bench measurements only. **Never leave it bridged in the field** — it empties the cell |
+| SJ1 VBOOST | Open | **Never bridge it on a board with the ESP32 module fitted.** It ties processor pin GPIO5 straight to the cell: up to 4.2 V on a 3.3 V pin, which the firmware also drives low. To keep the 16 V loop supply on for a measurement, use the steps below |
 | SJ2 VLOOP | Bridged | Feeds loop input 2 (J5). Open it to isolate input 2; then leave J5's +V unconnected |
 | SJ3 LED_DIS | Bridged | Status LED D4: a short flash every wakeup, failure patterns (section 9). Open to disconnect it |
 | SJ4 / SJ5 UART_TX / RX | Bridged | Connect the module's UART to the PROG header J10 |
+
+**Keeping the 16 V loop supply on for a measurement** (leave SJ1 open):
+
+1. Hold the board in reset for the whole measurement: keep RESET pressed, or join EN to GND on the PROG header (J10). GPIO5 then lets go of the enable line.
+2. Connect a **10 kΩ resistor** from TP3 (+3V3) to SJ1's **left** pad, the enable side, with the board turned so that the SJ1 label reads upright. The right pad is the cell. Don't let solder or the lead join the two.
+3. TP2 now holds ≈15.9 V, so a meter can read it. Take the resistor off before you release reset: left on, it turns the supply back on whenever the board sleeps, which empties the cell.
+
+If reset slips while the resistor is on, nothing is harmed: the pin sinks only about 0.3 mA through 10 kΩ. Don't leave out the resistor or feed the pad from the cell.
 
 ## 12. Maintenance
 
