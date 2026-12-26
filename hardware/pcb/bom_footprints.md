@@ -153,7 +153,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | C20 | 22uF 25V | `Capacitor_SMD:C_1210_3225Metric` | GRM32ER71E226KE15L (Murata) | C21397 | VLOOP output, X7R 1210 (25 V ≥ 1.2 × 16.7 V) |
 | C22 | 10uF 50V | `Capacitor_SMD:C_1206_3216Metric` | CGA5L1X7R1H106KT0Y0N (TDK) | C531431 | VLOOP output, X7R 1206 |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
-| SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Open: bridge to tie U8 EN to VBAT for bench debug |
+| SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Leave open. **Never bridge with U6 fitted:** it puts VBAT (up to 4.2 V) straight on GPIO5. Bench method: `docs/installation.md` section 11 |
 | SJ2 | VLOOP *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm` | — | generic | Bridged: VLOOP → VLOOP_CH2 (open to isolate channel 2 — then leave J5 LOOP+ unconnected) |
 
 ## 4–20 mA channels
