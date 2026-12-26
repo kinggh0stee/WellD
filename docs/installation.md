@@ -219,7 +219,7 @@ The level is right when it matches a tape measure: if it is off by a constant am
 | TP11 | VBAT_RAW (cell + before the reverse-polarity FET) | Same as TP1 within a few tens of mV. Negative: cell in backwards |
 | TP3 | +3V3 | 3.3 V |
 | TP4 | GND | Reference |
-| TP2 | VLOOP (16 V loop supply) | ≈15.9 V, but only for a few milliseconds per reading: a meter shows 0 V. Use a scope triggered on it |
+| TP2 | VLOOP (16 V loop supply) | ≈15.9 V, but only during a reading, for the warm-up time set in section 8. A meter shows 0 V or a brief jump: use a scope triggered on it, or hold the supply on as described below |
 | TP5 / TP6 | Loop 1 / loop 2 shunt (100 Ω) | 0.4–2.0 V during a reading (4–20 mA), 0 V otherwise |
 | TP7 | 1-Wire data | 3.3 V when idle |
 | TP8 / TP9 | I²C SDA / SCL | 3.3 V when idle |
