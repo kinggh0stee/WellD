@@ -27,8 +27,8 @@
 # CONFIG_WELLD_BATT_REPORT_ENABLED=y
 # CONFIG_WELLD_BATT_DIVIDER_RATIO=200  # R7/R8 = 100 kΩ / 100 kΩ
 
-# Battery thresholds. FULL_MV is documentation only (the firmware never reads
-# it). EMPTY_MV is the firmware's low-battery guard: at or below it the device
+# Battery thresholds. The firmware rejects a battery reading above 125 % of
+# FULL_MV as a measurement fault. EMPTY_MV is the firmware's low-battery guard: at or below it the device
 # skips the send and all NVS writes. The Z2M battery percentage uses its own
 # battery_full_mv / battery_empty_mv device options (same 4200 / 3200
 # defaults) — change those in the Zigbee2MQTT UI to match.
@@ -54,9 +54,12 @@
 
 # 16 V VLOOP boost enable — MT3608B EN, gated by firmware before transducer read
 # CONFIG_WELLD_VLOOP_GPIO=5
-# Loop warm-up before the reading (10–1000 ms). Raise it to your transducer's
-# datasheet start-up / switch-on time if that is longer than 10 ms.
-# CONFIG_WELLD_VLOOP_SETTLE_MS=10
+# Loop warm-up before the reading (10–1000 ms): at least your transducer's
+# start-up / switch-on time. Many datasheets don't give one, and too short a
+# wait gives low readings or none, so this template starts at 500 ms (about
+# 2.6 mAh a day at 5-minute reports; the firmware's own default is 10). Lower it
+# with the bucket test in docs/installation.md, section 8.
+CONFIG_WELLD_VLOOP_SETTLE_MS=500
 
 # Solar charging detect — /CHRG, active-low (CN3791 on 1S boards)
 # CONFIG_WELLD_SOLAR_DETECT_GPIO=6
@@ -76,9 +79,20 @@
 # CONFIG_WELLD_SPARE_INPUT_GPIO=3
 # CONFIG_WELLD_SPARE_INPUT_ACTIVE_LOW=y
 
-# ---------- Secure boot (local signing machine only) ----------
-# Uncomment on the machine that holds secure_boot_signing_key.pem.
-# Do NOT enable in CI — the private key must never leave your machine.
+# ---------- Secure boot (optional, PERMANENT, off by default) ----------
+# The chip then runs only firmware signed with your key. This can't be undone:
+# the first signed boot burns the key's digest into the chip and turns JTAG off,
+# and a board whose key is lost can never be updated again. Decide before the
+# first flash of a board.
+#   1. Make the key once, and keep a copy offline. It is gitignored; never
+#      commit it or give it to CI:
+#        espsecure generate-signing-key --version 2 --scheme ecdsa256 secure_boot_signing_key.pem
+#   2. Uncomment the four lines, then: idf.py set-target esp32c6 && idf.py build
+#   3. `idf.py flash` leaves the bootloader out on purpose. Flash it first with the
+#      command that `idf.py bootloader` prints, then run `idf.py flash`.
+#   4. Sign every update too: tools/sign_ota.py (README, "OTA firmware updates").
+# CONFIG_SECURE_BOOT=y
+# CONFIG_SECURE_SIGNED_APPS_ECDSA_V2_SCHEME=y
 # CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
 # CONFIG_SECURE_BOOT_SIGNING_KEY="secure_boot_signing_key.pem"
 

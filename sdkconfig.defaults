@@ -31,31 +31,15 @@ CONFIG_ESP_TASK_WDT_PANIC=y
 # Brownout detection — log reset reason when battery sags under TX load.
 CONFIG_ESP_BROWNOUT_DET=y
 
-# Secure Boot V2 — ECDSA-P256 app signing.
-# The bootloader rejects any image whose signature does not verify against the
-# public key digest burned into eFuse. Once eFuses are burned this is permanent.
-#
-# CI builds are UNSIGNED (private key never leaves your machine).
-# Sign and flash locally:
-#   1. Build:  idf.py build
-#   2. Sign:   espsecure sign-data --version 2 --keyfile secure_boot_signing_key.pem \
-#                --output build/welld-signed.bin build/welld.bin
-#   3. Flash:  idf.py -p /dev/ttyUSB0 flash   (uses the signed binary automatically
-#              when CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y in local config)
-#
-# Key management:
-#   Generate once:  espsecure generate-signing-key --version 2 --scheme ecdsa256 secure_boot_signing_key.pem
-#   secure_boot_signing_key.pem is gitignored — never commit or upload it.
-CONFIG_SECURE_BOOT=y
-CONFIG_SECURE_SIGNED_APPS_ECDSA_V2_SCHEME=y
-# BUILD_SIGNED_BINARIES is intentionally off in shared defaults — CI builds
-# unsigned; enable in sdkconfig.defaults.local on the machine that holds the key.
-# It must be set to "n" explicitly: with CONFIG_SECURE_BOOT=y the Kconfig
-# default is y, which makes the build require the gitignored signing key.
-CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n
-# CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
-# CONFIG_SECURE_BOOT_SIGNING_KEY="secure_boot_signing_key.pem"
+# Secure Boot is off (since 2026-12-26). With it on, `idf.py flash` leaves the
+# bootloader out and the chip refuses unsigned firmware, so a new board flashed
+# by the guide never started. The first signed boot also locks the chip to one
+# key for good: lose the key and the board can't be updated again. What it would
+# protect against is someone already on your Zigbee network offering a fake
+# update. To use it anyway, see "Secure boot" in sdkconfig.defaults.local.example
+# BEFORE the first flash of a board.
 
-# Secure boot bootloader is ~44 KB; default partition table offset (0x8000)
-# is too small. Push to 0x10000 (64 KB) to give the bootloader headroom.
+# Partition table at 0x10000 instead of the default 0x8000: a Secure Boot
+# bootloader is ~44 KB and needs the room. Kept with Secure Boot off, so both
+# kinds of build use one layout (must match partitions.csv).
 CONFIG_PARTITION_TABLE_OFFSET=0x10000

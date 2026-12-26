@@ -1,5 +1,5 @@
 # Name,     Type, SubType,  Offset,   Size
-# Partition table is at 0x10000 (pushed up for secure boot bootloader, ~44 KB).
+# Partition table is at 0x10000 (leaves room for a Secure Boot bootloader, ~44 KB).
 nvs,        data, nvs,      0x11000,  0x6000
 phy_init,   data, phy,      0x17000,  0x1000
 otadata,    data, ota,      0x18000,  0x2000

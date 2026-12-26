@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Sign a WellD app image with your Secure Boot key and pack its Zigbee OTA file.
 
-CI and the GitHub Releases publish UNSIGNED images: the signing key never
-leaves your machine. A board with Secure Boot on (every board flashed from
-sdkconfig.defaults) refuses an unsigned update, so sign it here first:
+Only for boards with Secure Boot on (off by default since 2026-12-26). CI and
+the GitHub Releases publish UNSIGNED images, which a board without Secure Boot
+installs as they are. A board with it on refuses them, so sign first:
 
     python tools/sign_ota.py --key secure_boot_signing_key.pem welld-1.5.0-unsigned.bin
 
