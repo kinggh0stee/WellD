@@ -61,6 +61,7 @@ GENERIC = {
     ("75k", "Resistor_SMD:R_0402_1005Metric"): "C25798",
     ("82k", "Resistor_SMD:R_0402_1005Metric"): "C4142",          # R_NT3 solar cold cutoff, 0402WGF8202TCE 1 %
     ("100k", "Resistor_SMD:R_0402_1005Metric"): "C25741",
+    ("150k", "Resistor_SMD:R_0402_1005Metric"): "C25755",       # R79 soft-start delay, 0402WGF1503TCE 1 %
     ("300k", "Resistor_SMD:R_0402_1005Metric"): "C25774",
     ("316k", "Resistor_SMD:R_0402_1005Metric"): "C25777",
     ("330k", "Resistor_SMD:R_0402_1005Metric"): "C25778",

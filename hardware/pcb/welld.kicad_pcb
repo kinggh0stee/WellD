@@ -915,7 +915,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "150k"
 			(at 0 1.17 180)
 			(unlocked yes)
 			(layer "F.SilkS")

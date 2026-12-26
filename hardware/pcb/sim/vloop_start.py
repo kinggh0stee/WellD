@@ -119,7 +119,7 @@ Cgs16 on vb8 590p
 Cgd16 on s16 55p
 DQ16 s16 vb8 DBODY
 R78 s16 lin 3.3
-R79 on q3g 100k
+R79 on q3g 150k
 C47 q3g vb8 200n
 MQ3 lin q3g vb8 vb8 AO3401 W=1 L=1
 Cgs3 q3g vb8 590p

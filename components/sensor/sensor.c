@@ -530,13 +530,15 @@ float sensor_apply_level_offset(float column_m)
 }
 
 /* Minimum VLOOP on-time before the shunt is sampled. The board charges the
- * rail through R78 (3.3 ohm) and closes Q3 across it about 7-20 ms later
+ * rail through R78 (3.3 ohm) and closes Q3 across it 3-19 ms later
  * (R79/C47, design change #32), so that a worn or cold cell can't brown out
  * +3V3. One loop is up in 4-8 ms; two loops on a weak cell need Q3 (up to
- * 20 ms in simulation). Never pulse the enable pin to "soften" the start: Q3
- * would close before the rail is charged. CONFIG_WELLD_VLOOP_SETTLE_MS
+ * 31 ms in simulation). Never pulse the enable pin to "soften" the start: Q3
+ * would close before the rail is charged. Once off, keep it off for at least
+ * 150 ms before switching it on again: until then Q3's gate is still charged,
+ * the start resistor is skipped and a worn cell can brown out. CONFIG_WELLD_VLOOP_SETTLE_MS
  * (>= this) adds the transducer's own start-up time. */
-#define VLOOP_RAIL_SETTLE_MS  30
+#define VLOOP_RAIL_SETTLE_MS  40
 
 /* Loop current at or above this during a long warm-up = cable shorted to
  * the signal wire (see sensor_read_levels()): above NAMUR alarm currents
@@ -657,10 +659,10 @@ void sensor_read_levels(float *level_m, float *level2_m)
 #endif
 
     /* Gate VLOOP HIGH to enable the MT3608B boost converter. The 16 V output
-     * cap (C22) charges through the board's start resistor until Q3 closes, so
+     * caps (C20, C22) charge through the board's start resistor until Q3 closes, so
      * wait at least VLOOP_RAIL_SETTLE_MS. The transducer may need longer still
      * to reach a valid output - CONFIG_WELLD_VLOOP_SETTLE_MS (default = the
-     * 30 ms rail minimum). */
+     * 40 ms rail minimum). */
     gpio_set_level(CONFIG_WELLD_VLOOP_GPIO, 1);
     delay_at_least_ms(VLOOP_RAIL_SETTLE_MS);
 #if CONFIG_WELLD_VLOOP_SETTLE_MS > VLOOP_RAIL_SETTLE_MS

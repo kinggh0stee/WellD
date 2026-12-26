@@ -11139,7 +11139,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "150k"
 			(at 127 259.08 90)
 			(show_name no)
 			(do_not_autoplace no)

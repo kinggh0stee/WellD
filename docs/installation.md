@@ -170,7 +170,7 @@ Set these in `sdkconfig.defaults.local` before building (every option is in the 
 | `CONFIG_WELLD_SENSOR_OFFSET_CM` | Distance from the transducer to your zero point, ±600 cm: `+15` if it hangs 15 cm above the well bottom and you want depth from the bottom; `-50` if it hangs 50 cm below the outlet pipe you measure from |
 | `CONFIG_WELLD_SLEEP_DURATION_SEC` | Reporting interval in seconds, default 300. Adaptive sleep shortens it while the level moves and lengthens it when the well is at rest |
 | `CONFIG_WELLD_ZIGBEE_CHANNEL_MASK` | Your coordinator's channel only (e.g. `0x00008000` for channel 15) for faster joins; the default scans them all |
-| `CONFIG_WELLD_VLOOP_SETTLE_MS` | The transducer's start-up time in ms (30–1000). The template sets **500**, because many datasheets don't give one and too short a wait gives low readings or none. Lower it with the test below |
+| `CONFIG_WELLD_VLOOP_SETTLE_MS` | The transducer's start-up time in ms (40–1000). The template sets **500**, because many datasheets don't give one and too short a wait gives low readings or none. Lower it with the test below |
 
 **Find the transducer's start-up time (on the bench).** Hang the transducer in a bucket or a length of pipe filled with water, at a depth you can measure. Build with 1000 and note the level. Then try 500, 100 and 30, and keep the lowest value that still gives the same level. A long wait costs battery: 500 ms is about 2.6 mAh a day at 5-minute reports.
 

@@ -147,7 +147,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | Q3 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | VLOOP input disconnect (VBAT → L1) — stops sleep leakage into the loop terminals. Logic-level part like D5 (#27): carries the boost's ≈0.9 A inductor peaks with V_GS = −VBAT |
 | Q16 | AO3401A | `Package_TO_SOT_SMD:SOT-23` | AO3401A (AOS) | C15127 | Start switch of the 16 V supply (design change #32): on at once, charges C20 and C22 through R78 |
 | R78 | 3R3 HP | `Resistor_SMD:R_1206_3216Metric` | CRCW12063R30FKEAHP (Vishay, pulse-proof, 0.75 W) | C844038 | Limits the start-up surge until Q3 closes (#32). 11,820 in stock (LCSC, 2026-12-26). Don't substitute a standard thick-film part: it takes up to 4.4 W for under a millisecond at every reading |
-| R79 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate delay with C47 (≈22 ms, #32) |
+| R79 | 150k | `Resistor_SMD:R_0402_1005Metric` | 0402WGF1503TCE (UNI-ROYAL) | C25755 | Q3 gate delay with C47 (τ ≈ 33 ms, #32). The only 150 kΩ on the board, so it has its own BOM line |
 | C47 | 220nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | Q3 gate delay (#32) |
 | Q4 | AO3400A | `Package_TO_SOT_SMD:SOT-23` | AO3400A (AOS) | C20917 | Q3 gate driver (VBOOST_EN) |
 | R29 | 100k | `Resistor_SMD:R_0402_1005Metric` | — | generic | Q3 gate pull-up (off by default) |
