@@ -532,7 +532,7 @@ float sensor_apply_level_offset(float column_m)
 /* Minimum VLOOP on-time before the shunt is sampled. The board charges the
  * rail through R78 (3.3 ohm) and closes Q3 across it about 7-20 ms later
  * (R79/C47, design change #32), so that a worn or cold cell can't brown out
- * +3V3. One loop is up in about 5 ms; two loops on a weak cell need Q3 (up to
+ * +3V3. One loop is up in 4-8 ms; two loops on a weak cell need Q3 (up to
  * 20 ms in simulation). Never pulse the enable pin to "soften" the start: Q3
  * would close before the rail is charged. CONFIG_WELLD_VLOOP_SETTLE_MS
  * (>= this) adds the transducer's own start-up time. */
