@@ -13379,7 +13379,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "62a70714-5fb9-5783-86a6-ba6c8d0c7794")
 		(property "Reference" "C20"
@@ -13393,7 +13393,7 @@
 				)
 			)
 		)
-		(property "Value" "22uF 25V"
+		(property "Value" "22uF 25V DNF"
 			(at 205.105 227.33 0)
 			(show_name no)
 			(do_not_autoplace no)
