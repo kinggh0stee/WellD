@@ -175,7 +175,7 @@ Don't add `esp-zboss-lib` as a separate dependency: zboss is bundled inside `esp
 - Pressure-loop current < 3.5 mA → `water_level = -1.0` reported (converter forwards as `null`, HA marks unavailable).
 - Shorted loop cable (PCB) → each LOOP+ is current-limited to ≈26–36 mA in hardware (design changes #21/#26): LOOP+→SIG reads as a short-circuit (> 21 mA), LOOP+→GND as an open loop; both report `null` and the device keeps running (before #21 a short tripped the DW01A and killed the device until a charger reconnected).
 - Battery at/below `CONFIG_WELLD_BATT_EMPTY_MV` → send and NVS writes skipped entirely; device sleeps the maximum interval.
-- Task watchdog (30 s) and brownout detection are enabled in `sdkconfig.defaults`; the reset reason is logged into the RTC event ring on the next boot.
+- Task watchdog (30 s, `CONFIG_ESP_TASK_WDT_PANIC` = restart) and brownout detection are enabled in `sdkconfig.defaults`; the reset reason is logged into the RTC event ring on the next boot. The watchdog watches the idle task (code that spins) and, from the top of `app_main()` to `zigbee_send()`, the main task (a driver that waits for ever); `zigbee_send()` bounds its own waits. New blocking code before the radio must stay well under 30 s.
 - Field recovery without tools: hold GPIO23 LOW at boot for a factory reset (NVS + Zigbee network erase; re-pairing needs permit-join).
 
 ## Conventions

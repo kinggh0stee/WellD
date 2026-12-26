@@ -5,6 +5,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_system.h"
+#include "esp_task_wdt.h"
 #include "esp_ota_ops.h"
 #include "esp_app_desc.h"
 #include "nvs_flash.h"
@@ -560,6 +561,13 @@ void app_main(void)
 {
     int64_t wakeup_start_us = esp_timer_get_time();
 
+    /* Put this task under the 30 s task watchdog until the radio starts. The
+     * watchdog's own check covers only code that keeps the CPU busy; a driver
+     * that waits for ever leaves the idle task running and would keep the
+     * device awake until the battery is flat. Everything up to zigbee_send()
+     * takes a few seconds at most. */
+    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_task_wdt_add(NULL));
+
     rtc_log_init();
     rtc_log_event(RTC_EVT_BOOT);
 
@@ -807,6 +815,9 @@ void app_main(void)
      * the stack would abort() on start-up, so count the wakeup as a failed
      * send instead (store-and-forward and the failure backoff still apply). */
     t0 = esp_timer_get_time();
+    /* From here this task only waits, for minutes during an update;
+     * zigbee_send() limits that itself. */
+    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_task_wdt_delete(NULL));
     zigbee_set_settings(&settings);
     bool sent = zb_storage_ok &&
                 zigbee_send(level_m, level2_m, battery_v, battery_soc, temperature_c,

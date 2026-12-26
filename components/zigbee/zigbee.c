@@ -1135,13 +1135,24 @@ bool zigbee_send(float level_m,
      * falling through on timeout and deep-sleeping mid-transfer. The wait is
      * still bounded — the stall watchdog in do_timeout_check aborts an OTA
      * that receives no block for CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC, and a
-     * successful OTA ends in esp_restart(). */
+     * successful OTA ends in esp_restart(). That check runs in zb_task, so if
+     * zb_task itself hangs, give up here one minute later: the update starts
+     * over at a later wakeup. */
     EventBits_t bits;
+    bool ota_running;
     do {
         bits = xEventGroupWaitBits(s_events, SENT_BIT | FAIL_BIT,
                                    pdFALSE, pdFALSE,
                                    pdMS_TO_TICKS(TOTAL_TIMEOUT_MS + 5000));
-    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && s_ota_in_progress);
+        ota_running = s_ota_in_progress;
+        if (ota_running && (bits & (SENT_BIT | FAIL_BIT)) == 0 &&
+            esp_timer_get_time() - s_ota_last_block_us >
+                (CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC + 60) * 1000000LL) {
+            ESP_LOGE(TAG, "OTA stalled and the Zigbee task does not respond — giving up");
+            s_ota_aborted = true;
+            ota_running   = false;
+        }
+    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && ota_running);
 
     /* Park the stack (step 4 above). */
     xTimerStop(s_timeout_timer, 0);

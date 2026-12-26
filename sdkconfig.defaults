@@ -19,9 +19,14 @@ CONFIG_ZB_SDK_1xx=y
 # change the bootloader: a board flashed without it needs one USB flash.
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
-# Watchdog — reboot if a task (e.g. Zigbee stack callback) hangs.
+# Watchdog — reboot if a task (e.g. Zigbee stack callback) hangs. Without
+# PANIC it only prints a message and the device stays awake. It fires when the
+# idle task gets no CPU time for 30 s, and when the main task spends 30 s
+# before the radio starts (main.c subscribes it for that part); waits during
+# the send have their own time limits in zigbee.c.
 CONFIG_ESP_TASK_WDT_EN=y
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_TASK_WDT_PANIC=y
 
 # Brownout detection — log reset reason when battery sags under TX load.
 CONFIG_ESP_BROWNOUT_DET=y
