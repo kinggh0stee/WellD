@@ -4890,7 +4890,7 @@
 				)
 			)
 		)
-		(property "Value" "22uF 25V"
+		(property "Value" "22uF 25V DNF"
 			(at 0 1.85 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -4947,7 +4947,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.711252 1.36)

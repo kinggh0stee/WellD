@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (firmware 1.6.2, found by simulating the board)
+- **Sleep current:** the ADS1115 keeps its ALERT pin low after a reading until the next one, so R61 drew 0.7 mA all through sleep, about 20 times the rest of the board. The pin is now released before sleep.
+- **Gentler start of the 16 V loop supply:** the enable pin is pulsed for about 0.1 s, each pulse a little longer than the last, before it stays on (`CONFIG_WELLD_VLOOP_SOFT_START`, default on). It limits the draw from a worn or cold cell while the rail charges, because the MT3608B datasheet doesn't say how long its own soft-start lasts. Bench check 16 measures it.
+
+### Hardware (2026-12-26 — design change #31, order fix)
+- **C20 is not fitted.** Charging C20 and C22 at every reading pulled the 3.3 V rail to about 2.4 V in simulation on a worn or very cold cell, and the processor restarts at 2.51 V. With C22 alone the rail stays at 2.9 V or higher. The pads stay on the board; Gerbers are unchanged. **Rebuild the order package** (`make_fab_outputs.py`) before ordering: the parts list loses the `22uF 25V` line and the placement file the C20 row.
+
 ### Changed (firmware 1.6.1, 2026-12-26)
 - **Secure Boot is off by default.** It was on, but the build signed nothing and the installation guide never mentioned it: `idf.py flash` leaves the bootloader out when it is on, and the chip refuses unsigned firmware, so a new board flashed by the guide would not start. Once a signed image had run, the chip would have been locked to one key for good. A board without it installs the released update files as they are. What it protected against is someone already on the Zigbee network offering a fake update. It can still be turned on before a board's first flash: the steps are in `sdkconfig.defaults.local.example`. The partition table stays at 0x10000. No firmware code changed.
 - **The local config template sets the loop warm-up to 500 ms** (`CONFIG_WELLD_VLOOP_SETTLE_MS`; the firmware default stays 10 ms), because many transducers don't state their start-up time. The installation guide has a bench test to find the right value.

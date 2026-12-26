@@ -1,6 +1,6 @@
 # WellD PCB — KiCad 10 project
 
-**Status (2026-12-25): ready to order.** `welld.kicad_pcb` is a 4-layer 115 × 116 mm board, fully routed (KiCad DRC: 0 errors, 0 unconnected, no schematic differences; ERC 0 violations), with a field-readable silkscreen, and the pre-production review is done (design change #27, then #28 and #29 on 2026-12-25). `make_fab_outputs.py` writes the PCBWay package; what is left — the order-time checks and the first-article bench checks — is in `fab_checklist.md` sections 3 and 4.
+**Status (2026-12-25): ready to order.** `welld.kicad_pcb` is a 4-layer 115 × 116 mm board, fully routed (KiCad DRC: 0 errors, 0 unconnected, no schematic differences; ERC 0 violations), with a field-readable silkscreen, and the pre-production review is done (design change #27, then #28 to #30 on 2026-12-25 and #31 on 2026-12-26). `make_fab_outputs.py` writes the PCBWay package; what is left — the order-time checks and the first-article bench checks — is in `fab_checklist.md` sections 3 and 4.
 
 ## Files
 

@@ -171,8 +171,8 @@ menu "WellD Sensor"
         default 10
         help
             Time VLOOP is held on before the shunt is sampled. It must cover
-            both the 16 V rail and the transducer: the boost output caps
-            (C20/C22) charge through the Q3 load-disconnect P-FET, so the rail
+            both the 16 V rail and the transducer: the boost output cap
+            (C22) charges through the Q3 load-disconnect P-FET, so the rail
             needs longer than the bare MT3608B soft-start (< 5 ms typical) -
             10 ms is the PCB minimum. The transducer itself must also have
             reached a valid output by then; some need tens or hundreds of
@@ -189,6 +189,19 @@ menu "WellD Sensor"
             for shunts up to ~115 ohm (above that 25 mA exceeds what AIN0 can
             measure). A cable shorted to ground reads 0 mA and looks like an
             open loop; the hardware limiter covers it.
+
+    config WELLD_VLOOP_SOFT_START
+        bool "Switch the 16 V loop supply on in growing pulses"
+        default y
+        help
+            Pulses the VLOOP enable pin for about 0.1 s, each pulse a little
+            longer than the last, before it stays HIGH. This limits what the
+            boost converter draws from a worn or cold cell while VLOOP
+            charges, whatever soft-start the MT3608B itself has (its
+            datasheet gives no time). The warm-up above starts after the
+            pulses. Turn it off only once a scope shows +3V3 staying above
+            2.8 V without it (fab_checklist.md, bench check 16). It makes no
+            difference on a dev board with its own loop supply.
 
     config WELLD_BATT_DIV_EN_GPIO
         int "Battery divider enable GPIO (Q2 gate)"

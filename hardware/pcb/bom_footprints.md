@@ -150,7 +150,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 | R23 | 1.91M | `Resistor_SMD:R_0402_1005Metric` | — | generic | FB top: VLOOP = 0.6 × (1 + 1910/75) = 15.88 V |
 | R24 | 75k | `Resistor_SMD:R_0402_1005Metric` | — | generic | FB bottom (design change #21: was 100 k → 12 V) |
 | C19 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | — | generic | U8 VIN bypass |
-| C20 | 22uF 25V | `Capacitor_SMD:C_1210_3225Metric` | GRM32ER71E226KE15L (Murata) | C21397 | VLOOP output, X7R 1210 (25 V ≥ 1.2 × 16.7 V) |
+| C20 | 22uF 25V DNF **DNF** | `Capacitor_SMD:C_1210_3225Metric` | — | generic | DNF (design change #31): charging it at every reading pulled +3V3 below the brownout level on a worn or cold cell. C22 alone carries VLOOP. If bench check 8 shows an unsteady VLOOP, fit 4.7 µF 50 V here |
 | C22 | 10uF 50V | `Capacitor_SMD:C_1206_3216Metric` | CGA5L1X7R1H106KT0Y0N (TDK) | C531431 | VLOOP output, X7R 1206 |
 | D11 | SMAJ18A | `Diode_SMD:D_SMA` | SMAJ18A-13-F (Diodes) | C134965 | VLOOP clamp (VWM 18 V ≥ 16.7 V); also takes LOOP+ surges steered in by D17/D19 |
 | SJ1 | VBOOST *(footprint only, not in BOM)* | `Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm` | — | generic | Leave open. **Never bridge with U6 fitted:** it puts VBAT (up to 4.2 V) straight on GPIO5. Bench method: `docs/installation.md` section 11 |
@@ -331,7 +331,7 @@ Every fitted line was checked for rating against its circuit, operating temperat
 
 - **Changed:** U14 LM393 → **LM2903DR2G** (C57474). U14 is the solar cold-charge cutoff, so it must work below freezing; the LM393 is rated 0…+70 °C, the LM2903 −40…+105 °C with the same pinout.
 - **Temperature:** every MLCC is X7R (−55…+125 °C; X5R removed 2026-12-06), the ICs −40 °C or lower, and BT1 −25 °C, the same as a Li-ion cell's discharge limit. J13 (USB-C, −30 °C) is used only for service.
-- **Ratings confirmed:** R2/R4 (125 mW) dissipate 122 mW at the 35 mA limiter maximum into a shorted sensor, but VLOOP is on for only ~10–100 ms per wakeup, well inside a thin-film resistor's short-time overload. C20 (25 V) on the 16.7 V VLOOP rail meets the 1.2× rule; C22 is a 50 V part. The SMAJ18A on VLOOP stands off 18 V against 16.7 V.
+- **Ratings confirmed:** R2/R4 (125 mW) dissipate 122 mW at the 35 mA limiter maximum into a shorted sensor, but VLOOP is on for only ~10–100 ms per wakeup, well inside a thin-film resistor's short-time overload. C22 on the 16.7 V VLOOP rail is a 50 V part (C20 is not fitted since #31). The SMAJ18A on VLOOP stands off 18 V against 16.7 V.
 - **Clones kept:** U13 DW01A (PUOLOP) is a second-source copy of the Fortune part, which LCSC does not sell. Q6 was one too (HXY 8205A) until #30.
 - **3D models:** every fitted part has one; see `3dmodels/README.md`.
 
