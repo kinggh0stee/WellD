@@ -167,19 +167,19 @@ menu "WellD Sensor"
 
     config WELLD_VLOOP_SETTLE_MS
         int "Loop warm-up before the 4-20 mA reading (ms)"
-        range 10 1000
-        default 10
+        range 30 1000
+        default 30
         help
             Time VLOOP is held on before the shunt is sampled. It must cover
-            both the 16 V rail and the transducer: the boost output caps
-            (C20/C22) charge through the Q3 load-disconnect P-FET, so the rail
-            needs longer than the bare MT3608B soft-start (< 5 ms typical) -
-            10 ms is the PCB minimum. The transducer itself must also have
-            reached a valid output by then; some need tens or hundreds of
+            both the 16 V rail and the transducer: the boost output cap
+            (C22) charges through a start resistor (R78) until the Q3
+            load-disconnect P-FET closes, up to 20 ms on a weak cell with
+            two loops - 30 ms is the PCB minimum. The transducer itself
+            must also have reached a valid output by then; some need tens or hundreds of
             milliseconds after power-up, so set this to the start-up
             ("switch-on") time in its datasheet if that is longer. Each extra
             millisecond keeps the 16 V boost and the loop on: roughly
-            20-120 mA from the cell per channel while it lasts. Above 10 ms
+            20-120 mA from the cell per channel while it lasts. Above 30 ms
             the firmware samples the loop once the rail is up and switches it
             straight off at >= 25 mA, confirmed by a second reading 5 ms
             later (a cable shorted to the signal wire - above NAMUR alarm

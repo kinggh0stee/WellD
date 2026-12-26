@@ -14,7 +14,7 @@ Project layout:
 
 Key constraints:
 - Deep sleep between readings — all power-control GPIOs must be driven low and GPIO matrix isolated before esp_deep_sleep()
-- 4-20mA loop: MT3608B EN (GPIO5) high for CONFIG_WELLD_VLOOP_SETTLE_MS (default/minimum 10 ms) before reading, low immediately after
+- 4-20mA loop: MT3608B EN (GPIO5) high for CONFIG_WELLD_VLOOP_SETTLE_MS (default/minimum 30 ms) before reading, low immediately after
 - GPIO4 is spare (no schematic connection — the solar-priority charger interlock Q12/Q13 is hardware-only); GPIO6 monitors the CN3791 solar /CHRG (active-low)
 - Battery: the MAX17048 fuel gauge (I²C 0x36, optional, read-only) is the primary source (VCELL → EP2, SOC → EP8); the ADS1115 AIN2 gated divider is the fallback when the gauge has no valid reading
 - Never modify OTA_FW_VERSION directly — it derives from PROJECT_VER in CMakeLists.txt

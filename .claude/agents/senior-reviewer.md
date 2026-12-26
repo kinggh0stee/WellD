@@ -49,7 +49,7 @@ For each issue found, state the severity (CRITICAL / WARNING / SUGGESTION), the 
 GPIO and power:
 - GPIO conflicts: two outputs on the same net, or one GPIO assigned to two functions (firmware Kconfig defaults vs the schematic's U6 pin map and the GPIO table in `CLAUDE.md`)
 - Floating inputs: analog or power-sensitive pins with no defined idle state (pull-up/down missing)
-- Power sequencing: VLOOP enable (GPIO5) HIGH for at least `CONFIG_WELLD_VLOOP_SETTLE_MS` (default and minimum 10 ms) before any 4–20 mA read, LOW immediately after; minimum waits tick-rate independent (`ticks_at_least_ms()` / `esp_rom_delay_us()`, `CONFIG_FREERTOS_HZ` = 100)
+- Power sequencing: VLOOP enable (GPIO5) HIGH for at least `CONFIG_WELLD_VLOOP_SETTLE_MS` (default and minimum 30 ms) before any 4–20 mA read, LOW immediately after; minimum waits tick-rate independent (`ticks_at_least_ms()` / `esp_rom_delay_us()`, `CONFIG_FREERTOS_HZ` = 100)
 - Deep-sleep discipline: every exit goes through `enter_deep_sleep()`; GPIO5 (VLOOP) and GPIO15 (BATT_DIV_EN) LOW and GPIO-isolated before `esp_deep_sleep()`
 - Current/thermal: resistor, FET, or PCB trace current vs rated limits; any junction temperature headroom?
 - Voltage ratings with ≥ 20 % margin: VBAT 3.0–4.2 V (1S), VLOOP 16.7 V max, VUSB 5 V, VSOLAR ≤ 10 V, +3V3
