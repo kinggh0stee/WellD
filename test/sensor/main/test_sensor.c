@@ -234,6 +234,58 @@ static void test_temp_factor_outside_range_is_skipped(void)
     TEST_ASSERT_EQUAL_FLOAT(1.0f, sensor_temp_level_factor(10.0f, -1));
 }
 
+/* 1-Wire probe search: the loop in sensor_read_temperature() ------------------ */
+
+typedef enum { STEP_FOUND, STEP_BAD_CRC, STEP_NO_MORE, STEP_ERROR } probe_step_t;
+
+/* Runs the search loop against a bus that answers `script` and then repeats
+ * its last answer for ever; returns the number of steps taken. */
+static int probe_search_steps(const probe_step_t *script, int len)
+{
+    int steps = 0;
+    probe_step_t step;
+    do {
+        step = script[steps < len ? steps : len - 1];
+        steps++;
+        if (steps > 1000) break;   /* a hang */
+    } while (sensor_probe_search_continue(step == STEP_FOUND, step == STEP_BAD_CRC, steps));
+    return steps;
+}
+
+static void test_probe_search_one_probe(void)
+{
+    const probe_step_t bus[] = { STEP_FOUND, STEP_NO_MORE };
+    TEST_ASSERT_EQUAL_INT(2, probe_search_steps(bus, 2));
+}
+
+static void test_probe_search_no_probe(void)
+{
+    const probe_step_t bus[] = { STEP_NO_MORE };
+    TEST_ASSERT_EQUAL_INT(1, probe_search_steps(bus, 1));
+}
+
+static void test_probe_search_retries_a_damaged_address(void)
+{
+    const probe_step_t bus[] = { STEP_BAD_CRC, STEP_FOUND, STEP_NO_MORE };
+    TEST_ASSERT_EQUAL_INT(3, probe_search_steps(bus, 3));
+}
+
+static void test_probe_search_shorted_line_ends_at_once(void)
+{
+    /* Data line held low: every step fails with a timeout or an
+     * invalid-state error, never with "no more devices". */
+    const probe_step_t bus[] = { STEP_ERROR };
+    TEST_ASSERT_EQUAL_INT(1, probe_search_steps(bus, 1));
+}
+
+static void test_probe_search_is_capped_on_a_noisy_line(void)
+{
+    const probe_step_t crc[]   = { STEP_BAD_CRC };
+    const probe_step_t ghost[] = { STEP_FOUND };   /* all-zero addresses pass the CRC */
+    TEST_ASSERT_EQUAL_INT(SENSOR_PROBE_SEARCH_MAX, probe_search_steps(crc, 1));
+    TEST_ASSERT_EQUAL_INT(SENSOR_PROBE_SEARCH_MAX, probe_search_steps(ghost, 1));
+}
+
 #ifndef HOST_BUILD
 /* NVS round-trip tests need real flash — on-device only. */
 
@@ -289,6 +341,12 @@ static int run_tests(void)
     RUN_TEST(test_temp_factor_outside_range_is_skipped);
     RUN_TEST(test_level_with_offset);
     RUN_TEST(test_density_correction_scales_the_column_not_the_offset);
+    RUN_TEST(test_probe_search_one_probe);
+    RUN_TEST(test_probe_search_no_probe);
+    RUN_TEST(test_probe_search_retries_a_damaged_address);
+    RUN_TEST(test_probe_search_shorted_line_ends_at_once);
+    RUN_TEST(test_probe_search_is_capped_on_a_noisy_line);
+
 #ifndef HOST_BUILD
     RUN_TEST(test_offset_round_trip);
     RUN_TEST(test_offset_clamped_on_set);

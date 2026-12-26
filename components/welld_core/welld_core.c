@@ -2,6 +2,51 @@
 #include <math.h>
 #include <string.h>
 
+/* CRC-32 (IEEE 802.3, reflected), bit by bit: the RTC structs are < 200 bytes
+ * and are sealed a few times per wakeup, so a table is not worth its flash. */
+static uint32_t crc32_of(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFUL;
+    for (size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (int bit = 0; bit < 8; bit++) {
+            crc = (crc >> 1) ^ ((crc & 1U) ? 0xEDB88320UL : 0U);
+        }
+    }
+    return ~crc;
+}
+
+static uint32_t rtc_payload_crc(const welld_rtc_header_t *hdr, size_t struct_size)
+{
+    return crc32_of((const uint8_t *)hdr + sizeof(*hdr), struct_size - sizeof(*hdr));
+}
+
+void welld_rtc_seal(welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size)
+{
+    hdr->magic = magic;
+    hdr->crc   = rtc_payload_crc(hdr, struct_size);
+}
+
+bool welld_rtc_valid(const welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size)
+{
+    return hdr->magic == magic && hdr->crc == rtc_payload_crc(hdr, struct_size);
+}
+
+bool welld_boot_attempt(uint32_t *image_id, uint8_t *count, uint32_t running_id,
+                        bool proven, uint8_t limit)
+{
+    if (*image_id != running_id) {
+        *image_id = running_id;
+        *count    = 0;
+    }
+    if (proven) {
+        *count = 0;
+        return false;
+    }
+    if (*count < UINT8_MAX) (*count)++;
+    return *count >= limit;
+}
+
 welld_fail_action_t welld_post_send_action(uint32_t effective_count, bool sent)
 {
     if (!sent) return WELLD_FAIL_INCREMENT;
@@ -17,18 +62,37 @@ uint32_t welld_fail_backoff_sleep_sec(uint32_t consecutive_fails,
     return backoff_sec > normal_sec ? backoff_sec : normal_sec;
 }
 
-bool welld_send_result(bool sent_bit, bool fail_bit, bool sent_before_ota)
+bool welld_delivery_can_send(const welld_delivery_t *d)
 {
-    if (sent_bit || sent_before_ota) {
-        /* Report delivered. Any FAIL_BIT alongside is OTA-origin (the OTA
-         * failure is logged separately) — never a send failure. */
-        return true;
-    }
-    /* No sent flag: failure regardless of fail_bit — an explicit FAIL_BIT
-     * (init/steering error, timeout watchdog) and a bare wait timeout are
-     * equally fatal to the report. */
-    (void)fail_bit;
-    return false;
+    if (d->failed > 0 || d->requested >= d->total) return false;
+    uint8_t in_flight = (uint8_t)(d->requested - d->confirmed);   /* failed == 0 */
+    if (d->backlog > 0 && d->requested == d->backlog && in_flight > 0) return false;
+    return in_flight < WELLD_DELIVERY_MAX_IN_FLIGHT;
+}
+
+welld_delivery_state_t welld_delivery_state(const welld_delivery_t *d)
+{
+    if (d->failed > 0) return WELLD_DELIVERY_FAILED;
+    /* total == 0: the network never came up, so nothing was prepared. */
+    if (d->total == 0 || d->confirmed < d->total) return WELLD_DELIVERY_PENDING;
+    return WELLD_DELIVERY_DONE;
+}
+
+bool welld_delivery_backlog_done(const welld_delivery_t *d)
+{
+    /* The reports after the backlog wait for all of it, so the first
+     * `backlog` confirmations are the backlog's. */
+    return d->backlog > 0 && d->confirmed >= d->backlog;
+}
+
+welld_cycle_t welld_cycle_next(welld_delivery_state_t delivery, bool window_elapsed,
+                               bool ota_running, bool just_joined)
+{
+    if (ota_running) return WELLD_CYCLE_WAIT;
+    if (just_joined && !window_elapsed) return WELLD_CYCLE_WAIT;
+    if (delivery == WELLD_DELIVERY_FAILED) return WELLD_CYCLE_FAILED;
+    if (delivery == WELLD_DELIVERY_DONE && window_elapsed) return WELLD_CYCLE_SENT;
+    return WELLD_CYCLE_WAIT;
 }
 
 welld_batt_state_t welld_battery_state(float battery_v, uint32_t empty_mv,

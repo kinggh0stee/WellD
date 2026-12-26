@@ -44,6 +44,15 @@ float sensor_level_from_mv_range(int volt_mv, int max_depth_cm);
    CONFIG_WELLD_BATT_DIVIDER_RATIO. */
 float sensor_battery_from_mv(int adc_mv, int divider_ratio_x100);
 
+/* pure: whether the 1-Wire search should ask for another device after a step
+   that found a device (found), read a damaged address (bad_crc) or did
+   neither, i.e. ended or failed. `steps` counts the steps taken so far. A
+   data line held low makes every step fail at once with an error that is not
+   "no more devices", so anything but a device or a damaged address ends the
+   search, and SENSOR_PROBE_SEARCH_MAX steps end it in any case. */
+#define SENSOR_PROBE_SEARCH_MAX  16
+bool sensor_probe_search_continue(bool found, bool bad_crc, int steps);
+
 /* pure: returns true when the temperature is within the DS18B20 rated range
    (-55..125 °C). Used to discard glitched readings. */
 bool sensor_temp_in_range(float temp_c);

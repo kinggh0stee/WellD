@@ -6,6 +6,32 @@
 /* Pure helpers extracted from main/sensor/zigbee for unit testing.
  * No ESP-IDF or hardware dependencies — safe to call from a host harness. */
 
+/* ── State kept in RTC memory across a crash ──────────────────────────────
+ *
+ * RTC_DATA_ATTR variables survive deep sleep only: on every other reset the
+ * bootloader loads them again from the image. State that must survive a crash
+ * is RTC_NOINIT_ATTR instead, which nothing initialises — after a power-on it
+ * holds random bits, and a brownout can corrupt part of it. Such a struct
+ * starts with this header, and is used only when welld_rtc_valid() accepts it.
+ * Zero the whole struct before its first welld_rtc_seal() (the checksum
+ * includes padding) and seal it again after every change. */
+typedef struct {
+    uint32_t magic;   /* layout version — bump it when the struct changes */
+    uint32_t crc;     /* CRC-32 of everything after this header */
+} welld_rtc_header_t;
+
+void welld_rtc_seal(welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size);
+bool welld_rtc_valid(const welld_rtc_header_t *hdr, uint32_t magic, size_t struct_size);
+
+/* OTA rollback decision, once per boot. *count is the number of consecutive
+ * boots of image *image_id without a successful send; both are updated here.
+ * A different running_id means that another image was running before: its
+ * count says nothing about this one, so it starts again. A proven image (one
+ * that has sent successfully) is pinned to 0. Returns true when this boot is
+ * the limit-th in a row, i.e. the image should be rolled back. */
+bool welld_boot_attempt(uint32_t *image_id, uint8_t *count, uint32_t running_id,
+                        bool proven, uint8_t limit);
+
 typedef enum {
     WELLD_FAIL_NONE,        /* sent ok, counter already 0 — no NVS write needed */
     WELLD_FAIL_RESET,       /* sent ok, counter was nonzero — clear it */
@@ -27,23 +53,59 @@ uint32_t welld_fail_backoff_sleep_sec(uint32_t consecutive_fails,
                                       uint32_t normal_sec,
                                       uint32_t backoff_sec);
 
-/* Resolve the outcome of one zigbee_send() cycle from its synchronisation
- * flags:
- *   sent_bit        — SENT_BIT: reports were queued and the ACK window
- *                     elapsed with no OTA transfer running.
- *   fail_bit        — FAIL_BIT: commissioning/steering failed, no coordinator
- *                     was found, or an OTA transfer failed.
- *   sent_before_ota — the ACK window elapsed but an OTA download had taken
- *                     over the radio, so SENT_BIT was deferred to keep the
- *                     caller waiting for the transfer.
+/* ── Delivery of one wakeup's reports ─────────────────────────────────────
  *
- * The report counts as delivered when either sent flag is set. A FAIL_BIT
- * raised after that can only be OTA-origin (stall abort, flash write or
- * finalise failure) and must NOT count as a send failure — a run of those
- * would push the device into failure backoff for no reason. fail_bit never
- * changes the outcome: with no sent flag the send failed whether FAIL_BIT
- * was raised or the wait simply timed out. */
-bool welld_send_result(bool sent_bit, bool fail_bit, bool sent_before_ota);
+ * Every report asks the coordinator for an acknowledgement (APS ACK). The
+ * Zigbee stack repeats a report 3 times at 1.6 s intervals and then tells us
+ * whether the acknowledgement came. A wakeup counts as sent only when every
+ * report was acknowledged.
+ *
+ * Reports are sent in order: the stored readings (`backlog` of them) first,
+ * then this wakeup's. At most WELLD_DELIVERY_MAX_IN_FLIGHT wait for their
+ * acknowledgement at a time — with a full backlog there are over 30, and each
+ * takes up to 2 of the stack's 64 message buffers. This wakeup's reports
+ * start only when the whole backlog is acknowledged, so a repeated old report
+ * can't arrive after a new one. */
+#define WELLD_DELIVERY_MAX_IN_FLIGHT  16
+
+typedef struct {
+    uint8_t total;       /* reports to send this wakeup, backlog included */
+    uint8_t backlog;     /* the first `backlog` of them are stored readings */
+    uint8_t requested;   /* handed to the stack so far */
+    uint8_t confirmed;   /* acknowledged by the coordinator */
+    uint8_t failed;      /* refused by the stack or never acknowledged */
+} welld_delivery_t;
+
+typedef enum {
+    WELLD_DELIVERY_PENDING,
+    WELLD_DELIVERY_DONE,     /* every report was acknowledged */
+    WELLD_DELIVERY_FAILED,   /* at least one was not */
+} welld_delivery_state_t;
+
+/* True when the next report (number d->requested) may be sent now. */
+bool welld_delivery_can_send(const welld_delivery_t *d);
+
+welld_delivery_state_t welld_delivery_state(const welld_delivery_t *d);
+
+/* True when there was a backlog and all of it was acknowledged — also when
+ * this wakeup's own reports failed afterwards. */
+bool welld_delivery_backlog_done(const welld_delivery_t *d);
+
+/* What zigbee_send() should do now:
+ *   window_elapsed — the minimum awake time after the last report is over
+ *                    (the coordinator may write settings in it)
+ *   ota_running    — an update is downloading; the cycle ends with it
+ *   just_joined    — the device joined the network in this wakeup. The window
+ *                    is then longer, and it is kept even when a report fails:
+ *                    the coordinator is still asking what this device is */
+typedef enum {
+    WELLD_CYCLE_WAIT,
+    WELLD_CYCLE_SENT,
+    WELLD_CYCLE_FAILED,
+} welld_cycle_t;
+
+welld_cycle_t welld_cycle_next(welld_delivery_state_t delivery, bool window_elapsed,
+                               bool ota_running, bool just_joined);
 
 /* A battery reading below this cannot come from a running device: the DW01A
  * isolates the cell at 2.4 V and the LDO-fed rail browns the ESP32-C6 out

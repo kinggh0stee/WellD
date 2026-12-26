@@ -217,7 +217,8 @@ All options have sensible defaults. Only change what differs from your hardware.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `CONFIG_WELLD_ZIGBEE_CHANNEL_MASK` | `0x07FFF800` | Channels to scan; narrow to your coordinator's channel to speed up joins |
-| `CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS` | `2000` | Time the stack stays alive after sending, to allow coordinator ACK |
+| `CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS` | `2000` | Minimum time the device stays awake after its last report, in which the coordinator can write settings or offer an update. The device stays awake longer only while a report is still waiting for its acknowledgement (a missing one is given up on after about 6.4 s) |
+| `CONFIG_WELLD_ZIGBEE_JOIN_AWAKE_SEC` | `60` | Time the device stays awake after joining a network, so that Zigbee2MQTT can finish its interview. Only after pairing; normal wakeups are not affected |
 
 ### Hardware I/O
 
@@ -277,7 +278,7 @@ sudo systemctl restart zigbee2mqtt
 
 ### 2. Pair the device
 
-Enable permit-join in `configuration.yaml`, power up the board, and wait for the join. First pairing takes up to 25 s; subsequent wakeups resume the network in a few seconds from the state cached in the `zb_storage` partition (no permit-join needed). Disable permit-join once paired.
+Enable permit-join in `configuration.yaml`, power up the board, and wait for the join. First pairing takes up to 25 s, and the device then stays awake for another minute while Zigbee2MQTT interviews it; subsequent wakeups resume the network in a few seconds from the state cached in the `zb_storage` partition (no permit-join needed). Disable permit-join once paired.
 
 ### 3. MQTT payload
 
@@ -308,6 +309,7 @@ The device publishes to `zigbee2mqtt/<friendly_name>` on each wakeup:
 - `spare_input` (EP10, firmware ≥ 1.5.0) is the contact on the spare terminal J7, `true` = active; only from devices built with `CONFIG_WELLD_SPARE_INPUT_ENABLED`.
 - `transducer_range`, `level_offset` and `report_interval` (plus `transducer_range_2` / `level_offset_2` with loop 2) are the [device settings](#5-device-settings) the device is using, reported every wakeup (firmware ≥ 1.5.0).
 - When previous sends failed, the buffered readings (up to 8, RTC store-and-forward) are burst-reported oldest-first before the current reading, so the coordinator receives the full history in order.
+- A wakeup counts as sent only when the coordinator has acknowledged every report (firmware ≥ 1.6.0); otherwise its reading is buffered. The acknowledgement comes from the coordinator's radio. An adapter that keeps running while Zigbee2MQTT is stopped may still acknowledge, and that reading is lost.
 - The converter rejects malformed reports: any non-numeric or non-finite `presentValue` is dropped instead of being published.
 
 ### 4. Home Assistant
@@ -426,7 +428,12 @@ List the file in a local OTA override index (`ota: zigbee_ota_override_index_loc
 
 ### OTA rollback guard
 
-The firmware tracks consecutive boot failures in RTC memory. If 3 consecutive boots complete without a successful Zigbee send, the device automatically rolls back to the previous image in the **inactive OTA slot** (`esp_ota_get_next_update_partition()` — nothing in this app-level scheme ever marks the old slot invalid, so `esp_ota_get_last_invalid_partition()` would never fire). The rollback is skipped when the inactive slot holds no valid image (first flash), and the boot-attempt counter is cleared before the restart so the rolled-back image doesn't immediately bounce back to the broken slot. This prevents a bad OTA image from permanently bricking the device in the field.
+A bad update is undone in one of two ways, depending on how far it gets:
+
+- **It crashes before the firmware's own guard runs:** the bootloader starts a new image once on trial (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`) and goes back to the previous image at the next reset. This part lives in the bootloader, which only a USB flash can change.
+- **It crashes later, or runs but never manages to send:** the firmware counts consecutive boots without a successful Zigbee send. On the 3rd it rolls back to the previous image in the **inactive OTA slot** (`esp_ota_get_next_update_partition()`). The counter is kept in RTC memory that a crash or watchdog restart leaves alone (`RTC_NOINIT_ATTR`, with a checksum), and it belongs to one image, so a freshly updated or rolled-back image starts from 0.
+
+An image that has sent successfully once is never rolled back, and nothing happens when the inactive slot holds no valid image (first flash).
 
 ---
 

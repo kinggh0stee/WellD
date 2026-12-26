@@ -118,7 +118,7 @@ Set these in `sdkconfig.defaults.local` before building (every option is in the 
 ## 9. Pair with Zigbee2MQTT
 
 1. Install the external converter **before** pairing: copy `zigbee2mqtt/welld.js` to the Zigbee2MQTT data folder, add it under `external_converters:` in `configuration.yaml`, and restart Zigbee2MQTT (details in the main [README](../README.md#zigbee2mqtt-integration)).
-2. Turn on **permit join** and press RESET on the board (or insert the cell). The first join takes up to about 25 s.
+2. Turn on **permit join** and press RESET on the board (or insert the cell). The first join takes up to about 25 s, and the device then stays awake for another minute while Zigbee2MQTT interviews it. If the interview fails, do a factory reset (below) with permit join on, and it starts again.
 3. The device appears in Zigbee2MQTT and reports `water_level`, `temperature`, `battery`, `battery_voltage`, `water_level_rate`, `solar_charging`, `device_lqi` and `zb_fails`, plus its settings (`transducer_range`, `level_offset`, `report_interval`). Turn permit join off again.
 
 **The status LED** (green, D4) tells you what the device is doing without a laptop: one short flash every wakeup; **3 short flashes** a few seconds later = the report didn't get through (coordinator or router out of reach); **2 long flashes** = not on a network yet (open permit join; it retries every wakeup). Press RESET to make it wake now.

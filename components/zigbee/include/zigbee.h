@@ -3,6 +3,9 @@
 #include <stdint.h>
 #include "welld_core.h"
 
+/* Most stored readings that one zigbee_send() can report. */
+#define ZIGBEE_MAX_BACKLOG  8
+
 /* Rejoins (or, when factory-new, steers onto) a Zigbee HA network, reports
  * all readings and sends an OTA Query Next Image to the coordinator:
  *   ep1 = water level (m)
@@ -21,7 +24,12 @@
  *         CONFIG_WELLD_SPARE_INPUT_ENABLED; spare_input = -1 skips it
  *
  * store_count > 0 triggers burst-reporting of previously-failed readings
- * from the RTC store-and-forward buffer (up to STORE_ENTRIES).
+ * from the RTC store-and-forward buffer (up to ZIGBEE_MAX_BACKLOG).
+ *
+ * Returns true only when the coordinator acknowledged every report. It does
+ * not when a router is up but the coordinator is not. The coordinator's radio
+ * may still acknowledge while Zigbee2MQTT itself is stopped; such a reading
+ * counts as sent.
  *
  * Sentinels: battery_v and battery_soc_pct = -1 are reported as "unknown"
  * (the converter publishes null / falls back to the voltage-derived
@@ -46,6 +54,11 @@ bool zigbee_send(float level_m,
                  const float *store_level2_m,
                  const float *store_battery_v,
                  const float *store_temp_c);
+
+/* True when zigbee_send() had a backlog and the coordinator acknowledged all
+ * of it, even if the current readings then failed: the caller can drop the
+ * stored readings instead of sending them twice. */
+bool zigbee_backlog_delivered(void);
 
 /* True when an OTA download started during zigbee_send() and was aborted
  * (stall, malformed .zigbee file, flash write or image validation failure,

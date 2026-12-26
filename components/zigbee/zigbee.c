@@ -41,6 +41,7 @@ static const char *TAG = "zigbee";
 #define EP_SPARE         10  /* J7 contact — only with CONFIG_WELLD_SPARE_INPUT_ENABLED */
 #define SEND_DELAY_MS    CONFIG_WELLD_ZIGBEE_SEND_DELAY_MS
 #define TOTAL_TIMEOUT_MS 25000  /* max time to find coordinator before giving up */
+#define JOIN_AWAKE_MS    (CONFIG_WELLD_ZIGBEE_JOIN_AWAKE_SEC * 1000)
 
 /* OTA image identity — both fields must match the header of every .zigbee file
    built for this device. Using 0xFFFF (wildcard) would accept images from any
@@ -54,10 +55,10 @@ static const char *TAG = "zigbee";
 #define OTA_IMAGE_TYPE         0x0001
 #define OTA_HW_VERSION         0x0001   /* advertised in Query Next Image */
 
-/* Event bits used to synchronise zb_task with zigbee_send() on the main task.
- * A FAIL_BIT raised after the report was already delivered (SENT_BIT or
- * s_sent_before_ota) is OTA-origin and does not fail the send — the outcome
- * is resolved by welld_send_result().
+/* Event bits used to synchronise zb_task with zigbee_send() on the main task:
+ * either one ends the wait. Whether the readings count as sent is decided by
+ * the acknowledgements alone (s_delivery), so a FAIL_BIT from an update that
+ * failed after they arrived does not fail the send.
  *
  * There is deliberately no "stack stopped" bit: esp-zigbee-lib 2.x's
  * esp_zigbee_launch_mainloop() only returns if select() fails, so the stack
@@ -67,8 +68,8 @@ static const char *TAG = "zigbee";
  * returning). zigbee_send() parks the stack under its lock instead and the
  * caller deep-sleeps — the same end state as the SDK's deep-sleep end-device
  * example, which enters deep sleep from inside the running stack. */
-#define SENT_BIT    BIT0   /* reports were queued and the finish window elapsed */
-#define FAIL_BIT    BIT1   /* coordinator not found, steering failed, or OTA error */
+#define SENT_BIT    BIT0   /* all reports acknowledged and the finish window elapsed */
+#define FAIL_BIT    BIT1   /* no network, a report not acknowledged, timeout, or OTA error */
 
 /* ZCL character strings: first byte is length, no null terminator */
 static char s_manufacturer[] = "\x05WellD";
@@ -98,11 +99,6 @@ static const float *s_store_temp_c;
    volatile prevents the compiler from caching the value across calls. */
 static volatile bool   s_ota_in_progress  = false;
 static volatile bool   s_ota_begin_failed = false;
-/* Set when the finish window elapsed while an OTA download owned the radio:
-   the report was delivered but SENT_BIT stays clear so zigbee_send() keeps
-   waiting for the transfer. A later OTA-origin FAIL_BIT must not turn that
-   delivered report into a send failure (see welld_send_result). */
-static volatile bool   s_sent_before_ota  = false;
 static volatile bool   s_ota_aborted      = false;  /* see zigbee_ota_aborted() */
 static int64_t         s_ota_last_block_us = 0; /* time of the last OTA progress */
 static esp_ota_handle_t s_ota_handle     = 0;
@@ -121,6 +117,10 @@ static volatile uint32_t s_settings_written_mask = 0;
 /* True while the device has no network: factory-new at start-up and not
    (yet) joined by steering. See zigbee_not_joined(). */
 static volatile bool     s_not_joined = false;
+/* The device joined a network in this wakeup, at s_joined_us: it stays awake
+   for JOIN_AWAKE_MS from then on. */
+static volatile bool     s_just_joined = false;
+static int64_t           s_joined_us   = 0;
 /* Attribute storage handed to the stack (uint16 or int16 per setting). */
 static union {
     uint16_t u;
@@ -134,7 +134,7 @@ static TimerHandle_t s_timeout_timer = NULL;
 static TimerHandle_t s_finish_timer  = NULL;
 
 /* Forward declarations */
-static void do_stop_sent(void *ctx);
+static void do_finish_window(void *ctx);
 static void do_timeout_check(void *ctx);
 
 /* Fired TOTAL_TIMEOUT_MS after the Zigbee loop starts. If OTA is in progress
@@ -175,37 +175,17 @@ static void do_timeout_check(void *ctx)
         xTimerReset(s_timeout_timer, 0);
         return;
     }
-    ESP_LOGE(TAG, "timeout — no coordinator found");
+    ESP_LOGE(TAG, "timeout — no network, or reports still not acknowledged");
     xEventGroupSetBits(s_events, FAIL_BIT);
 }
 
-/* Fired SEND_DELAY_MS after reports are queued, giving the stack time to
-   transmit and receive an ACK from the coordinator. If OTA started within
-   that window (coordinator responded with an image) we return early to keep
-   the cycle alive; do_timeout_check (or an OTA failure path) ends it later. */
+/* Fired SEND_DELAY_MS after the last report was handed to the stack. The
+   window gives the coordinator time to write settings and to offer an update.
+   The cycle then ends as soon as every report is acknowledged — normally they
+   are by now — and an update that started in the window ends it later. */
 static void finish_timer_cb(TimerHandle_t xTimer)
 {
-    esp_zigbee_task_queue_post(do_stop_sent, NULL);
-}
-
-static void do_stop_sent(void *ctx)
-{
-    if (s_ota_in_progress) {
-        /* The report frames had the full finish window before the OTA
-           download took over the radio. Record the delivery separately:
-           SENT_BIT must stay clear so zigbee_send() keeps waiting for the
-           transfer to finish, but if that transfer later fails (FAIL_BIT)
-           the already-delivered report must not count as a send failure. */
-        s_sent_before_ota = true;
-        return;
-    }
-    if (s_ota_begin_failed) {
-        /* esp_ota_begin failed, but only after the report window elapsed —
-           the sensor report itself went out. Report send success; the OTA
-           error was already logged in zb_action_handler. */
-        ESP_LOGW(TAG, "OTA begin failed; report already delivered — send still succeeds");
-    }
-    xEventGroupSetBits(s_events, SENT_BIT);
+    esp_zigbee_task_queue_post(do_finish_window, NULL);
 }
 
 /* welld_ota_parser sink: write one run of upgrade-image bytes to flash. */
@@ -504,24 +484,81 @@ static void send_ota_query(void)
     }
 }
 
-/* Queue unsolicited attribute reports to the coordinator (short addr 0x0000).
- * We set the attribute value first so the stack reads the latest value when it
- * builds the report frame, then start the finish timer to stop the loop
- * after SEND_DELAY_MS — long enough for the coordinator to ACK. */
-static void send_reports(void)
+/* Reports of this wakeup, in sending order: the store-and-forward backlog
+ * (oldest first), then the current readings. Built once by build_reports(),
+ * sent by send_next_reports() as the acknowledgements come in. */
+typedef struct {
+    uint8_t  ep;
+    uint16_t cluster_id;
+    uint16_t attr_id;
+    union {
+        float   f;
+        int16_t temp;   /* 0.01 °C */
+    } value;
+} report_t;
+
+/* Up to 4 per stored reading (level, level 2, battery, temperature) and 10
+ * for the current one. */
+#define MAX_REPORTS (ZIGBEE_MAX_BACKLOG * 4 + 10)
+_Static_assert(MAX_REPORTS <= UINT8_MAX, "welld_delivery_t counts in uint8_t");
+
+static report_t         s_reports[MAX_REPORTS];
+static welld_delivery_t s_delivery;
+static bool             s_window_elapsed;   /* see SEND_DELAY_MS */
+
+static report_t *next_report(void)
 {
-    /* Helper: build a report cmd for an Analog Input cluster endpoint */
-    ezb_zcl_report_attr_cmd_t report = {
-        .cmd_ctrl = {
-            .dst_addr  = EZB_ADDRESS_SHORT(0x0000),
-            .dst_ep    = 1,
-            .src_ep    = EP_LEVEL,
-            .cluster_id = EZB_ZCL_CLUSTER_ID_ANALOG_INPUT,
-            .manuf_code = EZB_ZCL_STD_MANUF_CODE,
-            .fc = { .direction = 1 },  /* to client */
-        },
-        .payload = { .attr_id = EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID },
-    };
+    if (s_delivery.total >= MAX_REPORTS) {
+        ESP_LOGE(TAG, "report list full — report dropped");
+        return NULL;
+    }
+    return &s_reports[s_delivery.total++];
+}
+
+/* Present Value of the Analog Input cluster on an endpoint. */
+static void add_report(uint8_t ep, float value)
+{
+    report_t *r = next_report();
+    if (!r) return;
+    r->ep         = ep;
+    r->cluster_id = EZB_ZCL_CLUSTER_ID_ANALOG_INPUT;
+    r->attr_id    = EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID;
+    r->value.f    = value;
+}
+
+/* Temperature Measurement cluster (0x0402), endpoint 3. Skipped when the
+ * DS18B20 returned -127 (not found or out of range). */
+static void add_temperature_report(float temp_c)
+{
+    if (temp_c <= -127.0f) return;
+    report_t *r = next_report();
+    if (!r) return;
+    r->ep         = EP_TEMPERATURE;
+    r->cluster_id = EZB_ZCL_CLUSTER_ID_TEMPERATURE_MEASUREMENT;
+    r->attr_id    = EZB_ZCL_ATTR_TEMPERATURE_MEASUREMENT_MEASURED_VALUE_ID;
+    r->value.temp = welld_zb_encode_temp(temp_c);
+}
+
+/* Device-side link quality: walk the stack's neighbor table and take the LQI
+ * of the parent entry (an end device has exactly one parent; its link is the
+ * one that matters). Runs in zb_task with the network up. 0 = no parent entry
+ * found = "unknown" — the Z2M converter skips publishing 0, so a failed
+ * lookup can never masquerade as a dead link. */
+static float parent_lqi(void)
+{
+    ezb_nwk_info_iterator_t nbr_it = EZB_NWK_INFO_ITERATOR_INIT;
+    ezb_nwk_neighbor_info_t nbr;
+    while (ezb_nwk_get_next_neighbor(&nbr_it, &nbr) == EZB_ERR_NONE) {
+        if (nbr.relationship == EZB_NWK_RELATIONSHIP_PARENT) {
+            return (float)nbr.lqi;
+        }
+    }
+    return 0.0f;
+}
+
+static void build_reports(void)
+{
+    memset(&s_delivery, 0, sizeof(s_delivery));
 
     /* Store-and-forward burst: re-send previously-failed readings FIRST,
        oldest to newest, then the current reading below. Zigbee2MQTT keeps the
@@ -529,215 +566,184 @@ static void send_reports(void)
        final report on each endpoint — bursting after it would leave the
        coordinator showing the oldest backlog entry until the next wakeup. */
     for (uint8_t i = 0; i < s_store_count; i++) {
-        float burst_level = s_store_level_m[i];
-        if (burst_level >= 0.0f) {
-            ezb_zcl_set_attr_value(EP_LEVEL,
-                EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-                EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-                EZB_ZCL_STD_MANUF_CODE, &burst_level, false);
-            report.cmd_ctrl.src_ep = EP_LEVEL;
-            ezb_zcl_report_attr_cmd_req(&report);
-        }
+        if (s_store_level_m[i] >= 0.0f) add_report(EP_LEVEL, s_store_level_m[i]);
 #if CONFIG_WELLD_LOOP2_ENABLED
         /* Same compile-time gate as the EP_LEVEL2 endpoint registration. */
-        float burst_level2 = s_store_level2_m[i];
-        if (burst_level2 >= 0.0f) {
-            ezb_zcl_set_attr_value(EP_LEVEL2,
-                EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-                EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-                EZB_ZCL_STD_MANUF_CODE, &burst_level2, false);
-            report.cmd_ctrl.src_ep = EP_LEVEL2;
-            ezb_zcl_report_attr_cmd_req(&report);
-        }
+        if (s_store_level2_m[i] >= 0.0f) add_report(EP_LEVEL2, s_store_level2_m[i]);
 #endif
 #if CONFIG_WELLD_BATT_REPORT_ENABLED
         /* Same compile-time gate as the EP_BATTERY endpoint registration:
            without it the burst would report on an unregistered endpoint. */
-        float burst_batt = welld_zb_battery_present_value(s_store_battery_v[i]);
-        ezb_zcl_set_attr_value(EP_BATTERY,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &burst_batt, false);
-        report.cmd_ctrl.src_ep = EP_BATTERY;
-        ezb_zcl_report_attr_cmd_req(&report);
+        add_report(EP_BATTERY, welld_zb_battery_present_value(s_store_battery_v[i]));
 #endif
-        if (s_store_temp_c[i] > -127.0f) {
-            int16_t temp_zb = welld_zb_encode_temp(s_store_temp_c[i]);
-            ezb_zcl_set_attr_value(EP_TEMPERATURE,
-                EZB_ZCL_CLUSTER_ID_TEMPERATURE_MEASUREMENT, EZB_ZCL_CLUSTER_SERVER,
-                EZB_ZCL_ATTR_TEMPERATURE_MEASUREMENT_MEASURED_VALUE_ID,
-                EZB_ZCL_STD_MANUF_CODE, &temp_zb, false);
-            ezb_zcl_report_attr_cmd_t burst_temp = {
-                .cmd_ctrl = {
-                    .dst_addr   = EZB_ADDRESS_SHORT(0x0000),
-                    .dst_ep     = 1,
-                    .src_ep     = EP_TEMPERATURE,
-                    .cluster_id = EZB_ZCL_CLUSTER_ID_TEMPERATURE_MEASUREMENT,
-                    .manuf_code = EZB_ZCL_STD_MANUF_CODE,
-                    .fc = { .direction = 1 },
-                },
-                .payload = { .attr_id = EZB_ZCL_ATTR_TEMPERATURE_MEASUREMENT_MEASURED_VALUE_ID },
-            };
-            ezb_zcl_report_attr_cmd_req(&burst_temp);
-        }
+        add_temperature_report(s_store_temp_c[i]);
     }
+    s_delivery.backlog = s_delivery.total;
 
-    /* Water level — Analog Input cluster, endpoint 1 */
-    ezb_zcl_set_attr_value(EP_LEVEL,
-        EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-        EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-        EZB_ZCL_STD_MANUF_CODE, &s_level_m, false);
-
-    report.cmd_ctrl.src_ep = EP_LEVEL;
-    report.cmd_ctrl.cluster_id = EZB_ZCL_CLUSTER_ID_ANALOG_INPUT;
-    report.payload.attr_id = EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID;
-    ezb_zcl_report_attr_cmd_req(&report);
+    /* Water level — endpoint 1 */
+    add_report(EP_LEVEL, s_level_m);
 
 #if CONFIG_WELLD_LOOP2_ENABLED
-    /* Water level of loop 2 (J5) — Analog Input cluster, endpoint 9. Always
-       reported when registered, like EP1: a negative value (open loop,
-       short, failed read) is published by the converter as null. */
-    ezb_zcl_set_attr_value(EP_LEVEL2,
-        EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-        EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-        EZB_ZCL_STD_MANUF_CODE, &s_level2_m, false);
-    report.cmd_ctrl.src_ep = EP_LEVEL2;
-    ezb_zcl_report_attr_cmd_req(&report);
+    /* Water level of loop 2 (J5) — endpoint 9. Always reported when
+       registered, like EP1: a negative value (open loop, short, failed read)
+       is published by the converter as null. */
+    add_report(EP_LEVEL2, s_level2_m);
 #endif
 
 #if CONFIG_WELLD_BATT_REPORT_ENABLED
-    /* Battery state of charge — Analog Input cluster, endpoint 8, from the
-       MAX17048 fuel gauge. Always reported, and sent BEFORE the EP2 voltage:
-       the converter publishes a valid value as `battery` and then keeps the
-       EP2 report that follows from overwriting it with its voltage-derived
-       percentage; -1 (no gauge, or no valid gauge reading this wakeup) lets
-       EP2's voltage-derived percentage stand. */
-    float soc_pv = welld_zb_soc_present_value(s_battery_soc_pct);
-    ezb_zcl_set_attr_value(EP_BATTERY_SOC,
-        EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-        EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-        EZB_ZCL_STD_MANUF_CODE, &soc_pv, false);
-    report.cmd_ctrl.src_ep = EP_BATTERY_SOC;
-    ezb_zcl_report_attr_cmd_req(&report);
+    /* Battery state of charge — endpoint 8, from the MAX17048 fuel gauge.
+       Always reported, and sent BEFORE the EP2 voltage: the converter
+       publishes a valid value as `battery` and then keeps the EP2 report that
+       follows from overwriting it with its voltage-derived percentage; -1 (no
+       gauge, or no valid gauge reading this wakeup) lets EP2's
+       voltage-derived percentage stand. */
+    add_report(EP_BATTERY_SOC, welld_zb_soc_present_value(s_battery_soc_pct));
 
-    /* Battery voltage — Analog Input cluster, endpoint 2. Always reported:
-       an unknown battery (read failed or implausible) goes out as -1, which
-       the converter publishes as null, so the last good voltage does not
-       stay on show while the low-battery guard is blind. */
-    float batt_pv = welld_zb_battery_present_value(s_battery_v);
-    ezb_zcl_set_attr_value(EP_BATTERY,
-        EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-        EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-        EZB_ZCL_STD_MANUF_CODE, &batt_pv, false);
-    report.cmd_ctrl.src_ep = EP_BATTERY;
-    ezb_zcl_report_attr_cmd_req(&report);
+    /* Battery voltage — endpoint 2. Always reported: an unknown battery (read
+       failed or implausible) goes out as -1, which the converter publishes as
+       null, so the last good voltage does not stay on show while the
+       low-battery guard is blind. */
+    add_report(EP_BATTERY, welld_zb_battery_present_value(s_battery_v));
 #endif
 
-    /* Temperature — Temperature Measurement cluster (0x0402), endpoint 3.
-       Skip report if DS18B20 returned -127 (not found or out of range). */
-    if (s_temperature_c > -127.0f) {
-        int16_t temp_zb = welld_zb_encode_temp(s_temperature_c);
-        ezb_zcl_set_attr_value(EP_TEMPERATURE,
-            EZB_ZCL_CLUSTER_ID_TEMPERATURE_MEASUREMENT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_TEMPERATURE_MEASUREMENT_MEASURED_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &temp_zb, false);
+    add_temperature_report(s_temperature_c);
 
-        ezb_zcl_report_attr_cmd_t temp_report = {
+    /* Level rate of change — endpoint 4. Skipped when NaN (no previous
+       reading to compare against). */
+    if (!isnan(s_rate_cm_per_hour)) add_report(EP_RATE, s_rate_cm_per_hour);
+
+    /* Zigbee failure counter — endpoint 5. Reported as a float so the Z2M
+       converter can treat it uniformly. */
+    add_report(EP_FAILS, (float)s_zb_fails);
+
+    /* Link quality (LQI) — endpoint 6 */
+    add_report(EP_LQI, parent_lqi());
+
+    /* Solar charging state — endpoint 7. 1.0 = charging, 0.0 = not charging. */
+    add_report(EP_SOLAR, s_solar_charging ? 1.0f : 0.0f);
+
+#if CONFIG_WELLD_SPARE_INPUT_ENABLED
+    /* Spare input J7 — endpoint 10. 1.0 = active. */
+    if (s_spare_input >= 0) add_report(EP_SPARE, s_spare_input ? 1.0f : 0.0f);
+#endif
+}
+
+/* End the cycle once its outcome is settled (runs in zb_task). */
+static void check_cycle(void)
+{
+    switch (welld_cycle_next(welld_delivery_state(&s_delivery), s_window_elapsed,
+                             s_ota_in_progress, s_just_joined)) {
+    case WELLD_CYCLE_SENT:
+        xEventGroupSetBits(s_events, SENT_BIT);
+        break;
+    case WELLD_CYCLE_FAILED:
+        ESP_LOGW(TAG, "%u of %u reports acknowledged by the coordinator",
+                 (unsigned)s_delivery.confirmed, (unsigned)s_delivery.total);
+        xEventGroupSetBits(s_events, FAIL_BIT);
+        break;
+    case WELLD_CYCLE_WAIT:
+        break;
+    }
+}
+
+/* The finish window is over (posted to zb_task by finish_timer_cb). */
+static void do_finish_window(void *ctx)
+{
+    (void)ctx;
+    if (s_ota_begin_failed) {
+        ESP_LOGW(TAG, "OTA begin failed; the readings are not affected");
+    }
+    s_window_elapsed = true;
+    check_cycle();
+}
+
+/* The SDK's callback type takes a non-const pointer. */
+// cppcheck-suppress constParameterCallback
+static void report_confirmed(ezb_zcl_cmd_cnf_t *cnf, void *user_ctx);
+
+/* Send reports until the stack has enough of them in flight (see
+ * welld_delivery_can_send). The attribute is set first because the stack
+ * reads its value when it builds the report frame. After the last report come
+ * the settings and the update query, then the finish window starts. */
+static void send_next_reports(void)
+{
+    if (s_delivery.requested >= s_delivery.total) return;
+
+    while (welld_delivery_can_send(&s_delivery)) {
+        report_t *r = &s_reports[s_delivery.requested++];
+        ezb_zcl_set_attr_value(r->ep, r->cluster_id, EZB_ZCL_CLUSTER_SERVER, r->attr_id,
+                               EZB_ZCL_STD_MANUF_CODE, &r->value, false);
+        ezb_zcl_report_attr_cmd_t cmd = {
             .cmd_ctrl = {
                 .dst_addr   = EZB_ADDRESS_SHORT(0x0000),
                 .dst_ep     = 1,
-                .src_ep     = EP_TEMPERATURE,
-                .cluster_id = EZB_ZCL_CLUSTER_ID_TEMPERATURE_MEASUREMENT,
+                .src_ep     = r->ep,
+                .cluster_id = r->cluster_id,
                 .manuf_code = EZB_ZCL_STD_MANUF_CODE,
-                .fc = { .direction = 1 },
+                .fc         = { .direction = 1 },  /* to client */
+                .cnf_ctx    = { .cb = report_confirmed },
             },
-            .payload = { .attr_id = EZB_ZCL_ATTR_TEMPERATURE_MEASUREMENT_MEASURED_VALUE_ID },
+            .payload = { .attr_id = r->attr_id },
         };
-        ezb_zcl_report_attr_cmd_req(&temp_report);
-    }
-
-    /* Level rate of change — Analog Input cluster, endpoint 4.
-       Skip report if NaN (no previous reading to compare against). */
-    if (!isnan(s_rate_cm_per_hour)) {
-        ezb_zcl_set_attr_value(EP_RATE,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &s_rate_cm_per_hour, false);
-        report.cmd_ctrl.src_ep = EP_RATE;
-        ezb_zcl_report_attr_cmd_req(&report);
-    }
-
-    /* Zigbee failure counter — Analog Input cluster, endpoint 5.
-       Reported as a float so the Z2M converter can treat it uniformly. */
-    {
-        float fails_f = (float)s_zb_fails;
-        ezb_zcl_set_attr_value(EP_FAILS,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &fails_f, false);
-        report.cmd_ctrl.src_ep = EP_FAILS;
-        ezb_zcl_report_attr_cmd_req(&report);
-    }
-
-    /* Link quality (LQI) — Analog Input cluster, endpoint 6.
-       Device-side reading: walk the stack's neighbor table and take the LQI
-       of the parent entry (an end device has exactly one parent; its link is
-       the one that matters). Runs in zb_task with the network up. 0 = no
-       parent entry found = "unknown" — the Z2M converter skips publishing 0,
-       so a failed lookup can never masquerade as a dead link. */
-    {
-        float lqi_f = 0.0f;
-        ezb_nwk_info_iterator_t nbr_it = EZB_NWK_INFO_ITERATOR_INIT;
-        ezb_nwk_neighbor_info_t nbr;
-        while (ezb_nwk_get_next_neighbor(&nbr_it, &nbr) == EZB_ERR_NONE) {
-            if (nbr.relationship == EZB_NWK_RELATIONSHIP_PARENT) {
-                lqi_f = (float)nbr.lqi;
-                break;
-            }
+        if (ezb_zcl_report_attr_cmd_req(&cmd) != EZB_ERR_NONE) {
+            ESP_LOGW(TAG, "report on endpoint %u not accepted by the stack", (unsigned)r->ep);
+            s_delivery.failed++;
         }
-        ezb_zcl_set_attr_value(EP_LQI,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &lqi_f, false);
-        report.cmd_ctrl.src_ep = EP_LQI;
-        ezb_zcl_report_attr_cmd_req(&report);
     }
 
-    /* Solar charging state — Analog Input cluster, endpoint 7.
-       1.0 = charging, 0.0 = not charging. */
-    {
-        float solar_f = s_solar_charging ? 1.0f : 0.0f;
-        ezb_zcl_set_attr_value(EP_SOLAR,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &solar_f, false);
-        report.cmd_ctrl.src_ep = EP_SOLAR;
-        ezb_zcl_report_attr_cmd_req(&report);
+    if (s_delivery.requested >= s_delivery.total) {
+        /* The settings in effect (settings over Zigbee). Zigbee2MQTT sends
+           any setting waiting for this device as soon as the first report
+           arrives; the write reaches the device during its finish window. */
+        report_settings();
+
+        /* Ask the coordinator for a newer firmware image (see send_ota_query). */
+        send_ota_query();
+
+        /* After a join the longer window is already running (start_join_window). */
+        if (!s_just_joined) xTimerStart(s_finish_timer, 0);
     }
+}
 
-#if CONFIG_WELLD_SPARE_INPUT_ENABLED
-    /* Spare input J7 — Analog Input cluster, endpoint 10. 1.0 = active. */
-    if (s_spare_input >= 0) {
-        float spare_f = s_spare_input ? 1.0f : 0.0f;
-        ezb_zcl_set_attr_value(EP_SPARE,
-            EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER,
-            EZB_ZCL_ATTR_ANALOG_INPUT_PRESENT_VALUE_ID,
-            EZB_ZCL_STD_MANUF_CODE, &spare_f, false);
-        report.cmd_ctrl.src_ep = EP_SPARE;
-        ezb_zcl_report_attr_cmd_req(&report);
+/* Called by the stack once per report: status 0 when the coordinator's
+ * acknowledgement arrived, otherwise after the last repeat went unanswered. */
+// cppcheck-suppress constParameterCallback
+static void report_confirmed(ezb_zcl_cmd_cnf_t *cnf, void *user_ctx)
+{
+    (void)user_ctx;
+    if (cnf->status == EZB_ZCL_STATUS_SUCCESS) {
+        s_delivery.confirmed++;
+        send_next_reports();
+    } else {
+        ESP_LOGW(TAG, "report on endpoint %u not acknowledged (status 0x%02x)",
+                 (unsigned)cnf->src_ep, (unsigned)cnf->status);
+        s_delivery.failed++;
     }
-#endif
+    check_cycle();
+}
 
-    /* The settings in effect (settings over Zigbee). Zigbee2MQTT sends any
-       setting waiting for this device as soon as the first report arrives;
-       the write reaches the device during its finish window. */
-    report_settings();
+/* Report this wakeup's readings to the coordinator (short address 0x0000). */
+static void send_reports(void)
+{
+    build_reports();
+    send_next_reports();
+    check_cycle();
+}
 
-    /* Ask the coordinator for a newer firmware image (see send_ota_query). */
-    send_ota_query();
-
-    /* Give the stack SEND_DELAY_MS to transmit before we declare success */
-    xTimerStart(s_finish_timer, 0);
+/* Keep the device awake for a while after joining. Zigbee2MQTT now interviews
+ * it: about 19 requests, one after the other, for the endpoints and the
+ * device's name. It starts an interview only when a device joins, so one cut
+ * off by deep sleep leaves the device paired but unknown. */
+static void start_join_window(void)
+{
+    if (JOIN_AWAKE_MS <= SEND_DELAY_MS) return;
+    s_joined_us   = esp_timer_get_time();
+    s_just_joined = true;
+    /* Both calls (re)start their timer. */
+    xTimerChangePeriod(s_finish_timer, pdMS_TO_TICKS(JOIN_AWAKE_MS), 0);
+    xTimerChangePeriod(s_timeout_timer, pdMS_TO_TICKS(JOIN_AWAKE_MS + TOTAL_TIMEOUT_MS), 0);
+    ESP_LOGI(TAG, "joined a network — staying awake %d s for the coordinator's questions",
+             JOIN_AWAKE_MS / 1000);
 }
 
 static void log_and_send_reports(const char *how)
@@ -802,6 +808,7 @@ static bool zb_signal_handler(const ezb_app_signal_t *signal)
         const ezb_bdb_signal_simple_params_t *params = ezb_app_signal_get_params(signal);
         if (params->status == EZB_BDB_STATUS_SUCCESS) {
             s_not_joined = false;
+            start_join_window();
             log_and_send_reports("joined");
         } else {
             ESP_LOGE(TAG, "steering failed (status=%d)", params->status);
@@ -1055,9 +1062,7 @@ static void zb_task(void *pvParameters)
  *      radio down. Nothing is freed: the event group, timers and task live
  *      until deep sleep resets the chip (zigbee_send() runs once per boot).
  *
- * Returns true when the report was delivered — either SENT_BIT, or the
- * finish window elapsed before an OTA download took over the radio. An OTA
- * failure after that point does not fail the send (welld_send_result). */
+ * Returns true when the coordinator acknowledged every report. */
 bool zigbee_send(float level_m,
                  float level2_m,
                  float battery_v,
@@ -1074,7 +1079,9 @@ bool zigbee_send(float level_m,
                  const float *store_temp_c)
 {
     s_ota_begin_failed  = false;
-    s_sent_before_ota   = false;
+    s_window_elapsed    = false;
+    s_just_joined       = false;
+    memset(&s_delivery, 0, sizeof(s_delivery));
     s_ota_aborted       = false;
     s_level_m           = level_m;
     s_level2_m          = level2_m;
@@ -1085,7 +1092,7 @@ bool zigbee_send(float level_m,
     s_zb_fails          = zb_fails;
     s_solar_charging    = solar_charging;
     s_spare_input       = spare_input;
-    s_store_count       = store_count;
+    s_store_count       = store_count < ZIGBEE_MAX_BACKLOG ? store_count : ZIGBEE_MAX_BACKLOG;
     s_store_level_m     = store_level_m;
     s_store_level2_m    = store_level2_m;
     s_store_battery_v   = store_battery_v;
@@ -1093,24 +1100,10 @@ bool zigbee_send(float level_m,
     portMEMORY_BARRIER();  /* prevent compiler from moving writes past xTaskCreate */
     s_events            = xEventGroupCreate();
 
-    /* Scale the finish (ACK) window with the store-and-forward backlog: each
-       backlog entry adds up to 3 extra report frames (level, battery,
-       temperature; 4 with loop 2) on top of the ~8-9 current-reading frames,
-       so a full 8-entry burst is ~32-41 frames and a single SEND_DELAY_MS
-       window sized for one reading can elapse before the tail of the burst
-       has gone out.
-       Clamped to a hardcoded 4× the configured value (deliberately not a
-       Kconfig tunable) so a corrupted store count can never keep the radio
-       alive much longer than a normal cycle. */
-    uint32_t finish_ms = (uint32_t)SEND_DELAY_MS * (1U + store_count);
-    if (finish_ms > (uint32_t)SEND_DELAY_MS * 4U) {
-        finish_ms = (uint32_t)SEND_DELAY_MS * 4U;
-    }
-
     /* Create the one-shot timers. pdFALSE = one-shot (auto-reload off). */
     s_timeout_timer = xTimerCreate("zb_timeout", pdMS_TO_TICKS(TOTAL_TIMEOUT_MS),
                                    pdFALSE, NULL, timeout_timer_cb);
-    s_finish_timer  = xTimerCreate("zb_finish",  pdMS_TO_TICKS(finish_ms),
+    s_finish_timer  = xTimerCreate("zb_finish",  pdMS_TO_TICKS(SEND_DELAY_MS),
                                    pdFALSE, NULL, finish_timer_cb);
 
     if (!s_timeout_timer || !s_finish_timer) {
@@ -1129,19 +1122,34 @@ bool zigbee_send(float level_m,
         return false;
     }
 
-    /* Wait for SENT/FAIL. During an OTA download neither bit is set for
-     * potentially many minutes (do_stop_sent returns early while
+    /* Wait for SENT/FAIL. After a join that takes JOIN_AWAKE_MS longer, which
+     * the timers in zb_task end. During an OTA download neither bit is set for
+     * potentially many minutes (welld_cycle_next() waits while
      * s_ota_in_progress), so keep re-waiting while OTA is running instead of
      * falling through on timeout and deep-sleeping mid-transfer. The wait is
      * still bounded — the stall watchdog in do_timeout_check aborts an OTA
      * that receives no block for CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC, and a
-     * successful OTA ends in esp_restart(). */
+     * successful OTA ends in esp_restart(). That check runs in zb_task, so if
+     * zb_task itself hangs, give up here one minute later: the update starts
+     * over at a later wakeup. */
     EventBits_t bits;
+    bool ota_running;
+    bool joining;
     do {
         bits = xEventGroupWaitBits(s_events, SENT_BIT | FAIL_BIT,
                                    pdFALSE, pdFALSE,
                                    pdMS_TO_TICKS(TOTAL_TIMEOUT_MS + 5000));
-    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && s_ota_in_progress);
+        ota_running = s_ota_in_progress;
+        if (ota_running && (bits & (SENT_BIT | FAIL_BIT)) == 0 &&
+            esp_timer_get_time() - s_ota_last_block_us >
+                (CONFIG_WELLD_OTA_STALL_TIMEOUT_SEC + 60) * 1000000LL) {
+            ESP_LOGE(TAG, "OTA stalled and the Zigbee task does not respond — giving up");
+            s_ota_aborted = true;
+            ota_running   = false;
+        }
+        joining = s_just_joined &&
+                  esp_timer_get_time() - s_joined_us < (JOIN_AWAKE_MS + TOTAL_TIMEOUT_MS) * 1000LL;
+    } while ((bits & (SENT_BIT | FAIL_BIT)) == 0 && (ota_running || joining));
 
     /* Park the stack (step 4 above). */
     xTimerStop(s_timeout_timer, 0);
@@ -1150,11 +1158,14 @@ bool zigbee_send(float level_m,
         ESP_LOGW(TAG, "Zigbee lock not acquired — sleeping with the stack running");
     }
 
-    /* Success = report delivered (SENT_BIT, or the finish window elapsed
-       before an OTA took over). An OTA-origin FAIL_BIT never fails the send. */
-    return welld_send_result((bits & SENT_BIT) != 0,
-                             (bits & FAIL_BIT) != 0,
-                             s_sent_before_ota);
+    /* Whatever ended the wait — the finish window, a failed update or the
+       timeout — the readings were sent if the coordinator acknowledged all. */
+    return welld_delivery_state(&s_delivery) == WELLD_DELIVERY_DONE;
+}
+
+bool zigbee_backlog_delivered(void)
+{
+    return welld_delivery_backlog_done(&s_delivery);
 }
 
 bool zigbee_ota_aborted(void)

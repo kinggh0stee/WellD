@@ -45,47 +45,210 @@ static void test_post_send_failure_ignores_count(void)
     TEST_ASSERT_EQUAL_INT(WELLD_FAIL_INCREMENT, welld_post_send_action(0xFFFFFFFFu, false));
 }
 
-/* welld_send_result --------------------------------------------------------- */
-/* Resolves the outcome of a zigbee_send() cycle from SENT_BIT / FAIL_BIT and
- * the "finish window elapsed while an OTA download owned the radio" flag.
- * Contract: success = report delivered (either sent flag), regardless of an
- * OTA-origin FAIL_BIT raised afterwards. */
+/* State kept in RTC memory across a crash ------------------------------------ */
 
-static void test_send_result_sent_only(void)
+typedef struct {
+    welld_rtc_header_t hdr;
+    uint8_t  count;
+    float    value[4];
+} rtc_sample_t;
+
+#define RTC_SAMPLE_MAGIC 0x574C44F0UL
+
+static rtc_sample_t make_rtc_sample(void)
 {
-    TEST_ASSERT_TRUE(welld_send_result(true, false, false));
+    rtc_sample_t s;
+    memset(&s, 0, sizeof(s));
+    s.count    = 2;
+    s.value[1] = 3.25f;
+    welld_rtc_seal(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s));
+    return s;
 }
 
-static void test_send_result_sent_with_late_ota_fail(void)
+static void test_rtc_sealed_is_valid(void)
 {
-    /* SENT_BIT seen, FAIL_BIT raised later (OTA abort) — still a success;
-     * 5 OTA-plagued wakeups must not wipe NVS and force a rejoin. */
-    TEST_ASSERT_TRUE(welld_send_result(true, true, false));
+    rtc_sample_t s = make_rtc_sample();
+    TEST_ASSERT_TRUE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
 }
 
-static void test_send_result_sent_before_ota_then_ota_fail(void)
+static void test_rtc_change_needs_a_new_seal(void)
 {
-    /* Report delivered, then the OTA took over the radio (SENT_BIT deferred)
-     * and later failed (stall abort / write / finalise). */
-    TEST_ASSERT_TRUE(welld_send_result(false, true, true));
+    rtc_sample_t s = make_rtc_sample();
+    s.count = 3;
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    welld_rtc_seal(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s));
+    TEST_ASSERT_TRUE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
 }
 
-static void test_send_result_sent_before_ota_no_fail(void)
+static void test_rtc_other_layout_is_invalid(void)
 {
-    TEST_ASSERT_TRUE(welld_send_result(false, false, true));
+    rtc_sample_t s = make_rtc_sample();
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC + 1, sizeof(s)));
 }
 
-static void test_send_result_fail_only(void)
+static void test_rtc_power_on_contents_are_invalid(void)
 {
-    /* Init/steering failure or coordinator-not-found timeout: the report
-     * itself failed — behaviour unchanged, counts as a send failure. */
-    TEST_ASSERT_FALSE(welld_send_result(false, true, false));
+    /* After a power-on the memory holds anything, also all zeros or ones. */
+    rtc_sample_t s;
+    memset(&s, 0x00, sizeof(s));
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    memset(&s, 0xFF, sizeof(s));
+    TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
 }
 
-static void test_send_result_timeout_no_bits(void)
+static void test_rtc_any_flipped_bit_is_found(void)
 {
-    /* Bare wait timeout with no bits at all is equally a failure. */
-    TEST_ASSERT_FALSE(welld_send_result(false, false, false));
+    /* A brownout can corrupt single bits while the magic stays intact. */
+    for (size_t bit = 0; bit < sizeof(rtc_sample_t) * 8; bit++) {
+        rtc_sample_t s = make_rtc_sample();
+        ((uint8_t *)&s)[bit / 8] ^= (uint8_t)(1U << (bit % 8));
+        TEST_ASSERT_FALSE(welld_rtc_valid(&s.hdr, RTC_SAMPLE_MAGIC, sizeof(s)));
+    }
+}
+
+/* OTA rollback decision ------------------------------------------------------ */
+
+static void test_boot_attempt_crashing_image_rolls_back_on_third_boot(void)
+{
+    uint32_t image = 0;
+    uint8_t  count = 0;
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+    TEST_ASSERT_TRUE(welld_boot_attempt(&image, &count, 0xAAAA, false, 3));
+}
+
+static void test_boot_attempt_proven_image_never_rolls_back(void)
+{
+    uint32_t image = 0xAAAA;
+    uint8_t  count = 2;
+    for (int boot = 0; boot < 300; boot++) {
+        TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xAAAA, true, 3));
+        TEST_ASSERT_EQUAL_INT(0, count);
+    }
+}
+
+static void test_boot_attempt_new_image_starts_from_zero(void)
+{
+    /* The old image had 2 failed wakeups when it installed the update: the
+     * new image must still get a count of its own. */
+    uint32_t image = 0xAAAA;
+    uint8_t  count = 2;
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+    TEST_ASSERT_EQUAL_INT(1, count);
+    TEST_ASSERT_TRUE(image == 0xBBBB);
+    TEST_ASSERT_FALSE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+    TEST_ASSERT_TRUE(welld_boot_attempt(&image, &count, 0xBBBB, false, 3));
+}
+
+/* Delivery of a wakeup's reports ---------------------------------------------- */
+
+/* Sends whatever may be sent now, as zigbee.c does; returns how many went out. */
+static int delivery_pump(welld_delivery_t *d)
+{
+    int sent = 0;
+    while (welld_delivery_can_send(d)) {
+        d->requested++;
+        sent++;
+    }
+    return sent;
+}
+
+static void test_delivery_normal_wakeup_goes_out_at_once(void)
+{
+    welld_delivery_t d = { .total = 9 };
+    TEST_ASSERT_EQUAL_INT(9, delivery_pump(&d));
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_PENDING, welld_delivery_state(&d));
+    d.confirmed = 8;
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_PENDING, welld_delivery_state(&d));
+    d.confirmed = 9;
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_DONE, welld_delivery_state(&d));
+}
+
+static void test_delivery_nothing_prepared_is_not_sent(void)
+{
+    /* No network: the reports were never built. */
+    welld_delivery_t d = { 0 };
+    TEST_ASSERT_FALSE(welld_delivery_can_send(&d));
+    TEST_ASSERT_TRUE(welld_delivery_state(&d) != WELLD_DELIVERY_DONE);
+    TEST_ASSERT_FALSE(welld_delivery_backlog_done(&d));
+}
+
+static void test_delivery_one_missing_ack_fails_the_send(void)
+{
+    welld_delivery_t d = { .total = 9, .requested = 9, .confirmed = 8, .failed = 1 };
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_FAILED, welld_delivery_state(&d));
+}
+
+static void test_delivery_failure_stops_the_burst(void)
+{
+    welld_delivery_t d = { .total = 33, .backlog = 24 };
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_MAX_IN_FLIGHT, delivery_pump(&d));
+    d.failed = 1;
+    TEST_ASSERT_EQUAL_INT(0, delivery_pump(&d));
+    TEST_ASSERT_FALSE(welld_delivery_backlog_done(&d));
+}
+
+static void test_delivery_full_backlog_is_paced_and_kept_in_order(void)
+{
+    /* 8 stored readings with loop 2: 32 reports, then 10 current ones. */
+    welld_delivery_t d = { .total = 42, .backlog = 32 };
+    delivery_pump(&d);
+    while (welld_delivery_state(&d) == WELLD_DELIVERY_PENDING) {
+        TEST_ASSERT_TRUE(d.requested - d.confirmed > 0);   /* never stuck */
+        TEST_ASSERT_TRUE(d.requested - d.confirmed <= WELLD_DELIVERY_MAX_IN_FLIGHT);
+        /* No current reading leaves before the last stored one arrived. */
+        TEST_ASSERT_TRUE(d.requested <= d.backlog || d.confirmed >= d.backlog);
+        d.confirmed++;
+        delivery_pump(&d);
+    }
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_DONE, welld_delivery_state(&d));
+    TEST_ASSERT_EQUAL_INT(42, d.confirmed);
+}
+
+static void test_delivery_backlog_arrived_but_current_failed(void)
+{
+    welld_delivery_t d = { .total = 33, .backlog = 24, .requested = 33,
+                           .confirmed = 27, .failed = 1 };
+    TEST_ASSERT_EQUAL_INT(WELLD_DELIVERY_FAILED, welld_delivery_state(&d));
+    TEST_ASSERT_TRUE(welld_delivery_backlog_done(&d));
+}
+
+static void test_cycle_waits_for_acks_after_the_window(void)
+{
+    /* The coordinator is down behind a working router: when the 2 s window
+     * is over nothing is acknowledged, and until 1.5.2 that was "sent". */
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_PENDING, true, false, false));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_FAILED,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, false, false));
+}
+
+static void test_cycle_keeps_the_window_for_settings(void)
+{
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, false, false, false));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_SENT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, false, false));
+}
+
+static void test_cycle_update_download_holds_the_device_awake(void)
+{
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, true, false));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, true, false));
+}
+
+static void test_cycle_join_window_is_kept_whatever_the_reports_do(void)
+{
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, false, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_WAIT,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, false, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_SENT,
+                          welld_cycle_next(WELLD_DELIVERY_DONE, true, false, true));
+    TEST_ASSERT_EQUAL_INT(WELLD_CYCLE_FAILED,
+                          welld_cycle_next(WELLD_DELIVERY_FAILED, true, false, true));
 }
 
 /* welld_zb_encode_temp ----------------------------------------------------- */
@@ -877,12 +1040,25 @@ static int run_tests(void)
     RUN_TEST(test_post_send_failure_increments);
     RUN_TEST(test_post_send_success_after_many_failures);
     RUN_TEST(test_post_send_failure_ignores_count);
-    RUN_TEST(test_send_result_sent_only);
-    RUN_TEST(test_send_result_sent_with_late_ota_fail);
-    RUN_TEST(test_send_result_sent_before_ota_then_ota_fail);
-    RUN_TEST(test_send_result_sent_before_ota_no_fail);
-    RUN_TEST(test_send_result_fail_only);
-    RUN_TEST(test_send_result_timeout_no_bits);
+    RUN_TEST(test_rtc_sealed_is_valid);
+    RUN_TEST(test_rtc_change_needs_a_new_seal);
+    RUN_TEST(test_rtc_other_layout_is_invalid);
+    RUN_TEST(test_rtc_power_on_contents_are_invalid);
+    RUN_TEST(test_rtc_any_flipped_bit_is_found);
+    RUN_TEST(test_boot_attempt_crashing_image_rolls_back_on_third_boot);
+    RUN_TEST(test_boot_attempt_proven_image_never_rolls_back);
+    RUN_TEST(test_boot_attempt_new_image_starts_from_zero);
+
+    RUN_TEST(test_delivery_normal_wakeup_goes_out_at_once);
+    RUN_TEST(test_delivery_nothing_prepared_is_not_sent);
+    RUN_TEST(test_delivery_one_missing_ack_fails_the_send);
+    RUN_TEST(test_delivery_failure_stops_the_burst);
+    RUN_TEST(test_delivery_full_backlog_is_paced_and_kept_in_order);
+    RUN_TEST(test_delivery_backlog_arrived_but_current_failed);
+    RUN_TEST(test_cycle_waits_for_acks_after_the_window);
+    RUN_TEST(test_cycle_keeps_the_window_for_settings);
+    RUN_TEST(test_cycle_update_download_holds_the_device_awake);
+    RUN_TEST(test_cycle_join_window_is_kept_whatever_the_reports_do);
     RUN_TEST(test_encode_temp_positive);
     RUN_TEST(test_encode_temp_negative);
     RUN_TEST(test_encode_temp_zero);

@@ -768,8 +768,10 @@ float sensor_read_temperature(void)
     if (onewire_new_device_iter(bus, &iter) == ESP_OK) {
         onewire_device_t device;
         esp_err_t res;
+        int steps = 0;
         do {
             res = onewire_device_iter_get_next(iter, &device);
+            steps++;
             if (res != ESP_OK) continue;
             ds18b20_config_t ds_cfg = {};
             ds18b20_device_handle_t candidate = NULL;
@@ -784,7 +786,11 @@ float sensor_read_temperature(void)
             } else {
                 ds18b20_del_device(candidate);
             }
-        } while (res != ESP_ERR_NOT_FOUND);
+        } while (sensor_probe_search_continue(res == ESP_OK, res == ESP_ERR_INVALID_CRC, steps));
+        if (res != ESP_OK && res != ESP_ERR_NOT_FOUND) {
+            ESP_LOGW(TAG, "1-Wire search stopped after %d step(s): %s — is the data line "
+                     "shorted or wet?", steps, esp_err_to_name(res));
+        }
         onewire_del_device_iter(iter);
     }
 
