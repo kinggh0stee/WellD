@@ -2987,7 +2987,7 @@
 		)
 		(uuid "7c8c6313-c03a-4d93-82ea-06678e90a2be")
 	)
-	(text "4–20 mA INPUT 2  (J5 → AIN1; wired, not read by the firmware yet)"
+	(text "4–20 mA INPUT 2  (J5 → AIN1; read only with CONFIG_WELLD_LOOP2_ENABLED)"
 		(exclude_from_sim no)
 		(at 17.78 123.19 0)
 		(effects
@@ -3039,7 +3039,7 @@
 		)
 		(uuid "d8f5bd79-f803-4283-9233-55591674c3ad")
 	)
-	(text "EARTH LUG  (bond to the well casing)"
+	(text "EARTH LUG  (bond to a steel well casing)"
 		(exclude_from_sim no)
 		(at 226.06 204.47 0)
 		(effects

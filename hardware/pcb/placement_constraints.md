@@ -11,7 +11,7 @@ These components must land on a specific board edge:
 | Component | Edge | Why |
 |-----------|------|-----|
 | J13 (USB-C) | Any short edge | Connector body extends off-board; case cutout is on this wall |
-| U6 (ESP32-C6-MINI-1) — antenna end | Any edge | The antenna end sits flush with (ideally overhangs) Edge.Cuts. The fitted MINI-1U uses an external antenna through its U.FL port; the position and the 15 mm keep-out in KiCad's footprint courtyard are kept so a MINI-1, with its antenna on the module, still fits |
+| U6 (ESP32-C6-MINI-1) — antenna end | Any edge | The antenna end sits flush with (ideally overhangs) Edge.Cuts. The fitted MINI-1U uses an external antenna through its W.FL / MHF3 socket; the position and the 15 mm keep-out in KiCad's footprint courtyard are kept so a MINI-1, with its antenna on the module, still fits |
 | J4, J5, J6, J7, J12 (Phoenix Contact MC 1,5 pluggable headers, `WellD:DEGSON_15EDGRC-3.5-0xP` footprints) | One long edge | Field wiring exits through cable glands on this face of the enclosure; the plugs pull out horizontally, so leave finger room in front |
 | BT1 (18650 carrier) | Body parallel to a long edge | ≈78×21 mm SMD holder (`WellD:BatteryHolder_MYOUNG_BH-18650-B1BA002_1x18650`, MYOUNG BH-18650-B1BA002, pads 79.38 mm apart) — dominates the board; see Group H. No case battery bay needed (cell lives on the PCB) |
 | J10 (programming header) | Any edge or interior — but keep accessible | Pogo-pin fixture needs vertical clearance; keep clear of large caps |
@@ -146,7 +146,7 @@ These components must land on a specific board edge:
 - Whole group near U9's analog island; the ADC_CH2 trace (R7/R8 mid → U9 AIN2) short and away from L1/L4
 - C8 (1nF) directly across R8
 
-### Group I — DS18B20 interface (5 m probe cable down the well, #25)
+### Group I — DS18B20 interface (optional probe, cable up to 5 m down the well, #25)
 `J6 → GDT3 → R75 (DQ) / R28 (VCC) → D12, R6, R32`
 - GDT3 directly behind J6, pins 1/3 lined up with J6 VCC (pin 1) / DATA (pin 2); centre pin on the 3 mm EARTH bus with GDT1/GDT2 (Group E0)
 - R75 right after GDT3 in the DQ line, **before** D12; R28 right after GDT3 in the VCC line (its +3V3 end goes to the rail, not to the field strip)
