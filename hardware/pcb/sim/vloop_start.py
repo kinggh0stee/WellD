@@ -8,7 +8,9 @@ its gate delay R79/C47, L1 with saturation, MT3608B, D15, C20 and C22 with DC
 bias (C20 is 10 uF 50 V since design change #33; the "old" runs leave it off), and
 the RT9080 feeding +3V3. MT3608B and RT9080 are behavioural models built from
 datasheet numbers (no maker's model exists); "noSS" means that the MT3608B has
-no soft-start at all, the worst case. The processor restarts at +3V3 = 2.51 V.
+no soft-start at all, the worst case. "duty" is its true maximum duty: the
+datasheet gives only a minimum, 90 %, and a higher one is worse (#34).
+The processor restarts at +3V3 = 2.51 V.
 """
 import concurrent.futures as cf
 import os
@@ -73,7 +75,7 @@ Cc2 vc 0 4p
 Rcl vc 0 20meg
 Bclamp vc 0 I=(V(vc)>1.0 ? (V(vc)-1.0)*1m : 0)+(V(vc)<0 ? V(vc)*1m : 0)
 Vclk clk 0 PULSE(0 1 20.1u 5n 5n 40n 833n)
-Vmax dm 0 PULSE(0 1 20.85u 5n 5n 40n 833n)
+Vmax dm 0 PULSE(0 1 {tdm}u 5n 5n 40n 833n)
 Bcmp cmp 0 V=((i(Vil)>V(vc)*4 && V(gate)>0.5) || V(dm)>0.5 || V(vc)<0.03 || V(en)<1.5 || V(vb8)<2.3) ? 1 : 0
 Rcmp cmp cmpf 100
 Ccmp cmpf 0 100p
@@ -118,16 +120,17 @@ NEW='''MQ16 s16 on vb8 vb8 AO3401 W=1 L=1
 Cgs16 on vb8 590p
 Cgd16 on s16 55p
 DQ16 s16 vb8 DBODY
-R78 s16 lin 3.3
-R79 on q3g 150k
+R78 s16 lin 2.2
+R79 on q3g 330k
 C47 q3g vb8 200n
 MQ3 lin q3g vb8 vb8 AO3401 W=1 L=1
 Cgs3 q3g vb8 590p
 Cgd3 q3g lin 55p
 DQ3 lin vb8 DBODY'''
 C20="Rc20 vloop c20n 4m\nC20 c20n 0 Q='1e-05*28*atan(V(c20n)/28)'"   # 10 uF 50 V X7R 1210, about 7.5 uF at 16 V
-def run(name,ocv=3.4,rcell=.25,start=NEW,tss=1e-7,iload=.022,tstop=5e-3,c20=C20):
-    s=T.format(name=name,ocv=ocv,rcell=rcell,start=start,iload=iload,tstop=tstop,tm=tstop*.99,tsse=20.1e-6+tss,c20=c20,ic20='V(c20n)=0.6' if c20 else '')
+def run(name,ocv=3.4,rcell=.25,start=NEW,tss=1e-7,iload=.022,tstop=5e-3,c20=C20,duty=.912):
+    tdm=round(20.1+(duty-.012)*.833,4)   # the comparator and SW edge add 1.2 % on-time (measured)
+    s=T.format(name=name,ocv=ocv,rcell=rcell,start=start,iload=iload,tstop=tstop,tdm=tdm,tm=tstop*.99,tsse=20.1e-6+tss,c20=c20,ic20='V(c20n)=0.6' if c20 else '')
     open(name+'.cir','w').write(s)
     o=subprocess.run(['ngspice','-b',name+'.cir'],capture_output=True,text=True)
     r=dict(re.findall(r'^(\w+)\s*=\s*([-+0-9.eE]+)',o.stdout,re.M))
@@ -135,5 +138,5 @@ def run(name,ocv=3.4,rcell=.25,start=NEW,tss=1e-7,iload=.022,tstop=5e-3,c20=C20)
 os.chdir(tempfile.mkdtemp())
 C={'old_noC20_noSS':dict(start=OLD,c20='',tstop=1e-3),'old_noC20_SS1ms':dict(start=OLD,c20='',tss=1e-3,tstop=1.5e-3),'new_noSS':dict(),'new_SS1ms':dict(tss=1e-3),
  'new_noSS_3V2':dict(ocv=3.2),'new_noSS_good4V2':dict(ocv=4.2,rcell=.03),'new_long_2sensors':dict(iload=.044,tstop=30e-3),
- 'new_long_3V2':dict(ocv=3.2,tstop=30e-3)}
+ 'new_long_3V2':dict(ocv=3.2,tstop=30e-3),'new_long_3V2_95pc':dict(ocv=3.2,duty=.95,tstop=30e-3)}
 with cf.ThreadPoolExecutor(3) as ex:list(ex.map(lambda k:run(k,**C[k]),C))

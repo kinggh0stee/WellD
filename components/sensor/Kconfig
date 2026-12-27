@@ -173,8 +173,9 @@ menu "WellD Sensor"
             Time VLOOP is held on before the shunt is sampled. It must cover
             both the 16 V rail and the transducer: the boost output caps
             (C20, C22) charge through a start resistor (R78) until the Q3
-            load-disconnect P-FET closes, up to 31 ms on a weak cell with
-            both cables shorted - 40 ms is the PCB minimum. The transducer itself
+            load-disconnect P-FET closes. 40 ms is the PCB minimum; with two
+            loops use 60 ms or more (a weak cell charges them slowly).
+            The transducer itself
             must also have reached a valid output by then; some need tens or hundreds of
             milliseconds after power-up, so set this to the start-up
             ("switch-on") time in its datasheet if that is longer. Each extra

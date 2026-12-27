@@ -11139,7 +11139,7 @@
 				)
 			)
 		)
-		(property "Value" "150k"
+		(property "Value" "330k"
 			(at 127 259.08 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11301,7 +11301,7 @@
 				)
 			)
 		)
-		(property "Value" "3R3 HP"
+		(property "Value" "2R2 HP"
 			(at 114.3 259.08 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11344,7 +11344,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C844038"
+		(property "LCSC" "C1854860"
 			(at 30.48 36.83 0)
 			(hide yes)
 			(show_name no)
