@@ -1691,6 +1691,26 @@
 	)
 	(wire
 		(pts
+			(xy 266.7 41.91) (xy 266.7 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9e0b6fa-88c1-5cde-a717-d786e7fbd2e1")
+	)
+	(wire
+		(pts
+			(xy 266.7 49.53) (xy 266.7 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d1c76f3-15f9-5d59-8807-74d9ac0a7e04")
+	)
+	(wire
+		(pts
 			(xy 120.65 91.44) (xy 118.11 91.44)
 		)
 		(stroke
@@ -2149,6 +2169,26 @@
 		)
 		(uuid "fbf743ef-630a-4242-b633-81deed1fd49d")
 	)
+	(label "SJ1_FEED"
+		(at 203.2 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c4660925-05e0-507e-81ee-f9137c801991")
+	)
+	(label "SJ1_FEED"
+		(at 266.7 39.37 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "63aa050d-b209-5305-9172-2c51f3a08f1a")
+	)
 	(label "UART_TX_HDR"
 		(at 92.71 31.75 0)
 		(effects
@@ -2188,6 +2228,29 @@
 			(justify left bottom)
 		)
 		(uuid "cbcc87ec-e374-4dac-8aa4-5d3797438838")
+	)
+	(global_label "VBAT"
+		(shape passive)
+		(at 266.7 52.07 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a94030b5-4731-5199-99f0-3763bfa21b4f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 266.7 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(global_label "+3V3"
 		(shape passive)
@@ -2409,29 +2472,6 @@
 		(uuid "9a5939ac-d4cf-45ac-b8a9-ea066dfe4eec")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 177.8 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "VBAT"
-		(shape passive)
-		(at 203.2 26.67 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a5bc83cc-4b0a-4025-ad0d-2377bbf0a405")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 191.77 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2854,6 +2894,87 @@
 			(justify right)
 		)
 		(uuid "f2cb041c-937c-4ea7-a94a-0b4c6754149e")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 266.7 45.72 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "34129357-5422-54f7-aefe-64ccfe7c625a")
+		(property "Reference" "R80"
+			(at 268.732 45.72 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "30k"
+			(at 266.7 45.72 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at -194.31 -38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at -194.31 -38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(property "Description" ""
+			(at -194.31 -38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.8 0.8)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "341f0ce0-3b3a-553f-a544-8c1760415bcd")
+		)
+		(pin "2"
+			(uuid "1001b00e-df14-57ce-9cf9-7c212973f921")
+		)
+		(instances
+			(project "welld"
+				(path "/58c9365f-ec30-52a7-98fc-0e15b15bee29/605e54e1-9b70-5889-bd12-97a0469e9e42"
+					(reference "R80")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "welld:TestPoint_Pad")

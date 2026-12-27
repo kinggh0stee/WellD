@@ -59,10 +59,12 @@ def main():
     gdir = os.path.join(out, "gerbers")
     os.makedirs(gdir)
 
-    # 1. DRC on the saved board, zones refilled the way the fab will see them.
+    # 1. DRC on the board with its zones refilled, and the refilled board saved:
+    # the Gerber export plots the fills stored in the file, so a pour that is
+    # older than a track or part next to it would otherwise short to it.
     drc = os.path.join(out, "welld-drc.json")
     run([cli, "pcb", "drc", board, "--format", "json", "--refill-zones",
-         "--severity-all", "-o", drc])
+         "--save-board", "--severity-all", "-o", drc])
     d = json.load(open(drc, encoding="utf-8"))
     errors = [v for v in d["violations"] if v["severity"] == "error"]
     if errors or d.get("unconnected_items"):

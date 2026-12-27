@@ -80,6 +80,7 @@ NETS = {
             "U7.7", "R19.2", "C18.1",
             "U8.5", "C19.1",
             "Q3.2", "Q5.2", "R29.1", "R16.1",
+            "Q16.2", "C47.1",      # loop supply soft start (#32)
             "U12.5", "C29.1",
             "D5.2",
         ],
@@ -92,9 +93,11 @@ NETS = {
         "DW_CS": ["U13.2", "R58.1"],
         "DW_D": ["Q6.1", "Q6.8"],
         "D5_GATE": ["D5.1", "R31.1"],
-        # --- MT3608B boost + Q3/Q4 disconnect ---
-        "VLOOP_L": ["Q3.3", "L1.1"],
-        "Q3_GATE": ["Q3.1", "R29.2", "Q4.3"],
+        # --- MT3608B boost + Q3/Q4 disconnect, soft start Q16/R78/R79/C47 (#32) ---
+        "VLOOP_L": ["Q3.3", "L1.1", "R78.2"],
+        "LOOP_PRE": ["Q16.3", "R78.1"],
+        "LOOP_ON_N": ["Q4.3", "R29.2", "Q16.1", "R79.1"],
+        "Q3_GATE": ["Q3.1", "R79.2", "C47.2"],
         "VBOOST_EN": ["U8.4", "Q4.1", "R27.1"],
         "VLOOP_SW": ["U8.1", "L1.2", "D15.2"],
         "MT_FB": ["U8.3", "R23.2", "R24.1"],
@@ -132,7 +135,8 @@ NETS = {
         "USB_DM": ["J13.A7", "J13.B7", "U11.1", "U11.6"],   # device side (U11.6) crosses to ESP32 on the mcu sheet
         "CC1": ["J13.A5", "R50.1"],
         "CC2": ["J13.B5", "R51.1"],
-        "VUSB": ["F2.2", "C27.1", "C28.1", "U12.4", "R64.1",
+        "VUSB_F": ["F2.2", "R81.1"],   # 0.47 ohm damps the USB plug-in spike (#33)
+        "VUSB": ["R81.2", "C27.1", "C28.1", "U12.4", "R64.1",
                  "R57.1"],          # TP4056 CE pull-up
         # --- charger interlock (design change #24): solar charging disables the
         # TP4056. /CHRG_SOLAR low -> Q12 (P-FET from +3V3) on -> CHG_INH high ->
@@ -273,7 +277,8 @@ NETS = {
     "interfaces": {
         "GND": ["J10.3", "J8.2", "J9.2", "SJ3.2", "TP4.1"],
         "+3V3": ["J10.4", "J8.1", "J9.1", "R9.1", "R10.1", "TP3.1"],
-        "VBAT": ["TP1.1", "SJ1.2"],
+        "VBAT": ["TP1.1", "R80.2"],
+        "SJ1_FEED": ["SJ1.2", "R80.1"],   # 30 k: a bridged SJ1 stays below GPIO5's limit (#32)
         "VLOOP": ["TP2.1", "SJ2.1"],
         "VLOOP_CH2": ["SJ2.2"],
         "VBAT_RAW": ["TP11.1"],
