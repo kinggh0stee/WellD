@@ -7923,7 +7923,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+		(property "Footprint" "WellD:MSOP-10_3x3mm_P0.5mm_PadW0.30mm"
 			(at 158.75 -82.55 0)
 			(hide yes)
 			(show_name no)
