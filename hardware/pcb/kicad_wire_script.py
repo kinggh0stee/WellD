@@ -54,6 +54,7 @@ NETS = {
         "GND": [
             "U1.2",                # RT9080 GND (TSOT-23-5: 1=VIN 2=GND 3=EN 4=NC 5=VOUT)
             "U7.2", "U8.2", "U12.3", "U12.9",
+            "U7.4",                # CN3791 /DONE, unused: datasheet says tie it to ground (#36)
             "RT1.2", "R65.2", "R60.2", "RT2.2", "R_NT3.2", "U14.4", "C39.2", "Q7.2",
             "R68.2", "Q15.2",   # solar hot cutoff (2026-12-06)
             "D21.2",           # catch Schottky anode
@@ -311,7 +312,6 @@ NETS = {
 # Explicit no-connects (see schematic_connections.md + wiring-pass decisions)
 NC_PINS = {
     "power": [
-        "U7.4",    # CN3791 /DONE — no spare GPIO (pad available for a TP)
         "U12.6",   # TP4056 /STDBY — unused (only /CHRG is monitored)
         "U13.4",   # DW01A TD (test/delay pin — float per every reference design)
         "U8.6",    # MT3608B pin 6 is NC (datasheet); its DNF cap C43 was removed 2026-12-06

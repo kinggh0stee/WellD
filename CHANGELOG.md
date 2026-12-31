@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Sleep current:** the ADS1115 keeps its ALERT pin low after a reading until the next one, so R61 drew 0.7 mA all through sleep, about 20 times the rest of the board. The pin is now released before sleep.
 - **The 16 V loop supply gets 40 ms before the reading** (`CONFIG_WELLD_VLOOP_SETTLE_MS`, default and minimum; was 10 ms). The board now starts that supply gently in hardware (design change #32 below), which takes 2–8 ms with one sensor. Two sensors on a weak cell can need more than 40 ms: set 60 or higher there (the config template has 500).
 
+### Hardware (2026-12-30 — design change #36: solar charger wired as its datasheet asks, new Gerbers)
+- **The solar charger measures its current right at the sense resistor.** One of its two sensing lines (BAT) joined the battery copper next to the chip, so the reading included the voltage drop of that copper. It now runs beside the other line (CSP) to R19, as the CN3791 datasheet and our own layout rules ask. A new design rule keeps the battery copper off that line.
+- **The charger's unused "done" pin is grounded** (U7 pin 4). It was left open; the datasheet says to ground it. No part or value change.
+- **Rebuild the whole order package** (`make_fab_outputs.py`) and replace every file at the board maker.
+
+### Hardware (2026-12-30 — design change #35: solder mask between U9's pads, new Gerbers)
+- **U9's pads are 0.30 mm wide (were 0.35 mm).** The gaps between them were 0.15 mm, and PCBWay can only print solder mask in gaps of 0.19 mm or more; without mask there, solder can short neighbouring pins of the ADS1115. They are now 0.20 mm. 0.30 mm is the pad width in TI's own land pattern; nothing moved and no track changed. No other gap on the board is below 0.20 mm.
+- **The 0.15 mm clearance exception for U9 is gone,** so KiCad's DRC now holds its pads to the normal 0.2 mm.
+- **Rebuild the whole order package** (`make_fab_outputs.py`) and replace every file at the board maker, the Gerber zip included.
+
 ### Hardware (2026-12-26 — design change #34: more start-up margin, order file change)
 - **R78 is now 2.2 Ω (was 3.3 Ω) and R79 330 kΩ (was 150 kΩ).** The boost chip's datasheet only gives a minimum for its maximum duty cycle, and the earlier simulations used about that minimum. A higher value lets the start-up surge back in on a worn, nearly empty cell. The new values are chosen for the standard build with one pressure sensor: in simulation the 3.3 V rail stays at 2.7 V or higher up to 95 % duty, and the processor restarts at 2.51 V. With the optional second pressure sensor, set `CONFIG_WELLD_BATT_EMPTY_MV` to 3400.
 - **Rebuild the order package:** the parts list changes; the Gerbers' copper does not.

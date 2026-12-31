@@ -31,6 +31,7 @@
 |------|--------|
 | `welld:ESP32-C6-MINI-1` symbol | Copied from Espressif's kicad-libraries (`ESP32-C6-MINI-1/U`, CC-BY-SA 4.0 with the KiCad design exception); footprint is KiCad's own `RF_Module:ESP32-C6-MINI-1` |
 | `WellD:DEGSON_15EDGRC-3.5-03P_1x03_P3.50mm_Horizontal`, `…-02P_1x02_…` | Drawn 2026-12-05 from the DEGSON 15EDGRC-3.5-XXP-1Y-00A(H) customer drawing: 3.5 mm pitch, Ø1.40 mm drill (DEGSON's recommended hole for the □0.80 mm pin — the Phoenix footprint's 1.2 mm left ≈0.07 mm around the pin diagonal), 2.4 × 3.6 mm pads (0.5 mm annular ring across the pitch, 1.1 mm pad gap), body outline 3.5·N+0.8 × 9.2 mm with the pin row 1.20 mm from the rear face, courtyard +0.5 mm. The 3D model is KiCad's Phoenix MC 1,5 G (outline within 0.11 mm). **Since #30 it carries the Phoenix Contact MC 1,5/…-G-3,5 header** (1844223 / 1844210), the part DEGSON's copies: same 3.5 mm pitch and 0.8 × 0.8 mm pins. Phoenix's datasheet gives a 1.2 mm hole; the 1.40 mm one is kept because it is easier to wave-solder |
+| `WellD:MSOP-10_3x3mm_P0.5mm_PadW0.30mm` | U9 (#35, 2026-12-30): KiCad 10's `Package_SO:MSOP-10_3x3mm_P0.5mm` with the pads narrowed from 0.35 to 0.30 mm, the pad width in TI's DGS0010A land pattern. The gap between pads goes from 0.15 to 0.20 mm, so PCBWay can print solder mask there (it needs 0.19 mm). Pad positions and length are unchanged |
 | `WellD:GDT_Littelfuse_GTCS23` | Drawn 2026-11-28 from the Littelfuse GTCS23 datasheet land pattern (pads 2.0 × 3.0 mm, 2.0 mm gap) |
 | Other `welld:` symbols (chargers, regulator, fuel gauge, protection, ADC, transistors) | Drawn for this project; pinouts and sources in `schematic_connections.md` → *Symbol pin-number verification* |
 
@@ -233,7 +234,7 @@ Every other footprint is from the KiCad 10 standard library; `footprint_check.py
 
 | Ref | Value | Footprint | MPN | LCSC | Notes |
 |-----|-------|-----------|-----|------|-------|
-| U9 | ADS1115 | `Package_SO:MSOP-10_3x3mm_P0.5mm` | ADS1115IDGSR (TI) | C37593 | 16-bit I²C ADC, address 0x48 (ADDR → GND) |
+| U9 | ADS1115 | `WellD:MSOP-10_3x3mm_P0.5mm_PadW0.30mm` | ADS1115IDGSR (TI) | C37593 | 16-bit I²C ADC, address 0x48 (ADDR → GND) |
 | FB1 | 600R@100MHz | `Inductor_SMD:L_0603_1608Metric` | BLM18KG601SN1D (Murata) | C85833 | Ferrite in the +3V3 feed to U9 VDD (0603); 1.3 A, 150 mΩ |
 | C23 | 100nF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD bypass (U9 side of FB1) |
 | C24 | 1uF | `Capacitor_SMD:C_0402_1005Metric` | — | generic | U9 VDD |

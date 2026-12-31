@@ -106,7 +106,7 @@ These components must land on a specific board edge:
 - Q14, D16, D21 within **5mm** of each other; SOLAR_SW / SOLAR_FW copper small
 - D21 anode ground and C17 ground tied at one point into the pour (loop closure)
 - L4 after the FW node (pours under it: see the L1 note — superseded on 4 layers)
-- **Kelvin current sense:** R19 (R_CS 0.24 Ω 1206 — 500 mA charge) in the L4→VBAT path; route **CSP (8) and BAT (7) as a paired sense track directly to the two R19 pads** — no shared copper with the power path, ≥0.2mm gap from the switching nodes
+- **Kelvin current sense:** R19 (R_CS 0.24 Ω 1206 — 500 mA charge) in the L4→VBAT path; route **CSP (8) and BAT (7) as a paired sense track directly to the two R19 pads** — no shared copper with the power path, ≥0.2mm gap from the switching nodes. Done on the board since #36: both lines run side by side on B.Cu, and BAT's two vias are kept off the VBAT plane by a rule in `welld.kicad_dru` that finds them by position, so update the rule if either via moves
 - C40 (100nF) within **2mm** of VG (1), returned to **VCC** (✅ datasheet-verified)
 - Gate drive DRV (10) → Q14 gate: short, ≤10mm; R62 (300k) gate–source at the FET
 - C42 (220nF) + R60 (120Ω) within **5mm** of COM (5), ground end to quiet analog ground
